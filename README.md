@@ -20,6 +20,16 @@ Mouse clicks go through the overlay, so it never gets in the way of games or oth
 
 Each value turns yellow, then red, when it gets risky (high temperature, low disk space). You set the limits yourself.
 
+## Game reports
+
+PC Monitor notices by itself when you start a game and when you close it. After you close it, a small window shows how long
+it ran, how long you really played, the average FPS, 1% and 0.1% low, average and highest temperatures, load, memory and
+power. Every report is kept in `%APPDATA%\PC Monitor\sessions.csv` and in the "O'yinlar tarixi" window.
+
+Known games are found by their folder (Steam, Epic, GOG, Xbox, Riot and others), by the list Windows keeps for Game Bar, or
+because an unknown program fills the screen and draws frames. If it guesses wrong, one click on "O'yin emas" fixes it. Each
+game can also have its own look of the panel.
+
 ## Settings
 
 Click the tray icon or press **Ctrl+Shift+F11** to open the settings window. There you can:

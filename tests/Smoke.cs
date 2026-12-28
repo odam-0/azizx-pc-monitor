@@ -17,7 +17,8 @@ static class Smoke
     [STAThread]
     static int Main()
     {
-        Names();
+        Store.Dir = Path.Combine(Path.GetTempPath(), "pcmonitor-test"); if (Directory.Exists(Store.Dir)) Directory.Delete(Store.Dir, true);
+        Names(); Games(); Windows();
         Live();
         Console.WriteLine(bad == 0 ? "ALL OK" : bad + " FAILED");
         return bad;
@@ -38,6 +39,57 @@ static class Smoke
         var uhd = new List<Reading> { S(SensorType.Load, "D3D 3D", 12), S(SensorType.SmallData, "D3D Shared Memory Used", 1024), S(SensorType.SmallData, "D3D Shared Memory Total", 8192) };
         Pick.GpuMemory(uhd, out used, out total);
         Is("Intel built-in graphics", Near(Pick.GpuLoad(uhd), 12) && Near(used, 1) && Near(total, 8) && float.IsNaN(Pick.GpuTemp(uhd)) && float.IsNaN(Pick.GpuFan(uhd)));
+    }
+
+    static void Games()
+    {
+        var f = new FrameStats(); for (int i = 0; i < 9900; i++) f.Add(0.01); for (int i = 0; i < 100; i++) f.Add(0.05); f.Add(5);
+        Is("average FPS weighs frames by time", Math.Abs(f.Average - 10000 / 104.0) < 0.1); Is("1% low", Math.Abs(f.Low(0.01) - 20) < 0.1); Is("a pause is not a frame", f.Count == 10000);
+
+        Func<string, bool, int> judge = (p, full) => GameRules.Judge(new Front { Pid = 1, Path = p, Title = "", Full = full });
+        Is("Steam game", judge(@"D:\SteamLibrary\steamapps\common\Dota 2\game\bin\win64\dota2.exe", false) == 2);
+        Is("browser in full screen is not a game", judge(@"C:\Program Files\Google\Chrome\Application\chrome.exe", true) == 0);
+        Is("unknown program: only in full screen", judge(@"C:\Stuff\thing.exe", true) == 1 && judge(@"C:\Stuff\thing.exe", false) == 0);
+        Is("a game in a folder called Windows", judge(@"C:\Builds\Windows\thing.exe", true) == 1 && judge(@"C:\Windows\System32\thing.exe", true) == 0);
+        Is("launcher is not a game", judge(@"C:\Epic Games\X\XLauncher.exe", true) == 0);
+        App.SetRule(new GameRule { Exe = "thing.exe", Kind = 1 }); Is("the user's word wins", judge(@"C:\Stuff\thing.exe", false) == 2);
+        Is("name from the Steam folder", GameRules.NameOf(new Front { Path = @"D:\SteamLibrary\steamapps\common\Dota 2\dota2.exe" }) == "Dota 2");
+
+        var sensors = new Sensors(); var w = new GameWatch(sensors); bool alive = true; GameReport got = null; int began = 0, ended = 0; var t0 = new DateTime(2026, 1, 1, 20, 0, 0); int sec = 0;
+        w.Started = s => began++; w.Ended = (s, r) => { ended++; got = r; };
+        Action<int, string> step = (pid, path) => w.Step(new Front { Pid = pid, Path = path, Title = "" }, t0.AddSeconds(sec++), s => alive, x => IntPtr.Zero, h => t0);
+        string game = @"D:\SteamLibrary\steamapps\common\Dota, 2\dota2.exe", other = @"C:\Windows\notepad.exe";
+        sensors.R.GpuTemp = 60; sensors.R.CpuTemp = 70; sensors.R.Fps = 144;
+        for (int i = 0; i < 65; i++) step(7, game);
+        sensors.R.GpuTemp = 80; for (int i = 0; i < 60; i++) step(7, game);
+        sensors.R.GpuTemp = 20; for (int i = 0; i < 30; i++) step(8, other); // Alt+Tab
+        Is("one start, no end while the game runs", began == 1 && ended == 0);
+        alive = false; step(8, other);
+        Is("closing the game makes a report", ended == 1 && got != null && got.Game == "Dota, 2");
+        Is("whole time and played time", got.Seconds == 155 && got.Played == 121);
+        Is("averages only count the game in front", Math.Abs(got.GpuTemp - 69.9f) < 0.2f && got.GpuTempMax == 80 && got.CpuTemp == 70 && got.Fps == 144);
+        got.Append(); var h1 = GameReport.History(); Is("history survives a restart", h1.Count == 1 && h1[0].Game == "Dota, 2" && h1[0].Played == 121 && float.IsNaN(h1[0].Low1));
+        alive = true; ended = 0; got = null; for (int i = 0; i < 20; i++) step(9, game); alive = false; step(8, other);
+        Is("a few seconds make no report", ended == 1 && got == null);
+    }
+    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(4200, 700); static int sheetX; // all windows side by side
+    static void Shot(System.Windows.Forms.Form f, string name)
+    {
+        // drawn off every screen, so nothing appears in front of whoever runs this
+        f.StartPosition = System.Windows.Forms.FormStartPosition.Manual; f.ShowInTaskbar = false; f.Location = new System.Drawing.Point(-5000, -5000); f.Show(); f.Location = new System.Drawing.Point(-5000, -5000); System.Windows.Forms.Application.DoEvents();
+        using (var b = new System.Drawing.Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new System.Drawing.Rectangle(0, 0, b.Width, b.Height)); b.Save(name + ".png"); if (Sheet != null) { using (var g = System.Drawing.Graphics.FromImage(Sheet)) g.DrawImageUnscaled(b, sheetX, 0); sheetX += b.Width + 6; } }
+        f.Close();
+    }
+    static void Windows()
+    {
+        System.Windows.Forms.Application.EnableVisualStyles();
+        var r = new GameReport { Game = "Dota 2", Exe = "dota2.exe", Start = "2026-12-29 20:00", Seconds = 5025, Played = 4710, Fps = 143.6f, Low1 = 98, Low01 = 71, Cpu = 34, CpuTemp = 66, CpuTempMax = 79, Gpu = 91, GpuTemp = 68, GpuTempMax = 74, Ram = 17.4f, Vram = 5.9f, Watts = 176, Kwh = 0.23f };
+        Shot(new ReportWindow(r, false, s => { }, () => { }), "report"); Shot(new HistoryWindow(), "history");
+        int draws = 0; Overlay.Tap = b => { draws++; b.Save("overlay.png"); };
+        var panel = new Overlay(); panel.Cfg = new Settings(); panel.Apply(); Is("panel draws", draws == 1);
+        for (int i = 0; i < 6; i++) { int n = i; var w = new SettingsWindow(panel); w.OpenPage(n); w.TopMost = false; Shot(w, "settings" + n); }
+        Sheet.Save("sheet.png"); panel.StopSensors();
+        Is("windows open", File.Exists("report.png") && File.Exists("history.png"));
     }
 
     static void Live()

@@ -9,5 +9,5 @@ $refs = Get-ChildItem $out -Filter *.dll | ForEach-Object { "/r:$($_.FullName)" 
 $files = @(Get-ChildItem "$root\src" -Filter *.cs | ForEach-Object { $_.FullName }) + "$PSScriptRoot\Smoke.cs"
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /main:Smoke "/out:$out\Smoke.exe" $refs $files
 if ($LASTEXITCODE) { throw 'compile failed' }
-& "$out\Smoke.exe"
-exit $LASTEXITCODE
+Push-Location $out; & "$out\Smoke.exe"; $code = $LASTEXITCODE; Pop-Location
+exit $code

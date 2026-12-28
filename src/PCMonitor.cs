@@ -57,6 +57,12 @@ static class Native
     [StructLayout(LayoutKind.Sequential)] public struct Pt { public int X, Y; }
     [StructLayout(LayoutKind.Sequential, Pack = 1)] public struct Blend { public byte Op, Flags, Alpha, Format; }
     [DllImport("user32.dll", SetLastError = true)] public static extern bool UpdateLayeredWindow(IntPtr h, IntPtr dst, ref Pt pos, ref Pt size, IntPtr src, ref Pt srcPos, int key, ref Blend b, int flags);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    [DllImport("kernel32.dll")] public static extern IntPtr OpenProcess(int access, bool inherit, int pid);
+    [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll")] public static extern bool GetExitCodeProcess(IntPtr h, out int code);
+    [DllImport("kernel32.dll")] public static extern bool GetProcessTimes(IntPtr h, out long created, out long exited, out long kernel, out long user);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern bool QueryFullProcessImageName(IntPtr h, int flags, StringBuilder s, ref int n);
     [DllImport("gdi32.dll")] public static extern IntPtr CreateCompatibleDC(IntPtr dc);
     [DllImport("gdi32.dll")] public static extern bool DeleteDC(IntPtr dc);
     [DllImport("gdi32.dll")] public static extern IntPtr SelectObject(IntPtr dc, IntPtr o);
@@ -97,7 +103,7 @@ partial class Sensors
     public readonly Readings R = new Readings();
     // Ids of the rows on screen: anything costly that nobody looks at is not measured.
     public volatile HashSet<string> Want = new HashSet<string>();
-    bool WantFps { get { return Want.Contains("FPS") || Want.Contains("LOW"); } }
+    bool WantFps { get { return NeedFps || Want.Contains("FPS") || Want.Contains("LOW"); } }
     public void SetWant(IEnumerable<string> ids)
     {
         Want = new HashSet<string>(ids);
@@ -265,6 +271,7 @@ partial class Sensors
                     {
                         Chain c;
                         if (!chains.TryGetValue(key, out c)) chains[key] = c = new Chain { App = f[cApp] };
+                        if (c.Last > 0) Frame(f[cPid], f[cSwap], t - c.Last);
                         c.Times.Enqueue(t); c.Last = t; c.Arrived = Stopwatch.GetTimestamp();
                         while (c.Times.Count > 2 && t - c.Times.Peek() > 10.0) c.Times.Dequeue();
                     }
@@ -375,7 +382,7 @@ class Metric
     }
 }
 
-// Every public field is stored as "Name=value" in %APPDATA%\PC Monitor\settings.ini.
+// How the panel looks. Stored in %APPDATA%\PC Monitor\settings.ini, or profil1..3.ini for a profile.
 class Settings
 {
     public string Items = "FPS,GPU,CPU,RAM,SSD", FontName = "Segoe UI";
@@ -387,32 +394,19 @@ class Settings
     public bool Custom, Temps = true, Fahrenheit, Labels = true, Bold, Outline, Graph, Alerts = true, OnlyGames, Hotkeys = true;
     public Color Text = Color.FromArgb(0xF2, 0xF4, 0xF7), Label = Color.FromArgb(0x9A, 0xA4, 0xB2), Back = Color.FromArgb(0x10, 0x13, 0x18), Line = Color.FromArgb(0x4D, 0xA3, 0xFF);
 
-    static readonly FieldInfo[] Fields = typeof(Settings).GetFields(BindingFlags.Public | BindingFlags.Instance);
-    static string FileOf(int profile) { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PC Monitor", profile == 0 ? "settings.ini" : "profil" + profile + ".ini"); }
+    static string FileOf(int profile) { return Store.At(profile == 0 ? "settings.ini" : "profil" + profile + ".ini"); }
     public static bool Exists(int profile) { return File.Exists(FileOf(profile)); }
     public List<Metric> Shown() { return Items.Split(',').Distinct().Select(i => Metric.All.Find(m => m.Id == i)).Where(m => m != null).ToList(); }
 
-    public static Settings Load(int profile)
+    public static Settings Load(int profile) { return Load(FileOf(profile)); }
+    public static Settings Load(string path)
     {
         var s = new Settings();
         try
         {
-            if (!Exists(profile)) return s;
-            bool items = false; var off = new List<string>();
-            foreach (var line in File.ReadAllLines(FileOf(profile)))
-            {
-                int eq = line.IndexOf('='); if (eq < 1) continue;
-                string k = line.Substring(0, eq), v = line.Substring(eq + 1).Trim(); int n;
-                bool num = int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n);
-                var f = Array.Find(Fields, x => x.Name == k);
-                if (f == null) { if (num && n == 0) off.Add(k); continue; } // version 1 files had one line per row, e.g. RAM=0
-                if (f.FieldType == typeof(string)) { f.SetValue(s, v); items |= k == "Items"; }
-                else if (!num) continue;
-                else if (f.FieldType == typeof(int)) f.SetValue(s, n);
-                else if (f.FieldType == typeof(bool)) f.SetValue(s, n != 0);
-                else f.SetValue(s, Color.FromArgb(255, Color.FromArgb(n)));
-            }
-            if (!items) s.Items = string.Join(",", s.Items.Split(',').Except(off));
+            Store.Load(s, path);
+            if (File.Exists(path) && !File.ReadAllLines(path).Any(l => l.StartsWith("Items="))) // version 1 files had one line per row, e.g. RAM=0
+                s.Items = string.Join(",", s.Items.Split(',').Except(File.ReadAllLines(path).Where(l => l.EndsWith("=0")).Select(l => l.Substring(0, l.Length - 2))));
         }
         catch (Exception e) { Log.Once("settings-load", e); }
         s.Fix();
@@ -426,19 +420,7 @@ class Settings
         WarnTemp = C(WarnTemp, 40, 110); Adapt = C(Adapt, 0, 2); HotTemp = C(HotTemp, 40, 110);
         if (Shown().Count == 0) Items = "FPS,GPU,CPU,RAM,SSD"; // an empty panel could not be found again
     }
-    public void Save(int profile)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(FileOf(profile)));
-            File.WriteAllLines(FileOf(profile), Fields.Select(f =>
-            {
-                object v = f.GetValue(this);
-                return f.Name + "=" + (v is bool ? ((bool)v ? "1" : "0") : v is Color ? ((Color)v).ToArgb().ToString(CultureInfo.InvariantCulture) : Convert.ToString(v, CultureInfo.InvariantCulture));
-            }));
-        }
-        catch (Exception e) { Log.Once("settings-save", e); }
-    }
+    public void Save(int profile) { try { Store.Save(this, FileOf(profile)); } catch (Exception e) { Log.Once("settings-save", e); } }
 }
 
 // What lies behind one row, and the text colours that stay readable on it.
@@ -498,6 +480,10 @@ class Overlay : Form
     public Settings Cfg = Settings.Load(0);
     public bool UserHidden, HotkeysFailed;
     public Action OpenSettings = () => { };
+    public int Slot;                                    // profile in use because of a game, 0 = the normal settings
+    public GameWatch Games;
+    public static Action<Bitmap> Tap;                   // tests: the picture goes here and nothing appears on the screen
+    readonly System.Windows.Forms.Timer gameTimer = new System.Windows.Forms.Timer { Interval = 1000 };
     static readonly Color Warn = Color.FromArgb(0xFF, 0xB4, 0x3D), Hot = Color.FromArgb(0xFF, 0x5C, 0x5C);
     readonly Sensors sensors = new Sensors();
     readonly Stopwatch age = Stopwatch.StartNew();
@@ -518,7 +504,9 @@ class Overlay : Form
         Text = "PC Monitor"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Size = new Size(160, 110);
         ruler.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         sensors.SetWant(Cfg.Shown().Select(m => m.Id));
-        sensors.Start();
+        sensors.GpuWish = App.Cfg.Gpu; sensors.Start();
+        Games = new GameWatch(sensors); Games.Started = s => UseProfile(App.Rule(s.Exe).Profile); Games.Ended = GameEnded;
+        gameTimer.Tick += (s, e) => Games.Tick(); gameTimer.Start();
         int n = 0;
         // the runtime would let garbage pile up to ~25 MB before cleaning; once in a while keeps memory flat
         timer.Tick += (s, e) => { if (!moving) Tick(true); if (++n % 60 == 0) GC.Collect(); };
@@ -526,6 +514,21 @@ class Overlay : Form
         look.Tick += (s, e) => { if (Visible) look.Interval = FullScreenInFront(Screen.PrimaryScreen.Bounds) ? 1000 : 250; Adapt(); }; // gentler on games
     }
     public void StopSensors() { sensors.Stop(); }
+
+    void UseProfile(int n)
+    {
+        if (n == Slot || n > 0 && !Settings.Exists(n)) return;
+        if (Slot == 0) Cfg.Save(0);
+        Slot = n; Cfg = Settings.Load(n); Apply(); ProfileChanged();
+    }
+    public Action ProfileChanged = () => { };
+    void GameEnded(Session s, GameReport r)
+    {
+        if (Games.Sessions.Count == 0) UseProfile(0);
+        if (r == null) return;
+        r.Append();
+        if (App.Cfg.Report) new ReportWindow(r, true, Games.Forget, () => new HistoryWindow().Show()).Show();
+    }
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams
     {
@@ -538,7 +541,7 @@ class Overlay : Form
     {
         sensors.SetWant(Cfg.Shown().Select(m => m.Id));
         if (timer.Interval != Cfg.Interval * 1000) timer.Interval = Cfg.Interval * 1000;
-        if (Cfg.Hotkeys != hotkeysOn)
+        if (Tap == null && Cfg.Hotkeys != hotkeysOn)
         {
             hotkeysOn = Cfg.Hotkeys; HotkeysFailed = false;
             Native.UnregisterHotKey(Handle, 1); Native.UnregisterHotKey(Handle, 2);
@@ -613,7 +616,7 @@ class Overlay : Form
         if (m.Msg == 0x232)
         {
             moving = false; Native.Rect r; Native.GetWindowRect(Handle, out r);
-            if (r.L != lastX || r.T != lastY) { Cfg.Custom = true; Cfg.X = r.L; Cfg.Y = r.T; Cfg.Save(0); }
+            if (r.L != lastX || r.T != lastY) { Cfg.Custom = true; Cfg.X = r.L; Cfg.Y = r.T; Cfg.Save(Slot); }
             Apply();
         }
     }
@@ -631,7 +634,7 @@ class Overlay : Form
     {
         var scr = Screen.PrimaryScreen; bool full = FullScreenInFront(scr.Bounds);
         bool show = editing || (!UserHidden && (!Cfg.OnlyGames || full));
-        if (Visible != show) { Visible = show; drawn = ""; }
+        if (Tap == null && Visible != show) { Visible = show; drawn = ""; }
 
         var cells = new List<Cell>(); var r = sensors.R;
         var rows = Cfg.Shown(); if (!rows.All(Missing)) rows.RemoveAll(Missing);
@@ -756,6 +759,7 @@ class Overlay : Form
                     using (var b = new SolidBrush(Color.FromArgb(50, cg))) g.FillPolygon(b, pts.ToArray());
                 }
             }
+            if (Tap != null) { Tap(bmp); return true; }
             if (Cfg.Adapt != 0) { ReadPixels(bmp, ref drawnPx); drawnW = w; drawnH = h; drawnAlpha = alpha; } else drawnW = 0;
             IntPtr dc = Native.CreateCompatibleDC(IntPtr.Zero), hb = bmp.GetHbitmap(Color.FromArgb(0)), old = Native.SelectObject(dc, hb);
             try
@@ -788,7 +792,7 @@ static class AutoStart
 class SettingsWindow : Form
 {
     readonly Overlay panel;
-    static readonly Color Bg = Color.FromArgb(0x1B, 0x1E, 0x24), Fg = Color.FromArgb(0xEC, 0xEF, 0xF3), Muted = Color.FromArgb(0xA3, 0xAC, 0xB8), Btn = Color.FromArgb(0x2C, 0x31, 0x3A), On = Color.FromArgb(0x1F, 0x5F, 0xA8);
+    static readonly Color Bg = Ui.Bg, Fg = Ui.Fg, Muted = Ui.Muted, Btn = Ui.Btn, On = Ui.On;
     const int PageW = 440;
     bool loading;
     Panel page; CheckedListBox list;
@@ -800,17 +804,20 @@ class SettingsWindow : Form
     {
         panel = o;
         Text = "PC Monitor sozlamalari"; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(PageW, 600); BackColor = Bg; ForeColor = Fg; Font = new Font("Segoe UI", 10); TopMost = true;
+        AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(PageW, 636); BackColor = Bg; ForeColor = Fg; Font = new Font("Segoe UI", 10); TopMost = true;
 
         AddPage("Ko'rsatkichlar"); Rows();
         AddPage("Ko'rinish"); Look();
         AddPage("Joyi"); Place();
+        AddPage("O'yinlar"); GamesPage();
         AddPage("Boshqa"); Other();
+        AddPage("Qurilma"); Device();
 
-        var done = MakeButton("Tayyor", Close); done.SetBounds(20, 552, PageW - 40, 34); Controls.Add(done);
+        var done = MakeButton("Tayyor", Close); done.SetBounds(20, 588, PageW - 40, 34); Controls.Add(done);
         Reload(); OpenPage(0);
         Shown += (s, e) => { panel.SetEditing(true); Activate(); };
-        FormClosed += (s, e) => { Cfg.Save(0); panel.SetEditing(false); };
+        Action other = () => Reload(); panel.ProfileChanged = other;
+        FormClosed += (s, e) => { panel.ProfileChanged = () => { }; Cfg.Save(panel.Slot); panel.SetEditing(false); };
     }
 
     void Rows()
@@ -827,11 +834,11 @@ class SettingsWindow : Form
         Combo("RAM va VRAM", 372, new[] { "Bo'sh qolgani (GB)", "Band bo'lgani (GB)", "Band bo'lgani (%)" }, () => Cfg.MemMode, v => Cfg.MemMode = v);
         Check("Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)", 20, 406, 400, () => Cfg.Alerts, v => Cfg.Alerts = v);
     }
-    class Entry { public Metric M; public override string ToString() { return M.Name; } }
+    class Entry { public Metric M; public string Note = ""; public override string ToString() { return M.Name + Note; } }
     void FillList()
     {
         var shown = Cfg.Shown(); list.Items.Clear();
-        foreach (var m in shown) list.Items.Add(new Entry { M = m }, true);
+        foreach (var m in shown) list.Items.Add(new Entry { M = m, Note = panel.Missing(m) ? " (bu kompyuterda yo'q)" : "" }, true);
         foreach (var m in Metric.All.Except(shown)) list.Items.Add(new Entry { M = m }, false);
         list.TopIndex = 0;
     }
@@ -918,6 +925,45 @@ class SettingsWindow : Form
         auto.CheckedChanged += (s, e) => { if (ready) AutoStart.Set(auto.Checked); };
         AddButton("Hammasini boshlang'ich holatga qaytarish", 20, 446, 400, () => { panel.Cfg = new Settings(); Reload(); Changed(); });
     }
+    void GamesPage()
+    {
+        Check("O'yin ochilib-yopilganini o'zi sezsin", 20, 8, 400, () => App.Cfg.Watch, v => { App.Cfg.Watch = v; App.Save(); });
+        Check("O'yin yopilganda hisobot chiqarsin (vaqt, FPS, harorat)", 20, 36, 410, () => App.Cfg.Report, v => { App.Cfg.Report = v; App.Save(); });
+        AddButton("O'yinlar tarixi", 20, 72, 195, () => new HistoryWindow().Show());
+        Hint("Alohida o'yin sozlamasi", 122);
+        var pick = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Btn, ForeColor = Fg, AccessibleName = "O'yin" }; Put(pick, 20, 146, 400, 28);
+        ComboBox kind = null, profile = null; bool filling = false;
+        Action show = () => { filling = true; bool on = pick.SelectedItem != null; kind.Enabled = profile.Enabled = on; var r = App.Rule((string)pick.SelectedItem ?? ""); kind.SelectedIndex = r.Kind; profile.SelectedIndex = r.Profile; filling = false; };
+        Action<string> fill = want =>
+        {
+            pick.Items.Clear();
+            foreach (var exe in panel.Games.Sessions.Select(s => s.Exe).Concat(GameReport.History().Select(r => r.Exe)).Concat(App.Rules().Select(r => r.Exe)).Select(s => s.ToLowerInvariant()).Distinct()) pick.Items.Add(exe);
+            pick.SelectedItem = want; if (pick.SelectedIndex < 0 && pick.Items.Count > 0) pick.SelectedIndex = 0; show();
+        };
+        Action save = () => { if (filling || pick.SelectedItem == null) return; App.SetRule(new GameRule { Exe = (string)pick.SelectedItem, Kind = kind.SelectedIndex, Profile = profile.SelectedIndex }); panel.Games.Rejudge(); };
+        kind = Choice("Bu dastur", 184, new[] { "O'zi aniqlasin", "O'yin", "O'yin emas" }, save);
+        profile = Choice("Ko'rinishi", 218, new[] { "O'zgarmasin", "Profil 1", "Profil 2", "Profil 3" }, save);
+        pick.SelectedIndexChanged += (s, e) => { if (!filling) show(); };
+        AddButton("Ro'yxatga o'yin qo'shish (.exe)", 20, 258, 400, () =>
+        {
+            using (var d = new OpenFileDialog { Filter = "Dastur (*.exe)|*.exe", DereferenceLinks = true })
+                if (d.ShowDialog(this) == DialogResult.OK) { string exe = Path.GetFileName(d.FileName).ToLowerInvariant(); var r = App.Rule(exe); r.Kind = 1; App.SetRule(r); panel.Games.Rejudge(); fill(exe); }
+        });
+        Hint("Profillar \"Boshqa\" sahifasida saqlanadi. O'yin yopilsa eski ko'rinish qaytadi.", 300);
+        fill(null);
+    }
+    ComboBox Choice(string name, int y, string[] items, Action changed)
+    {
+        var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Btn, ForeColor = Fg, AccessibleName = name };
+        c.Items.AddRange(items); Put(new Label { Text = name }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
+        c.SelectedIndexChanged += (s, e) => changed();
+        return c;
+    }
+    void Device()
+    {
+        var cards = panel.Sensors.GpuNames;
+        Combo("Videokarta", 8, new[] { "O'zi tanlasin" }.Concat(cards).ToArray(), () => Array.IndexOf(cards, App.Cfg.Gpu) + 1, v => { App.Cfg.Gpu = v == 0 ? "" : cards[v - 1]; App.Save(); panel.Sensors.GpuWish = App.Cfg.Gpu; });
+    }
     string KeysText() { return panel.HotkeysFailed ? "Ctrl+Shift+F10 yoki F11 boshqa dasturda band" : "Ctrl+Shift+F10: yashirish/ko'rsatish, Ctrl+Shift+F11: sozlamalar"; }
     void Preset(int n)
     {
@@ -931,13 +977,13 @@ class SettingsWindow : Form
     // ---- building blocks
     void AddPage(string name)
     {
-        page = new Panel { Visible = false }; page.SetBounds(0, 56, PageW, 490); Controls.Add(page);
-        int n = pages.Count; var b = MakeButton(name, () => OpenPage(n)); b.SetBounds(20 + n * 101, 14, 97, 32); Controls.Add(b);
+        page = new Panel { Visible = false }; page.SetBounds(0, 92, PageW, 490); Controls.Add(page);
+        int n = pages.Count; var b = MakeButton(name, () => OpenPage(n)); b.SetBounds(20 + n % 3 * 135, 14 + n / 3 * 36, 130, 32); Controls.Add(b);
         b.Font = new Font("Segoe UI", 9); pages.Add(new KeyValuePair<Button, Panel>(b, page));
     }
-    void OpenPage(int n) { for (int i = 0; i < pages.Count; i++) { pages[i].Value.Visible = i == n; pages[i].Key.BackColor = i == n ? On : Btn; } }
+    public void OpenPage(int n) { for (int i = 0; i < pages.Count; i++) { pages[i].Value.Visible = i == n; pages[i].Key.BackColor = i == n ? On : Btn; } }
     void Reload() { loading = true; foreach (var a in refresh) a(); loading = false; }
-    void Changed() { if (loading) return; Cfg.Save(0); panel.Apply(); }
+    void Changed() { if (loading) return; Cfg.Save(panel.Slot); panel.Apply(); }
     void Put(Control c, int x, int y, int w, int h) { c.SetBounds(x, y, w, h); page.Controls.Add(c); }
     Label Hint(string s, int y) { var l = new Label { Text = s, ForeColor = Muted, Font = new Font("Segoe UI", 9) }; Put(l, 20, y, PageW - 24, 22); return l; }
 
@@ -965,12 +1011,7 @@ class SettingsWindow : Form
         c.CheckedChanged += (s, e) => { if (!loading) { set(c.Checked); Changed(); } };
         refresh.Add(() => c.Checked = get());
     }
-    static Button MakeButton(string name, Action a)
-    {
-        var b = new Button { Text = name, FlatStyle = FlatStyle.Flat, BackColor = Btn, ForeColor = Fg };
-        b.FlatAppearance.BorderSize = 0; b.Click += (s, e) => a();
-        return b;
-    }
+    static Button MakeButton(string name, Action a) { return Ui.Button(name, a); }
     Button AddButton(string name, int x, int y, int w, Action a, string hint = null)
     {
         var b = MakeButton(name, a); if (hint != null) b.AccessibleName = hint;
@@ -1007,7 +1048,7 @@ static class Program
         using (ev = new EventWaitHandle(false, EventResetMode.AutoReset, EventName, out first, sec))
         {
             if (!first) return;
-            Application.EnableVisualStyles();
+            Application.EnableVisualStyles(); App.Load();
             var win = new Overlay();
             Action settings = () =>
             {
@@ -1017,6 +1058,7 @@ static class Program
             Action toggle = win.Toggle; win.OpenSettings = settings;
             var menu = new ContextMenu();
             menu.MenuItems.Add("Sozlamalar", (s, e) => settings());
+            menu.MenuItems.Add("O'yinlar tarixi", (s, e) => new HistoryWindow().Show());
             menu.MenuItems.Add("Ko'rsatish / yashirish", (s, e) => toggle());
             menu.MenuItems.Add("O'chirish", (s, e) => Application.Exit());
             var bmp = new Bitmap(16, 16);
