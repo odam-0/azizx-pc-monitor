@@ -32,6 +32,7 @@ static class Native
     [StructLayout(LayoutKind.Sequential)] public struct GpuMem { public ulong Total, Free, Used; }
     [DllImport("nvml.dll")] public static extern int nvmlDeviceGetMemoryInfo(IntPtr dev, out GpuMem m);
     [DllImport("nvml.dll")] public static extern int nvmlDeviceGetClockInfo(IntPtr dev, int type, out uint mhz);
+    [DllImport("nvml.dll")] public static extern int nvmlDeviceGetCurrentClocksThrottleReasons(IntPtr dev, out ulong why);
     [DllImport("nvml.dll")] public static extern int nvmlDeviceGetFanSpeed(IntPtr dev, out uint pct);
     [DllImport("nvml.dll")] public static extern int nvmlDeviceGetPowerUsage(IntPtr dev, out uint mw);
     [StructLayout(LayoutKind.Sequential)] public struct Sample { public ulong Time, Val; }
@@ -79,6 +80,8 @@ class Readings
         VramFree = float.NaN, VramTotal = float.NaN, GpuClock = float.NaN, GpuFan = float.NaN, GpuPower = float.NaN, CpuClock = float.NaN, CpuPower = float.NaN,
         RamFree = float.NaN, RamTotal = float.NaN, Down = float.NaN, Up = float.NaN;
     public volatile Dictionary<string, float> Disks = new Dictionary<string, float>();
+    public readonly ConcurrentDictionary<string, string> Words = new ConcurrentDictionary<string, string>();   // names that go with a value
+    public readonly ConcurrentDictionary<string, float[]> Lists = new ConcurrentDictionary<string, float[]>(); // small inline graphs
     // everything measured only on request, by name
     readonly ConcurrentDictionary<string, float> more = new ConcurrentDictionary<string, float>();
     public float this[string id] { get { float v; return more.TryGetValue(id, out v) ? v : float.NaN; } set { more[id] = value; } }
@@ -103,10 +106,11 @@ partial class Sensors
     public readonly Readings R = new Readings();
     // Ids of the rows on screen: anything costly that nobody looks at is not measured.
     public volatile HashSet<string> Want = new HashSet<string>();
-    bool WantFps { get { return NeedFps || Want.Contains("FPS") || Want.Contains("LOW"); } }
+    bool WantFps { get { return NeedFps || Any("FPS", "LOW", "L01", "FT", "FTG"); } }
     public void SetWant(IEnumerable<string> ids)
     {
         Want = new HashSet<string>(ids);
+        NoteWant();
         if (!WantFps) { R.Fps = R.Low = float.NaN; KillPm(); }
     }
     Process pm;
@@ -114,10 +118,10 @@ partial class Sensors
 
     public void Start()
     {
-        Run(GpuHwLoop); Run(GpuLoop); Run(CpuLoop); Run(CpuTempLoop); Run(SsdLoop); Run(FpsReadLoop); Run(FpsCalcLoop); Run(NetLoop); Run(DiskLoop);
+        Run(GpuHwLoop); Run(GpuLoop); Run(CpuLoop); Run(CpuTempLoop); Run(SsdLoop); Run(FpsReadLoop); Run(FpsCalcLoop); Run(NetLoop); Run(DiskLoop); StartExtras();
     }
     static void Run(ThreadStart f) { new Thread(f, 262144) { IsBackground = true }.Start(); }
-    public void Stop() { stopping = true; KillPm(); }
+    public void Stop() { stopping = true; KillPm(); lock (usage) usage.Save(DateTime.Now); }
     void KillPm() { try { if (pm != null && !pm.HasExited) pm.Kill(); } catch { } }
 
     // Watts. Some drivers (621.47 on the RTX 4060) answer "not supported" to the plain power call but still
@@ -162,6 +166,8 @@ partial class Sensors
                         R.GpuClock = Native.nvmlDeviceGetClockInfo(dev, 0, out v) == 0 ? v : float.NaN;
                         R.GpuFan = Native.nvmlDeviceGetFanSpeed(dev, out v) == 0 ? v : float.NaN;
                         R.GpuPower = GpuWatts(dev);
+                        ulong why; bool told = Want.Contains("GLIM") && Native.nvmlDeviceGetCurrentClocksThrottleReasons(dev, out why) == 0 && (R.Words["GLIM"] = Limit(why)) != null;
+                        R["GLIM"] = told ? 0 : float.NaN;
                     }
                 }
                 if (rc != 0) Log.Once("nvml", "code " + rc);
@@ -196,20 +202,19 @@ partial class Sensors
         while (true)
         {
             Thread.Sleep(1000);
-            if (!Want.Contains("DOWN") && !Want.Contains("UP")) { last.Clear(); age = 99; R.Down = R.Up = float.NaN; continue; }
             try
             {
                 if (age++ >= 30) { nics = NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback).ToList(); age = 0; }
                 long t1 = Stopwatch.GetTimestamp(); double sec = (t1 - t0) / (double)Stopwatch.Frequency; t0 = t1;
-                double down = 0, up = 0;
+                double down = 0, up = 0, most = 0;
                 foreach (var n in nics)
                 {
                     var st = n.GetIPStatistics(); long[] o;
                     // busiest adapter, not the sum: VPN and virtual adapters carry the same bytes a second time
-                    if (last.TryGetValue(n.Id, out o)) { down = Math.Max(down, (st.BytesReceived - o[0]) / sec); up = Math.Max(up, (st.BytesSent - o[1]) / sec); }
+                    if (last.TryGetValue(n.Id, out o)) { down = Math.Max(down, (st.BytesReceived - o[0]) / sec); up = Math.Max(up, (st.BytesSent - o[1]) / sec); most = Math.Max(most, st.BytesReceived - o[0] + st.BytesSent - o[1]); }
                     last[n.Id] = new[] { st.BytesReceived, st.BytesSent };
                 }
-                R.Down = (float)(down / 1048576); R.Up = (float)(up / 1048576);
+                R.Down = (float)(down / 1048576); R.Up = (float)(up / 1048576); if (most > 0) AddTraffic(most);
             }
             catch (Exception e) { age = 99; Log.Once("net", e); }
         }
@@ -273,7 +278,7 @@ partial class Sensors
                         if (!chains.TryGetValue(key, out c)) chains[key] = c = new Chain { App = f[cApp] };
                         if (c.Last > 0) Frame(f[cPid], f[cSwap], t - c.Last);
                         c.Times.Enqueue(t); c.Last = t; c.Arrived = Stopwatch.GetTimestamp();
-                        while (c.Times.Count > 2 && t - c.Times.Peek() > 10.0) c.Times.Dequeue();
+                        while (c.Times.Count > 2 && t - c.Times.Peek() > (Want.Contains("L01") ? 60.0 : 10.0)) c.Times.Dequeue();
                     }
                 }
             }
@@ -290,7 +295,7 @@ partial class Sensors
         {
             Thread.Sleep(1000);
             if (!WantFps) continue;
-            float best = float.NaN, low = float.NaN;
+            float best = float.NaN, low = float.NaN, low01 = float.NaN; float[] line = null;
             try
             {
                 uint pid; Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out pid);
@@ -314,19 +319,30 @@ partial class Sensors
                         if (span <= 0) continue;
                         float fps = (float)((all.Length - 1 - from) / span);
                         if (best >= fps) continue;
-                        best = fps; low = float.NaN;
-                        if (!Want.Contains("LOW") || all.Length < 100) continue;
-                        // 1% low: the frame time that only 1% of the last 10 seconds of frames were slower than
-                        var gaps = new double[all.Length - 1]; for (int i = 0; i < gaps.Length; i++) gaps[i] = all[i + 1] - all[i];
-                        Array.Sort(gaps); double g = gaps[(int)(gaps.Length * 0.99)];
-                        if (g > 0) low = (float)(1 / g);
+                        best = fps; low = low01 = float.NaN;
+                        // the frame time that only 1% of the last 10 seconds (0.1% of the last minute) of frames were slower than
+                        if (Want.Contains("LOW")) low = Slow(all, 10, 0.99, 100);
+                        if (Want.Contains("L01")) low01 = Slow(all, 60, 0.999, 1000);
+                        if (Want.Contains("FTG")) line = LastFrames(all, 90);
                     }
                 }
             }
             catch (ArgumentException) { } // the foreground process just exited
             catch (Exception e) { Log.Once("fpscalc", e); }
-            R.Fps = best; R.Low = low;
+            R.Fps = best; R.Low = low; R["L01"] = low01; R["FTG"] = line == null ? float.NaN : 1000 / best; if (line != null) R.Lists["FTG"] = line;
         }
+    }
+    public static float Slow(double[] times, double seconds, double share, int atLeast)
+    {
+        int from = Array.FindIndex(times, x => times[times.Length - 1] - x <= seconds), n = times.Length - 1 - from; if (n < atLeast) return float.NaN;
+        var gaps = new double[n]; for (int i = 0; i < n; i++) gaps[i] = times[from + i + 1] - times[from + i];
+        Array.Sort(gaps); double g = gaps[(int)(n * share)]; return g > 0 ? (float)(1 / g) : float.NaN;
+    }
+    static float[] LastFrames(double[] times, int count)
+    {
+        int n = Math.Min(count, times.Length - 1); var ms = new float[n];
+        for (int i = 0; i < n; i++) ms[i] = (float)(1000 * (times[times.Length - n + i] - times[times.Length - n + i - 1]));
+        return ms;
     }
 }
 
@@ -339,6 +355,7 @@ class Metric
     public Func<Readings, int> Level = r => 0;          // 0 normal, 1 warning, 2 critical
     public bool Hw;                                     // needs a sensor that not every PC has
     public volatile bool Seen, TempSeen;                // it has shown a value at least once
+    public int Draw;                                    // 0 text, 1 a small line, 2 bars
     public float Full;                                  // graph scale, 0 = automatic
 
     static string N(float v, string f) { return v.ToString(f, CultureInfo.InvariantCulture); }
@@ -346,6 +363,19 @@ class Metric
     static string Net(float v) { return v < 1 ? N(v * 1024, "0' KB/s'") : N(v, v < 100 ? "0.0' MB/s'" : "0' MB/s'"); }
     static float Mem(float free, float total, Settings s) { return s.MemMode == 0 ? free : s.MemMode == 1 ? total - free : 100 * (total - free) / total; }
     static string MemText(float v, Settings s) { return N(v, s.MemMode == 2 ? "0'%'" : "0.0' GB'"); }
+    static int High(float v, float warn, float hot) { return v >= hot ? 2 : v >= warn ? 1 : 0; }
+    static string Deg(float v, Settings s) { return N(s.Fahrenheit ? v * 9 / 5 + 32 : v, "0") + "\u00B0"; }
+    static string Size(float gb) { return gb < 1 ? N(gb * 1024, "0' MB'") : gb < 1000 ? N(gb, gb < 10 ? "0.0' GB'" : "0' GB'") : N(gb / 1024, "0.0' TB'"); }
+    static string Cut(string s, int n) { return s.Length <= n ? s : s.Substring(0, n - 1) + "\u2026"; }
+    static string Clock(float min) { return (int)min / 60 + ":" + ((int)min % 60).ToString("00", CultureInfo.InvariantCulture); }
+    static Readings Live;                               // for rows that show a name next to the number
+    public static void Use(Readings r) { Live = r; }
+    static string Word(string id) { string s; return Live != null && Live.Words.TryGetValue(id, out s) ? s : ""; }
+    // rows that only show a value measured by name
+    static Metric Plain(string id, string label, string name, string widest, Func<float, Settings, string> text, bool hw = false, Func<Readings, int> level = null, float full = 0)
+    {
+        return new Metric { Id = id, Label = label, Name = name, Widest = widest, Value = (r, s) => r[id], Text = text, Hw = hw, Level = level ?? (r => 0), Full = full };
+    }
     static float Disk(Readings r, string id) { float v; return r.Disks.TryGetValue(id, out v) ? v : float.NaN; }
 
     public static readonly List<Metric> All = Make();
@@ -371,6 +401,61 @@ class Metric
             new Metric { Id = "TIME", Label = "Soat", Name = "Soat", Widest = "88:88", Value = (r, s) => 0, Text = (v, s) => DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture) },
             new Metric { Id = "UPT", Label = "Yoniq", Name = "Kompyuter yoniq turgan vaqt", Widest = "888:88", Value = (r, s) => Stopwatch.GetTimestamp() / Stopwatch.Frequency / 60, Text = (v, s) => (int)v / 60 + ":" + ((int)v % 60).ToString("00") },
         };
+        Func<float, Settings, string> watt = (v, s) => N(v, "0' W'"), rpm = (v, s) => N(v, "0"), net = (v, s) => Net(v), size = (v, s) => Size(v);
+        l.InsertRange(2, new[]
+        {
+            Plain("L01", "0.1%", "0.1% low FPS (oxirgi daqiqa)", "888", num),
+            Plain("AVG", "O'rt", "O'yindagi o'rtacha FPS", "888", num),
+            new Metric { Id = "FT", Label = "Kadr", Name = "Kadr vaqti (ms)", Widest = "88.8 ms", Value = (r, s) => 1000 / r.Fps, Text = (v, s) => N(v, "0.0' ms'") },
+            Plain("FTG", "Kadr", "Kadr vaqti grafigi", "88888888", num),
+            Plain("GAME", "O'yin", "O'yin nomi", "888888888888", (v, s) => Cut(Word("GAME"), 18)),
+            Plain("PLAY", "Vaqt", "O'yinda o'tgan vaqt", "88:88", (v, s) => Clock(v))
+        });
+        l.InsertRange(l.FindIndex(m => m.Id == "CPU"), new[]
+        {
+            Plain("HOT", "Hot", "GPU eng issiq nuqtasi (hot spot)", "188\u00B0", Deg, true, r => High(r["HOT"], 95, 105)),
+            Plain("VTMP", "VRAM", "Video xotira harorati", "188\u00B0", Deg, true, r => High(r["VTMP"], 95, 105)),
+            Plain("VCLK", "VRAM Hz", "Video xotira chastotasi", "88888 MHz", mhz, true),
+            Plain("GLIM", "Limit", "GPU nega sekinlashgan (NVIDIA)", "issiqlik", (v, s) => Word("GLIM"), true)
+        });
+        l.InsertRange(l.FindIndex(m => m.Id == "RAM"), new[]
+        {
+            Plain("HOTC", "Yadro", "Eng issiq yadro harorati", "188\u00B0", Deg, true, r => High(r["HOTC"], 90, 98)),
+            Plain("CMAX", "Yadro", "Eng band yadro yuklamasi", "100%", pct, true, null, 100),
+            Plain("CORES", "Yadrolar", "Har yadro yuklamasi (ustunchalar)", "8888888888", num, true),
+            Plain("CFAN", "CPU fan", "CPU ventilyatori (RPM)", "8888", rpm, true),
+            Plain("SFAN", "Korpus", "Korpus ventilyatori (RPM)", "8888", rpm, true),
+            Plain("TOPC", "Band", "Eng ko'p CPU yeyayotgan dastur", "888888888888 100%", (v, s) => Cut(Word("TOPC"), 14) + " " + N(v, "0'%'"))
+        });
+        l.InsertRange(l.FindIndex(m => m.Id == "SSD"), new[]
+        {
+            Plain("RCLK", "RAM Hz", "RAM chastotasi", "8888 MHz", mhz, true),
+            Plain("TOPR", "RAM", "Eng ko'p RAM yeyayotgan dastur", "888888888888 88.8 GB", (v, s) => Cut(Word("TOPR"), 14) + " " + Size(v))
+        });
+        l.InsertRange(l.FindIndex(m => m.Id == "DOWN"), new[]
+        {
+            Plain("DREAD", "O'qish", "Disk: o'qish tezligi", "88.8 MB/s", net, true),
+            Plain("DWRITE", "Yozish", "Disk: yozish tezligi", "88.8 MB/s", net, true),
+            Plain("DBUSY", "Disk", "Disk bandligi", "100%", pct, true, null, 100),
+            Plain("LIFE", "SSD umri", "SSD sog'ligi (eng yomon disk)", "100%", pct, true, r => Low(r["LIFE"], 20, 10))
+        });
+        l.InsertRange(l.FindIndex(m => m.Id == "TIME"), new[]
+        {
+            Plain("PING", "Ping", "Internet: ping", "888 ms", (v, s) => N(v, "0' ms'"), false, r => High(r["PING"], 100, 200)),
+            Plain("LOSS", "Yo'qolgan", "Internet: yo'qolgan paketlar", "100%", (v, s) => N(v, "0'%'"), false, r => High(r["LOSS"], 2, 10)),
+            Plain("TDAY", "Bugun", "Internet: bugungi trafik", "888 GB", size),
+            Plain("TMON", "Oy", "Internet: shu oydagi trafik", "888 GB", size),
+            Plain("WIFI", "Wi-Fi", "Wi-Fi signali", "100%", pct, true, r => Low(r["WIFI"], 40, 20), 100),
+            Plain("BAT", "Batareya", "Batareya", "100%", pct, true, r => Low(r["BAT"], 25, 10), 100),
+            Plain("BATW", "Bat W", "Batareya: quvvati (minus = sarflanyapti)", "-88.8 W", (v, s) => N(v, "0.0' W'"), true),
+            Plain("BATT", "Qoldi", "Batareya: qolgan vaqt", "88:88", (v, s) => Clock(v), true, r => Low(r["BATT"], 30, 10)),
+            Plain("WALL", "~W", "Butun kompyuter vatti (taxminan)", "888 W", watt, true),
+            Plain("KWH", "Tok", "Bugungi tok (taxminan)", "88.88 kVt\u00B7s", (v, s) => App.Cfg.KwhPrice > 0 ? N(v * App.Cfg.KwhPrice, "#,0") + " so'm" : N(v, "0.00' kVt\u00B7s'"), true),
+            Plain("HZ", "Monitor", "Monitor chastotasi", "888 Hz", (v, s) => N(v, "0' Hz'"), true),
+            Plain("VOL", "Ovoz", "Ovoz balandligi", "100%", pct, true, null, 100),
+            new Metric { Id = "DATE", Label = "Sana", Name = "Sana", Widest = "88.88.8888", Value = (r, s) => 0, Text = (v, s) => DateTime.Now.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) }
+        });
+        l.Find(m => m.Id == "FTG").Draw = 1; l.Find(m => m.Id == "CORES").Draw = 2;
         string sys = Path.GetPathRoot(Environment.SystemDirectory);
         foreach (var d in DriveInfo.GetDrives())
         {
@@ -485,11 +570,10 @@ class Overlay : Form
     public static Action<Bitmap> Tap;                   // tests: the picture goes here and nothing appears on the screen
     readonly System.Windows.Forms.Timer gameTimer = new System.Windows.Forms.Timer { Interval = 1000 };
     static readonly Color Warn = Color.FromArgb(0xFF, 0xB4, 0x3D), Hot = Color.FromArgb(0xFF, 0x5C, 0x5C);
-    readonly Sensors sensors = new Sensors();
-    readonly Stopwatch age = Stopwatch.StartNew();
+    readonly Sensors sensors;
     public Sensors Sensors { get { return sensors; } }
     // A sensor that has not answered for this long is taken as missing on this PC and its row is left out.
-    public bool Missing(Metric m) { return m.Hw && !m.Seen && age.Elapsed.TotalSeconds > 15 && sensors.Want.Contains(m.Id); }
+    public bool Missing(Metric m) { return m.Hw && !m.Seen && sensors.Waited(m.Id) > 15; }
     readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
     readonly Dictionary<string, Queue<float>> history = new Dictionary<string, Queue<float>>();
     readonly Graphics ruler = Graphics.FromImage(new Bitmap(1, 1));
@@ -497,16 +581,18 @@ class Overlay : Form
     Font font, bold; string fontKey = "", drawn = "";
     bool editing, moving, hotkeysOn; int lastX, lastY;
 
-    class Cell { public Metric M; public string Text, Temp; public Color Color, TempColor; }
+    class Cell { public Metric M; public string Text, Temp; public Color Color, TempColor; public float[] Spark; }
+    int beat; // makes rows with an inline graph redraw every time
 
-    public Overlay()
+    public Overlay(Sensors ready = null)
     {
+        sensors = ready ?? new Sensors();
         Text = "PC Monitor"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Size = new Size(160, 110);
         ruler.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         sensors.SetWant(Cfg.Shown().Select(m => m.Id));
-        sensors.GpuWish = App.Cfg.Gpu; sensors.Start();
+        Metric.Use(sensors.R); sensors.GpuWish = App.Cfg.Gpu; if (ready == null) sensors.Start();
         Games = new GameWatch(sensors); Games.Started = s => UseProfile(App.Rule(s.Exe).Profile); Games.Ended = GameEnded;
-        gameTimer.Tick += (s, e) => Games.Tick(); gameTimer.Start();
+        gameTimer.Tick += (s, e) => { Games.Tick(); ShowGame(); }; gameTimer.Start();
         int n = 0;
         // the runtime would let garbage pile up to ~25 MB before cleaning; once in a while keeps memory flat
         timer.Tick += (s, e) => { if (!moving) Tick(true); if (++n % 60 == 0) GC.Collect(); };
@@ -515,6 +601,13 @@ class Overlay : Form
     }
     public void StopSensors() { sensors.Stop(); }
 
+    void ShowGame()
+    {
+        var r = sensors.R; var g = Games.Now ?? Games.Sessions.LastOrDefault();
+        if (g == null) { r["GAME"] = r["PLAY"] = r["AVG"] = float.NaN; return; }
+        r.Words["GAME"] = g.Name; r["GAME"] = 0; r["PLAY"] = (float)(DateTime.Now - g.Start).TotalMinutes;
+        var f = g.Best(); r["AVG"] = f.Count > 1 ? f.Average : g.Fps.Average;
+    }
     void UseProfile(int n)
     {
         if (n == Slot || n > 0 && !Settings.Exists(n)) return;
@@ -644,12 +737,13 @@ class Overlay : Form
             if (!float.IsNaN(v)) m.Seen = true;
             if (!float.IsNaN(t)) m.TempSeen = true;
             var c = new Cell { M = m, Text = float.IsNaN(v) ? "\u2014" : m.Text(v, Cfg), Color = float.IsNaN(v) ? Cfg.Label : Colour(m.Level(r)) };
-            if (Cfg.Temps && m.Temp != null && (m.TempSeen || age.Elapsed.TotalSeconds < 15))
+            if (Cfg.Temps && m.Temp != null && (m.TempSeen || sensors.Waited(m.Id) < 15))
             {
                 int off = m.Id == "SSD" || m.Id.StartsWith("DISK") ? 10 : 0; // drives overheat earlier than chips
                 c.Temp = float.IsNaN(t) ? "\u2014" : (Cfg.Fahrenheit ? t * 9 / 5 + 32 : t).ToString("0", CultureInfo.InvariantCulture) + "\u00B0";
                 c.TempColor = float.IsNaN(t) ? Cfg.Label : Colour(t >= Cfg.HotTemp - off ? 2 : t >= Cfg.WarnTemp - off ? 1 : 0);
             }
+            if (m.Draw != 0 && !float.IsNaN(v)) { r.Lists.TryGetValue(m.Id, out c.Spark); c.Text = ""; }
             cells.Add(c);
             if (!Cfg.Graph) continue;
             Queue<float> q; if (!history.TryGetValue(m.Id, out q)) history[m.Id] = q = new Queue<float>();
@@ -701,7 +795,7 @@ class Overlay : Form
         }
 
         string state = x + "," + y; // redraw only when something visible changed
-        foreach (var c in cells) state += "|" + c.Text + "|" + c.Temp;
+        foreach (var c in cells) state += "|" + c.Text + "|" + c.Temp + (c.Spark != null ? "" + ++beat : "");
         if (state != drawn || (Cfg.Graph && sample))
             if (Draw(cells, x, y, w, h, k, cols, lab, val, tmp, line, rowH, PadX, PadY, Gap)) { drawn = state; lastX = x; lastY = y; }
         Native.SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
@@ -714,6 +808,24 @@ class Overlay : Form
             using (var b = new SolidBrush(Color.FromArgb(a * 2 / 3, c.GetBrightness() > 0.4f ? Color.Black : Color.White)))
                 for (int i = 0; i < 9; i++) if (i != 4) g.DrawString(s, f, b, x + i % 3 - 1, y + i / 3 - 1, Fmt);
         using (var b = new SolidBrush(Color.FromArgb(a, c))) g.DrawString(s, f, b, x, y, Fmt);
+    }
+
+    static readonly HashSet<string> NoGraph = new HashSet<string> { "TIME", "UPT", "DATE", "GAME", "PLAY", "GLIM", "HZ", "RCLK", "LIFE", "TDAY", "TMON", "KWH" };
+    void Inline(Graphics g, Cell c, RectangleF a, Color color)
+    {
+        var v = c.Spark; int n = v.Length; if (n < 2) return;
+        if (c.M.Draw == 2)
+            using (var on = new SolidBrush(color)) using (var off = new SolidBrush(Color.FromArgb(60, color)))
+                for (int i = 0; i < n; i++)
+                {
+                    float w = a.Width / n, h = Math.Max(1, a.Height * Math.Min(v[i], 100) / 100), x = a.X + i * w, t = Math.Max(1, w - 1.5f);
+                    g.FillRectangle(off, x, a.Y, t, a.Height); g.FillRectangle(on, x, a.Bottom - h, t, h);
+                }
+        else
+        {
+            float top = Math.Max(20, v.Max()); // 20 ms fills the row, so a smooth game stays a low calm line
+            using (var pen = new Pen(color, 1.2f)) g.DrawLines(pen, v.Select((f, i) => new PointF(a.X + i * a.Width / (n - 1), a.Bottom - f / top * a.Height)).ToArray());
+        }
     }
 
     bool Draw(List<Cell> cells, int x, int y, int w, int h, float k, int cols, float[] lab, float[] val, float[] tmp, float line, float rowH, float padX, float padY, float gap)
@@ -749,9 +861,10 @@ class Overlay : Form
                     }
                     if (Cfg.Labels) Str(g, cell.M.Label, font, cl, left, ty, ol);
                     Str(g, cell.Text, bold, cv, end - Wide(cell.Text, bold), ty, ol);
+                    if (cell.Spark != null) Inline(g, cell, new RectangleF(left + lab[c], ty + 3, val[c], 12), cg);
                     if (cell.Temp != null) Str(g, cell.Temp, font, ct, end + tmp[c] - Wide(cell.Temp, font), ty, ol);
                     Queue<float> q;
-                    if (!Cfg.Graph || !history.TryGetValue(cell.M.Id, out q) || q.Count < 2 || cell.M.Id == "TIME" || cell.M.Id == "UPT") continue;
+                    if (!Cfg.Graph || !history.TryGetValue(cell.M.Id, out q) || q.Count < 2 || cell.M.Draw != 0 || NoGraph.Contains(cell.M.Id)) continue;
                     float gw = end + tmp[c] - left, gh = 11, gy = top + line + gh, max = cell.M.Full > 0 ? cell.M.Full : Math.Max(q.Max() * 1.1f, 0.001f);
                     var pts = q.Select((v, n) => new PointF(left + gw - (q.Count - 1 - n) * gw / 59, gy - Math.Min(v / max, 1) * gh)).ToList();
                     using (var pen = new Pen(cg, 1.3f)) g.DrawLines(pen, pts.ToArray());
@@ -963,6 +1076,17 @@ class SettingsWindow : Form
     {
         var cards = panel.Sensors.GpuNames;
         Combo("Videokarta", 8, new[] { "O'zi tanlasin" }.Concat(cards).ToArray(), () => Array.IndexOf(cards, App.Cfg.Gpu) + 1, v => { App.Cfg.Gpu = v == 0 ? "" : cards[v - 1]; App.Save(); panel.Sensors.GpuWish = App.Cfg.Gpu; });
+        Field("Ping manzili", 44, () => App.Cfg.PingHost, v => { if (v.Length > 0 && v.IndexOfAny(new[] { ' ', '/', ':' }) < 0) App.Cfg.PingHost = v; });
+        Field("1 kVt\u00B7soat narxi (so'm)", 78, () => Store.Text(App.Cfg.KwhPrice), v => { float f; if (float.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out f) && f >= 0) App.Cfg.KwhPrice = f; });
+        Hint("Narx 0 bo'lsa, tok kVt\u00B7soatda ko'rinadi. Ping faqat qatori yoqilganda ishlaydi.", 110);
+    }
+    void Field(string name, int y, Func<string> get, Action<string> set)
+    {
+        var b = new TextBox { BackColor = Btn, ForeColor = Fg, BorderStyle = BorderStyle.FixedSingle, AccessibleName = name };
+        Put(new Label { Text = name }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
+        Action done = () => { set(b.Text.Trim()); App.Save(); b.Text = get(); };
+        b.Leave += (s, e) => done(); b.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; done(); } };
+        FormClosing += (s, e) => done(); refresh.Add(() => b.Text = get());
     }
     string KeysText() { return panel.HotkeysFailed ? "Ctrl+Shift+F10 yoki F11 boshqa dasturda band" : "Ctrl+Shift+F10: yashirish/ko'rsatish, Ctrl+Shift+F11: sozlamalar"; }
     void Preset(int n)

@@ -18,7 +18,7 @@ static class Smoke
     static int Main()
     {
         Store.Dir = Path.Combine(Path.GetTempPath(), "pcmonitor-test"); if (Directory.Exists(Store.Dir)) Directory.Delete(Store.Dir, true);
-        Names(); Games(); Windows();
+        Names(); Extras(); Games(); Windows();
         Live();
         Console.WriteLine(bad == 0 ? "ALL OK" : bad + " FAILED");
         return bad;
@@ -39,6 +39,16 @@ static class Smoke
         var uhd = new List<Reading> { S(SensorType.Load, "D3D 3D", 12), S(SensorType.SmallData, "D3D Shared Memory Used", 1024), S(SensorType.SmallData, "D3D Shared Memory Total", 8192) };
         Pick.GpuMemory(uhd, out used, out total);
         Is("Intel built-in graphics", Near(Pick.GpuLoad(uhd), 12) && Near(used, 1) && Near(total, 8) && float.IsNaN(Pick.GpuTemp(uhd)) && float.IsNaN(Pick.GpuFan(uhd)));
+    }
+
+    static void Extras()
+    {
+        var s = new List<Reading> { S(SensorType.Load, "CPU Core #2 Thread #1", 10), S(SensorType.Load, "CPU Core #2 Thread #2", 30), S(SensorType.Load, "CPU Core #1", 50), S(SensorType.Load, "CPU Core Max", 99) };
+        Is("load of every core", string.Join(",", Pick.Cores(s)) == "50,20");
+        float a, b; Pick.Fans(new List<Reading> { S(SensorType.Fan, "Chassis Fan #1", 700), S(SensorType.Fan, "CPU Fan", 1200), S(SensorType.Fan, "Chassis Fan #2", 900) }, out a, out b); Is("fans", a == 1200 && b == 900);
+        var u = new Usage(); u.Add(100, 1, new DateTime(2026, 1, 30)); u.Add(50, 1, new DateTime(2026, 1, 31)); Is("traffic: new day", u.DayBytes == 50 && u.MonthBytes == 150 && u.DayKwh == 1); u.Add(5, 0, new DateTime(2026, 2, 1)); Is("traffic: new month", u.MonthBytes == 5);
+        var t = Enumerable.Range(0, 1001).Select(i => i * 0.01).ToArray(); for (int i = 981; i < t.Length; i++) t[i] = t[i - 1] + 0.1; Is("1% low from frame times", Math.Abs(Sensors.Slow(t, 100, 0.99, 100) - 10) < 0.1);
+        Is("every row has its own id", Metric.All.Select(m => m.Id).Distinct().Count() == Metric.All.Count);
     }
 
     static void Games()
@@ -94,8 +104,8 @@ static class Smoke
 
     static void Live()
     {
-        var s = new Sensors(); var cfg = new Settings();
-        s.SetWant(Metric.All.Select(m => m.Id).Where(i => i != "FPS" && i != "LOW"));
+        var s = new Sensors(); var cfg = new Settings(); Metric.Use(s.R);
+        s.SetWant(Metric.All.Select(m => m.Id).Except(new[] { "FPS", "LOW", "L01", "FT", "FTG" }));
         s.Start(); Thread.Sleep(9000);
         Console.WriteLine("cards: " + string.Join(", ", s.GpuNames));
         foreach (var m in Metric.All)
@@ -103,6 +113,9 @@ static class Smoke
             float v = m.Value(s.R, cfg), t = m.Temp == null ? float.NaN : m.Temp(s.R);
             Console.WriteLine("  " + m.Id.PadRight(8) + (float.IsNaN(v) ? "-" : m.Text(v, cfg)) + (float.IsNaN(t) ? "" : "  " + t + " C") + "  level " + m.Level(s.R));
         }
+        foreach (var id in new[] { "HOT", "VCLK", "CORES", "TOPC", "TOPR", "RCLK", "DREAD", "DBUSY", "HZ", "TDAY" }) Is("measured here: " + id, !float.IsNaN(s.R[id]));
+        var c = new Settings { Items = "FTG,CORES,TOPC,TOPR,HOT,DREAD,PING,HZ", Layout = 0, Scale = 200 }; s.R.Lists["FTG"] = Enumerable.Range(0, 90).Select(i => i == 60 ? 30f : 7 + i % 3).ToArray(); s.R["FTG"] = 8;
+        Overlay.Tap = b => b.Save("extras.png"); var p = new Overlay(s); p.Cfg = c; p.Apply();
         Is("processor load and RAM are measured", !float.IsNaN(s.R.Cpu) && s.R.RamTotal > 0);
         s.Stop();
     }

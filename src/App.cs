@@ -17,15 +17,17 @@ static class Store
     {
         if (v is bool) return (bool)v ? "1" : "0";
         if (v is Color) return ((Color)v).ToArgb().ToString(CultureInfo.InvariantCulture);
+        if (v is double) return ((double)v).ToString("R", CultureInfo.InvariantCulture);
         if (v is float) return float.IsNaN((float)v) ? "" : ((float)v).ToString("0.###", CultureInfo.InvariantCulture);
         return (Convert.ToString(v, CultureInfo.InvariantCulture) ?? "").Replace("\r", " ").Replace("\n", " ");
     }
     public static void Set(object o, string name, string v)
     {
         var f = Array.Find(Fields(o), x => x.Name == name); if (f == null) return;
-        int n; bool whole = int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n); float d;
+        int n; bool whole = int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n); float d; double e;
         if (f.FieldType == typeof(string)) f.SetValue(o, v);
         else if (f.FieldType == typeof(float)) f.SetValue(o, float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d) ? d : float.NaN);
+        else if (f.FieldType == typeof(double)) { if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out e)) f.SetValue(o, e); }
         else if (!whole) return;
         else if (f.FieldType == typeof(int)) f.SetValue(o, n);
         else if (f.FieldType == typeof(bool)) f.SetValue(o, n != 0);
@@ -51,6 +53,8 @@ class AppSettings
 {
     public bool Watch = true, Report = true;            // notice games by itself, show a report when one is closed
     public string Games = "";                           // what the user said about single programs: exe|kind|profile;...
+    public string PingHost = "1.1.1.1";
+    public float KwhPrice = 0;                          // so'm for one kWh, 0 = show kWh
     public string Gpu = "";                             // video card to show, empty = automatic
 }
 

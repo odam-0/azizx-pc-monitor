@@ -10,13 +10,22 @@ Mouse clicks go through the overlay, so it never gets in the way of games or oth
 
 | Metric | Where it comes from |
 |--------|---------------------|
-| FPS and 1% low FPS of the app in front | PresentMon |
-| GPU load, temperature, clock, fan, power (W), VRAM | NVIDIA NVML |
-| CPU load, temperature, clock, power (W) | LibreHardwareMonitor |
-| RAM: free, used or used % | Windows |
-| System SSD free space and temperature, plus any other drive | Windows / LibreHardwareMonitor |
-| Download and upload speed | Windows |
-| Clock and uptime | Windows |
+| FPS, 1% and 0.1% low, average FPS of the game, frame time and its graph | PresentMon |
+| Name of the game and time played | Windows |
+| GPU load, temperature, clock, fan, power, video memory, reason for slowing down | NVIDIA NVML, LibreHardwareMonitor for AMD and Intel |
+| GPU hot spot, video memory temperature and clock | LibreHardwareMonitor |
+| CPU load, temperature, clock, power, load of every core, hottest core | Windows, LibreHardwareMonitor |
+| CPU and case fans | LibreHardwareMonitor |
+| RAM use and clock, the programs using the most CPU and RAM | Windows |
+| Free space, temperature, read and write speed, activity and health of disks | Windows, LibreHardwareMonitor |
+| Download and upload speed, traffic today and this month, ping, packet loss, Wi-Fi signal | Windows |
+| Laptop battery: charge, power, time left | Windows |
+| Estimated power of the whole PC and electricity used today | calculated |
+| Monitor refresh rate, volume, date, clock, uptime | Windows |
+
+A row whose sensor does not exist on your PC is left out. The power of the whole PC is an estimate: CPU and GPU as measured,
+plus 35 W for everything else and the loss of the power supply. Traffic and electricity are counted while PC Monitor runs.
+Ping sends one small packet a second to `1.1.1.1` (you can change it), and only while its row is switched on.
 
 Each value turns yellow, then red, when it gets risky (high temperature, low disk space). You set the limits yourself.
 
@@ -48,7 +57,7 @@ Click the tray icon or press **Ctrl+Shift+F11** to open the settings window. The
 
 - Windows 10 or 11, 64-bit
 - .NET Framework 4.7.2 or newer (already part of Windows 10 and 11)
-- An NVIDIA GPU for the GPU metrics. Everything else works on any PC.
+- Any GPU. Only an NVIDIA card has been tested on real hardware so far; AMD and Intel use the same sensor library.
 - Administrator rights once, during install. CPU temperature and power sensors need them.
 
 ## Install
@@ -85,7 +94,7 @@ This removes the scheduled task, the Start menu shortcut and `C:\Program Files\P
 | Problem | Fix |
 |---------|-----|
 | Overlay does not appear after a reboot | Open Task Scheduler and check that the "PC Monitor" task exists, or run `install.ps1` again |
-| GPU values show `N/A` | You need an NVIDIA GPU and driver. Some drivers do not report the plain power value, so the overlay averages raw samples instead |
+| A GPU row is missing | The card or its driver does not report that value |
 | CPU temperature is empty | Start it through the scheduled task or the Start menu shortcut, because it needs admin rights |
 | FPS stays empty | FPS appears only for an app that draws frames (a game or a video). PresentMon needs admin rights too |
 | Something else | Look at `error.log` in `C:\Program Files\PC Monitor` |

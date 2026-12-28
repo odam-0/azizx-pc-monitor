@@ -35,6 +35,26 @@ static class Pick
         float v = First(s, SensorType.Temperature, false, "CPU Package", "Core (Tctl/Tdie)", "Core (Tdie)", "Core (Tctl)", "CCDs Max (Tdie)", "Core Max");
         return float.IsNaN(v) ? Max(s, SensorType.Temperature, n => !n.Contains("Distance")) : v;
     }
+    // One value per core: its threads averaged. "CPU Core #3 Thread #2" and plain "CPU Core #3" both occur.
+    public static float[] Cores(List<Reading> s)
+    {
+        var sum = new SortedDictionary<int, List<float>>();
+        foreach (var x in s)
+        {
+            if (x.Type != SensorType.Load || !x.Name.StartsWith("CPU Core #")) continue;
+            int n; if (!int.TryParse(x.Name.Substring(10).Split(' ')[0], out n)) continue;
+            List<float> l; if (!sum.TryGetValue(n, out l)) sum[n] = l = new List<float>(); l.Add(x.Value);
+        }
+        return sum.Values.Select(l => l.Average()).ToArray();
+    }
+    public static void Fans(List<Reading> s, out float cpu, out float box)
+    {
+        var f = s.Where(x => x.Type == SensorType.Fan && x.Value > 0).ToList();
+        int i = f.FindIndex(x => x.Name.IndexOf("CPU", StringComparison.OrdinalIgnoreCase) >= 0); if (i < 0 && f.Count > 0) i = 0; // boards without names list the processor first
+        cpu = i < 0 ? float.NaN : f[i].Value; if (i >= 0) f.RemoveAt(i);
+        f.RemoveAll(x => x.Name.IndexOf("CPU", StringComparison.OrdinalIgnoreCase) >= 0 || x.Name.IndexOf("Pump", StringComparison.OrdinalIgnoreCase) >= 0);
+        box = f.Count > 0 ? f.Max(x => x.Value) : float.NaN;
+    }
     public static float CpuPower(List<Reading> s) { return First(s, SensorType.Power, false, "CPU Package", "Package"); }
     public static float CpuClock(List<Reading> s) { return Max(s, SensorType.Clock, n => !n.Contains("Bus")); }
 
@@ -105,7 +125,7 @@ partial class Sensors
             try
             {
                 var all = new List<Reading>(); foreach (var hw in pc.Hardware) all.AddRange(Snap(hw));
-                R.CpuTemp = Pick.CpuTemp(all); R.CpuClock = Pick.CpuClock(all); R.CpuPower = Pick.CpuPower(all);
+                R.CpuTemp = Pick.CpuTemp(all); R.CpuClock = Pick.CpuClock(all); R.CpuPower = Pick.CpuPower(all); CpuExtras(all);
                 if (float.IsNaN(R.CpuTemp)) Log.Once("cputemp", "no temperature sensor value (not elevated, or PawnIO missing)");
             }
             catch (Exception e) { R.CpuTemp = R.CpuClock = R.CpuPower = float.NaN; Log.Once("cputemp", e); }
@@ -134,10 +154,12 @@ partial class Sensors
             var card = cards.Find(c => c.Name == GpuWish) ?? cards.FirstOrDefault();
             nvidia = card == null ? "" : card.HardwareType == HardwareType.GpuNvidia ? card.Name : null;
             gpuKnown = true;
-            if (card != null && (nvidia == null || !nvmlOk))
+            bool main = nvidia == null || !nvmlOk;
+            if (card != null && (main || Any("HOT", "VTMP", "VCLK")))
                 try
                 {
-                    var s = Snap(card); float used, total; Pick.GpuMemory(s, out used, out total);
+                    var s = Snap(card); GpuExtras(s); if (!main) { Thread.Sleep(1000); continue; }
+                    float used, total; Pick.GpuMemory(s, out used, out total);
                     R.Gpu = Pick.GpuLoad(s); R.GpuTemp = Pick.GpuTemp(s); R.GpuClock = Pick.GpuClock(s); R.GpuFan = Pick.GpuFan(s); R.GpuPower = Pick.GpuPower(s);
                     R.VramTotal = total; R.VramFree = total - used;
                 }
