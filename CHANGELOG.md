@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-29
 - GPU values for AMD and Intel cards, and a fallback for NVIDIA when NVML does not answer
 - CPU temperature and power on AMD processors
 - RAM, video memory and disk warnings use percent, so small PCs are not always yellow

@@ -162,6 +162,16 @@ partial class Sensors
         });
     }
 
+    // Life left of an NVMe disk in percent, from its own health page (log page 2, byte 5 = percent used)
+    static float NvmeLife(int disk)
+    {
+        using (var h = Native.CreateFile(@"\\.\PhysicalDrive" + disk, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero))
+        {
+            var b = new byte[560]; int n = 0; foreach (int v in new[] { 50, 0, 3, 2, 2, 0, 40, 512 }) { BitConverter.GetBytes(v).CopyTo(b, n); n += 4; }
+            if (h.IsInvalid || !Native.DeviceIoControl(h, 0x2D1400, b, b.Length, b, b.Length, out n, IntPtr.Zero) || n < 60) return float.NaN;
+            return b[48 + 3] == 0 ? float.NaN : Math.Max(0, 100 - b[48 + 5]); // byte 3, spare space left, is never 0 on a page that was really filled in
+        }
+    }
     void HealthLoop()
     {
         Computer pc = null; var t = DateTime.MinValue;
@@ -169,9 +179,11 @@ partial class Sensors
         {
             if ((DateTime.Now - t).TotalMinutes < 10 && !float.IsNaN(R["LIFE"])) return;
             if ((DateTime.Now - t).TotalSeconds < 30) return;
-            t = DateTime.Now; if (pc == null) pc = Open("storage", c => c.IsStorageEnabled = true); if (pc == null) return;
+            t = DateTime.Now; if (pc == null) pc = Open("storage", c => c.IsStorageEnabled = true) ?? new Computer();
             float worst = float.NaN;
-            foreach (var hw in pc.Hardware) foreach (var s in Snap(hw)) if (s.Type == SensorType.Level && s.Name.Contains("Life") && !(worst <= s.Value)) worst = s.Value;
+            for (int i = 0; i < 16; i++) { float v = NvmeLife(i); if (!float.IsNaN(v) && !(worst <= v)) worst = v; }
+            // the library answers 101 for a disk that does not tell
+            foreach (var hw in pc.Hardware) foreach (var s in Snap(hw)) if (s.Type == SensorType.Level && s.Name.Contains("Life") && s.Value <= 100 && !(worst <= s.Value)) worst = s.Value;
             R["LIFE"] = worst;
         });
     }
