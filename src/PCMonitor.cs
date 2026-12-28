@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -23,6 +24,8 @@ static class Native
     [DllImport("nvml.dll")] public static extern int nvmlInit_v2();
     [DllImport("nvml.dll")] public static extern int nvmlShutdown();
     [DllImport("nvml.dll")] public static extern int nvmlDeviceGetHandleByIndex_v2(uint i, out IntPtr dev);
+    [DllImport("nvml.dll")] public static extern int nvmlDeviceGetCount_v2(out uint n);
+    [DllImport("nvml.dll")] public static extern int nvmlDeviceGetName(IntPtr dev, byte[] name, uint len);
     [DllImport("nvml.dll")] public static extern int nvmlDeviceGetUtilizationRates(IntPtr dev, out Util u);
     [DllImport("nvml.dll")] public static extern int nvmlDeviceGetTemperature(IntPtr dev, int sensor, out uint t);
 
@@ -66,10 +69,13 @@ static class Native
 // All fields are written by the sensor threads and read by the UI thread. NaN = no reading.
 class Readings
 {
-    public volatile float Gpu = float.NaN, GpuTemp = float.NaN, Cpu = float.NaN, CpuTemp = float.NaN, SsdTemp = float.NaN, Fps = float.NaN, Low = float.NaN,
+    public volatile float Gpu = float.NaN, GpuTemp = float.NaN, Cpu = float.NaN, CpuTemp = float.NaN, Fps = float.NaN, Low = float.NaN,
         VramFree = float.NaN, VramTotal = float.NaN, GpuClock = float.NaN, GpuFan = float.NaN, GpuPower = float.NaN, CpuClock = float.NaN, CpuPower = float.NaN,
         RamFree = float.NaN, RamTotal = float.NaN, Down = float.NaN, Up = float.NaN;
     public volatile Dictionary<string, float> Disks = new Dictionary<string, float>();
+    // everything measured only on request, by name
+    readonly ConcurrentDictionary<string, float> more = new ConcurrentDictionary<string, float>();
+    public float this[string id] { get { float v; return more.TryGetValue(id, out v) ? v : float.NaN; } set { more[id] = value; } }
 }
 
 static class Log
@@ -86,7 +92,7 @@ static class Log
     }
 }
 
-class Sensors
+partial class Sensors
 {
     public readonly Readings R = new Readings();
     // Ids of the rows on screen: anything costly that nobody looks at is not measured.
@@ -102,7 +108,7 @@ class Sensors
 
     public void Start()
     {
-        Run(GpuLoop); Run(CpuLoop); Run(CpuTempLoop); Run(SsdLoop); Run(FpsReadLoop); Run(FpsCalcLoop); Run(NetLoop); Run(DiskLoop);
+        Run(GpuHwLoop); Run(GpuLoop); Run(CpuLoop); Run(CpuTempLoop); Run(SsdLoop); Run(FpsReadLoop); Run(FpsCalcLoop); Run(NetLoop); Run(DiskLoop);
     }
     static void Run(ThreadStart f) { new Thread(f, 262144) { IsBackground = true }.Start(); }
     public void Stop() { stopping = true; KillPm(); }
@@ -128,19 +134,21 @@ class Sensors
     {
         while (true)
         {
+            string name = nvidia;
+            if (!gpuKnown || name == null) { nvmlOk = false; Thread.Sleep(500); continue; } // another make of card was chosen
             try
             {
-                IntPtr dev;
-                int rc = Native.nvmlInit_v2();
-                if (rc == 0) rc = Native.nvmlDeviceGetHandleByIndex_v2(0, out dev); else dev = IntPtr.Zero;
-                while (rc == 0)
+                IntPtr dev = IntPtr.Zero;
+                int rc = Native.nvmlInit_v2(); bool started = rc == 0;
+                if (started) rc = NvmlCard(name, out dev);
+                while (rc == 0 && name == nvidia)
                 {
                     float sum = 0; Native.Util u;
                     for (int i = 0; i < 2 && rc == 0; i++) { rc = Native.nvmlDeviceGetUtilizationRates(dev, out u); sum += u.Gpu; Thread.Sleep(500); }
                     uint t = 0;
                     if (rc == 0) rc = Native.nvmlDeviceGetTemperature(dev, 0, out t);
                     if (rc == 0) {
-                        R.Gpu = sum / 2; R.GpuTemp = t;
+                        nvmlOk = true; R.Gpu = sum / 2; R.GpuTemp = t;
                         // not every card reports these; a missing one shows as a dash
                         Native.GpuMem m; bool ok = Native.nvmlDeviceGetMemoryInfo(dev, out m) == 0;
                         R.VramFree = ok ? m.Free / 1073741824f : float.NaN; R.VramTotal = ok ? m.Total / 1073741824f : float.NaN;
@@ -150,12 +158,12 @@ class Sensors
                         R.GpuPower = GpuWatts(dev);
                     }
                 }
-                Log.Once("nvml", "code " + rc);
-                Native.nvmlShutdown();
+                if (rc != 0) Log.Once("nvml", "code " + rc);
+                if (started) Native.nvmlShutdown();
             }
             catch (Exception e) { Log.Once("gpu", e); }
-            R.Gpu = R.GpuTemp = R.VramFree = R.VramTotal = R.GpuClock = R.GpuFan = R.GpuPower = float.NaN;
-            Thread.Sleep(5000);
+            nvmlOk = false; ClearGpu();
+            if (name == nvidia) Thread.Sleep(5000);
         }
     }
 
@@ -172,64 +180,6 @@ class Sensors
             i0 = i1; k0 = k1; u0 = u1;
             var m = new Native.MemStatus { Len = 64 };
             if (Native.GlobalMemoryStatusEx(ref m)) { R.RamTotal = m.TotalPhys / 1073741824f; R.RamFree = m.AvailPhys / 1073741824f; }
-        }
-    }
-
-    void CpuTempLoop()
-    {
-        try
-        {
-            var pc = new Computer { IsCpuEnabled = true };
-            pc.Open();
-            // the library keeps a day of history per sensor by default; we only need the current value
-            foreach (var hw in pc.Hardware) foreach (var sn in hw.Sensors) sn.ValuesTimeWindow = TimeSpan.Zero;
-            while (true)
-            {
-                float v = float.NaN, clock = float.NaN, power = float.NaN;
-                foreach (var hw in pc.Hardware)
-                {
-                    hw.Update();
-                    foreach (var sn in hw.Sensors)
-                    {
-                        if (!sn.Value.HasValue || sn.Value.Value <= 0) continue;
-                        if (sn.SensorType == SensorType.Clock && !sn.Name.Contains("Bus") && !(clock >= sn.Value.Value)) clock = sn.Value.Value;
-                        if (sn.SensorType == SensorType.Power && sn.Name == "CPU Package") power = sn.Value.Value;
-                    }
-                    var temps = hw.Sensors.Where(s => s.SensorType == SensorType.Temperature && s.Value.HasValue && s.Value.Value > 0).ToList();
-                    var s1 = temps.FirstOrDefault(s => s.Name == "CPU Package") ?? temps.FirstOrDefault(s => s.Name == "Core Max");
-                    if (s1 != null) v = s1.Value.Value;
-                }
-                if (float.IsNaN(v)) Log.Once("cputemp", "no temperature sensor value (not elevated, or PawnIO missing)");
-                R.CpuTemp = v; R.CpuClock = clock; R.CpuPower = power;
-                Thread.Sleep(2000);
-            }
-        }
-        catch (Exception e) { R.CpuTemp = float.NaN; Log.Once("cputemp", e); }
-    }
-
-    // Temperature of the physical disk under the Windows drive (StorageDeviceTemperatureProperty).
-    void SsdLoop()
-    {
-        while (true)
-        {
-            float v = float.NaN;
-            try
-            {
-                using (var h = Native.CreateFile(@"\\.\" + Path.GetPathRoot(Environment.SystemDirectory).TrimEnd('\\'), 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero))
-                {
-                    var q = new byte[12]; q[0] = 52;
-                    var o = new byte[512]; int n;
-                    if (!h.IsInvalid && Native.DeviceIoControl(h, 0x2D1400, q, q.Length, o, o.Length, out n, IntPtr.Zero))
-                    {
-                        // header: Version, Size, short critical, short warning, ushort count, 2+8 reserved = 24; info: ushort index, short temp
-                        if (BitConverter.ToUInt16(o, 12) > 0) v = BitConverter.ToInt16(o, 26);
-                    }
-                    else Log.Once("ssd", "win32 " + Marshal.GetLastWin32Error());
-                }
-            }
-            catch (Exception e) { Log.Once("ssd", e); }
-            R.SsdTemp = v > 0 && v < 150 ? v : float.NaN;
-            Thread.Sleep(10000);
         }
     }
 
@@ -267,7 +217,11 @@ class Sensors
             foreach (var id in Want)
             {
                 if (id != "SSD" && !id.StartsWith("DISK")) continue;
-                try { d[id] = new DriveInfo(id == "SSD" ? Path.GetPathRoot(Environment.SystemDirectory) : id.Substring(4) + ":\\").AvailableFreeSpace / 1073741824f; }
+                try
+                {
+                    var disk = new DriveInfo(id == "SSD" ? Path.GetPathRoot(Environment.SystemDirectory) : id.Substring(4) + ":\\");
+                    d[id] = disk.AvailableFreeSpace / 1073741824f; R["P" + id] = 100f * disk.AvailableFreeSpace / disk.TotalSize;
+                }
                 catch (Exception) { d[id] = float.NaN; } // unplugged: shows a dash
             }
             R.Disks = d;
@@ -376,6 +330,8 @@ class Metric
     public Func<Readings, float> Temp;                  // null when it has no temperature
     public Func<float, Settings, string> Text;
     public Func<Readings, int> Level = r => 0;          // 0 normal, 1 warning, 2 critical
+    public bool Hw;                                     // needs a sensor that not every PC has
+    public volatile bool Seen, TempSeen;                // it has shown a value at least once
     public float Full;                                  // graph scale, 0 = automatic
 
     static string N(float v, string f) { return v.ToString(f, CultureInfo.InvariantCulture); }
@@ -393,16 +349,16 @@ class Metric
         {
             new Metric { Id = "FPS", Label = "FPS", Name = "FPS", Widest = "888", Value = (r, s) => r.Fps, Text = num },
             new Metric { Id = "LOW", Label = "1%", Name = "1% low FPS (qotishlarni ko'rsatadi)", Widest = "888", Value = (r, s) => r.Low, Text = num },
-            new Metric { Id = "GPU", Label = "GPU", Name = "GPU yuklamasi", Widest = "100%", Value = (r, s) => r.Gpu, Temp = r => r.GpuTemp, Text = pct, Full = 100 },
-            new Metric { Id = "VRAM", Label = "VRAM", Name = "Video xotira (VRAM)", Widest = "88.8 GB", Value = (r, s) => Mem(r.VramFree, r.VramTotal, s), Text = MemText, Level = r => Low(r.VramFree, 0.8f, 0.3f) },
-            new Metric { Id = "GCLK", Label = "GPU Hz", Name = "GPU chastotasi", Widest = "8888 MHz", Value = (r, s) => r.GpuClock, Text = mhz },
-            new Metric { Id = "GFAN", Label = "FAN", Name = "GPU ventilyatori", Widest = "100%", Value = (r, s) => r.GpuFan, Text = pct, Full = 100 },
-            new Metric { Id = "GPWR", Label = "GPU W", Name = "GPU quvvati (vatt)", Widest = "888 W", Value = (r, s) => r.GpuPower, Text = (v, s) => N(v, "0' W'") },
+            new Metric { Hw = true, Id = "GPU", Label = "GPU", Name = "GPU yuklamasi", Widest = "100%", Value = (r, s) => r.Gpu, Temp = r => r.GpuTemp, Text = pct, Full = 100 },
+            new Metric { Hw = true, Id = "VRAM", Label = "VRAM", Name = "Video xotira (VRAM)", Widest = "88.8 GB", Value = (r, s) => Mem(r.VramFree, r.VramTotal, s), Text = MemText, Level = r => Low(100 * r.VramFree / r.VramTotal, 10, 4) },
+            new Metric { Hw = true, Id = "GCLK", Label = "GPU Hz", Name = "GPU chastotasi", Widest = "8888 MHz", Value = (r, s) => r.GpuClock, Text = mhz },
+            new Metric { Hw = true, Id = "GFAN", Label = "FAN", Name = "GPU ventilyatori", Widest = "100%", Value = (r, s) => r.GpuFan, Text = pct, Full = 100 },
+            new Metric { Hw = true, Id = "GPWR", Label = "GPU W", Name = "GPU quvvati (vatt)", Widest = "888 W", Value = (r, s) => r.GpuPower, Text = (v, s) => N(v, "0' W'") },
             new Metric { Id = "CPU", Label = "CPU", Name = "CPU yuklamasi", Widest = "100%", Value = (r, s) => r.Cpu, Temp = r => r.CpuTemp, Text = pct, Full = 100 },
-            new Metric { Id = "CCLK", Label = "CPU Hz", Name = "CPU chastotasi", Widest = "8888 MHz", Value = (r, s) => r.CpuClock, Text = mhz },
-            new Metric { Id = "CPWR", Label = "CPU W", Name = "CPU quvvati (vatt)", Widest = "888 W", Value = (r, s) => r.CpuPower, Text = (v, s) => N(v, "0' W'") },
-            new Metric { Id = "RAM", Label = "RAM", Name = "Operativ xotira (RAM)", Widest = "88.8 GB", Value = (r, s) => Mem(r.RamFree, r.RamTotal, s), Text = MemText, Level = r => Low(r.RamFree, 3, 1.5f) },
-            new Metric { Id = "SSD", Label = "SSD", Name = "SSD: bo'sh joy", Widest = "888 GB", Value = (r, s) => Disk(r, "SSD"), Temp = r => r.SsdTemp, Text = gb, Level = r => Low(Disk(r, "SSD"), 50, 20) },
+            new Metric { Hw = true, Id = "CCLK", Label = "CPU Hz", Name = "CPU chastotasi", Widest = "8888 MHz", Value = (r, s) => r.CpuClock, Text = mhz },
+            new Metric { Hw = true, Id = "CPWR", Label = "CPU W", Name = "CPU quvvati (vatt)", Widest = "888 W", Value = (r, s) => r.CpuPower, Text = (v, s) => N(v, "0' W'") },
+            new Metric { Id = "RAM", Label = "RAM", Name = "Operativ xotira (RAM)", Widest = "88.8 GB", Value = (r, s) => Mem(r.RamFree, r.RamTotal, s), Text = MemText, Level = r => Low(100 * r.RamFree / r.RamTotal, 10, 5) },
+            new Metric { Id = "SSD", Label = "SSD", Name = "Windows diski: bo'sh joy", Widest = "888 GB", Value = (r, s) => Disk(r, "SSD"), Temp = r => r["TSSD"], Text = gb, Level = r => Low(r["PSSD"], 10, 5) },
             new Metric { Id = "DOWN", Label = "\u2193", Name = "Internet: yuklab olish tezligi", Widest = "88.8 MB/s", Value = (r, s) => r.Down, Text = (v, s) => Net(v) },
             new Metric { Id = "UP", Label = "\u2191", Name = "Internet: yuborish tezligi", Widest = "88.8 MB/s", Value = (r, s) => r.Up, Text = (v, s) => Net(v) },
             new Metric { Id = "TIME", Label = "Soat", Name = "Soat", Widest = "88:88", Value = (r, s) => 0, Text = (v, s) => DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture) },
@@ -413,7 +369,7 @@ class Metric
         {
             if (d.DriveType != DriveType.Fixed || d.Name.Equals(sys, StringComparison.OrdinalIgnoreCase)) continue;
             string c = d.Name.Substring(0, 1), id = "DISK" + c;
-            l.Add(new Metric { Id = id, Label = c + ":", Name = c + ": disk, bo'sh joy", Widest = "8888 GB", Value = (r, s) => Disk(r, id), Text = gb });
+            l.Add(new Metric { Id = id, Label = c + ":", Name = c + ": disk, bo'sh joy", Widest = "8888 GB", Value = (r, s) => Disk(r, id), Temp = r => r["T" + id], Text = gb, Level = r => Low(r["P" + id], 10, 5) });
         }
         return l;
     }
@@ -544,6 +500,10 @@ class Overlay : Form
     public Action OpenSettings = () => { };
     static readonly Color Warn = Color.FromArgb(0xFF, 0xB4, 0x3D), Hot = Color.FromArgb(0xFF, 0x5C, 0x5C);
     readonly Sensors sensors = new Sensors();
+    readonly Stopwatch age = Stopwatch.StartNew();
+    public Sensors Sensors { get { return sensors; } }
+    // A sensor that has not answered for this long is taken as missing on this PC and its row is left out.
+    public bool Missing(Metric m) { return m.Hw && !m.Seen && age.Elapsed.TotalSeconds > 15 && sensors.Want.Contains(m.Id); }
     readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
     readonly Dictionary<string, Queue<float>> history = new Dictionary<string, Queue<float>>();
     readonly Graphics ruler = Graphics.FromImage(new Bitmap(1, 1));
@@ -674,13 +634,16 @@ class Overlay : Form
         if (Visible != show) { Visible = show; drawn = ""; }
 
         var cells = new List<Cell>(); var r = sensors.R;
-        foreach (var m in Cfg.Shown())
+        var rows = Cfg.Shown(); if (!rows.All(Missing)) rows.RemoveAll(Missing);
+        foreach (var m in rows)
         {
             float v = m.Value(r, Cfg), t = m.Temp == null ? float.NaN : m.Temp(r);
+            if (!float.IsNaN(v)) m.Seen = true;
+            if (!float.IsNaN(t)) m.TempSeen = true;
             var c = new Cell { M = m, Text = float.IsNaN(v) ? "\u2014" : m.Text(v, Cfg), Color = float.IsNaN(v) ? Cfg.Label : Colour(m.Level(r)) };
-            if (Cfg.Temps && m.Temp != null)
+            if (Cfg.Temps && m.Temp != null && (m.TempSeen || age.Elapsed.TotalSeconds < 15))
             {
-                int off = m.Id == "SSD" ? 10 : 0; // drives overheat earlier than chips
+                int off = m.Id == "SSD" || m.Id.StartsWith("DISK") ? 10 : 0; // drives overheat earlier than chips
                 c.Temp = float.IsNaN(t) ? "\u2014" : (Cfg.Fahrenheit ? t * 9 / 5 + 32 : t).ToString("0", CultureInfo.InvariantCulture) + "\u00B0";
                 c.TempColor = float.IsNaN(t) ? Cfg.Label : Colour(t >= Cfg.HotTemp - off ? 2 : t >= Cfg.WarnTemp - off ? 1 : 0);
             }

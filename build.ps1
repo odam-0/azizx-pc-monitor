@@ -42,7 +42,7 @@ $fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $refs = @('System.Windows.Forms.dll', 'System.Drawing.dll', 'System.Core.dll') + (Get-ChildItem $build -Filter *.dll | ForEach-Object { $_.FullName })
 $refs += Join-Path $fw 'Facades\netstandard.dll' | Where-Object { Test-Path $_ }
 Write-Host 'Compiling...'
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /out:"$build\PCMonitor.exe" ($refs | ForEach-Object { "/r:$_" }) "$root\src\PCMonitor.cs"
+& $csc /nologo /target:winexe /platform:x64 /optimize+ /out:"$build\PCMonitor.exe" ($refs | ForEach-Object { "/r:$_" }) (Get-ChildItem "$root\src" -Filter *.cs | ForEach-Object { $_.FullName })
 if ($LASTEXITCODE) { throw 'compile failed' }
 Copy-Item "$root\src\App.config" "$build\PCMonitor.exe.config" -Force
 Write-Host "Done: $build\PCMonitor.exe"
