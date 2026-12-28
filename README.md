@@ -47,9 +47,15 @@ Click the tray icon or press **Ctrl+Shift+F11** to open the settings window. The
 - choose a layout: one row, one column or a grid
 - set the position (9 presets, or drag the panel), the colours, the transparency, the font and mini graphs
 - show the overlay only during full-screen games and videos
-- save and load profiles
+- save and load profiles, or share your look as a file
+- start from a ready-made look: simple, minimal, gamer or full
+- choose the monitor, the hotkeys and the video card
+- get a sound when a chip stays too hot, and log the rows on the panel to a CSV file
 
-**Ctrl+Shift+F10** shows or hides the overlay. Settings are saved to `%APPDATA%\PC Monitor\settings.ini`.
+Once a day the program asks GitHub whether there is a newer version and only tells you about it. You can switch this off.
+No other data leaves your PC.
+
+**Ctrl+Shift+F10** shows or hides the overlay (both hotkeys can be changed). Settings are saved to `%APPDATA%\PC Monitor\settings.ini`.
 
 > The settings window is in Uzbek for now. An English version is on the [roadmap](ROADMAP.md).
 

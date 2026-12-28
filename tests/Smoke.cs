@@ -18,7 +18,7 @@ static class Smoke
     static int Main()
     {
         Store.Dir = Path.Combine(Path.GetTempPath(), "pcmonitor-test"); if (Directory.Exists(Store.Dir)) Directory.Delete(Store.Dir, true);
-        Names(); Extras(); Games(); Windows();
+        Names(); Extras(); Tools(); Games(); Windows();
         Live();
         Console.WriteLine(bad == 0 ? "ALL OK" : bad + " FAILED");
         return bad;
@@ -49,6 +49,22 @@ static class Smoke
         var u = new Usage(); u.Add(100, 1, new DateTime(2026, 1, 30)); u.Add(50, 1, new DateTime(2026, 1, 31)); Is("traffic: new day", u.DayBytes == 50 && u.MonthBytes == 150 && u.DayKwh == 1); u.Add(5, 0, new DateTime(2026, 2, 1)); Is("traffic: new month", u.MonthBytes == 5);
         var t = Enumerable.Range(0, 1001).Select(i => i * 0.01).ToArray(); for (int i = 981; i < t.Length; i++) t[i] = t[i - 1] + 0.1; Is("1% low from frame times", Math.Abs(Sensors.Slow(t, 100, 0.99, 100) - 10) < 0.1);
         Is("every row has its own id", Metric.All.Select(m => m.Id).Distinct().Count() == Metric.All.Count);
+    }
+
+    static void Tools()
+    {
+        var a = new HeatAlarm(); var t = new DateTime(2026, 1, 1); int beeps = 0; for (int i = 0; i < 100; i++) if (a.Step(true, t.AddSeconds(i))) beeps++;
+        Is("heat alarm: at 10 s and a minute later", beeps == 2 && !a.Step(false, t.AddSeconds(200)));
+        var mine = new Version(1, 1, 0, 0);
+        Is("newer version is seen", Updates.Parse("{\"tag_name\": \"v1.2.0\"}", mine) == "1.2.0" && Updates.Parse("{\"tag_name\":\"v1.1.0\"}", mine) == "" && Updates.Parse("{\"tag_name\":\"v1.0.9\"}", mine) == "" && Updates.Parse("nonsense", mine) == "");
+        Is("hotkey names", HotKey.Name(new AppSettings().KeyToggle) == "Ctrl+Shift+F10" && HotKey.Name(new AppSettings().KeySettings) == "Ctrl+Shift+F11");
+        Is("a plain letter is no hotkey", !HotKey.Fine(System.Windows.Forms.Keys.A) && HotKey.Fine(System.Windows.Forms.Keys.A | System.Windows.Forms.Keys.Control) && HotKey.Fine(System.Windows.Forms.Keys.F9));
+        CsvLog.Folder = Path.Combine(Store.Dir, "csv"); var c = new CsvLog(); c.Write(new[] { "A,b" }, new[] { "1" }, t); c.Write(new[] { "A,b" }, new[] { "2" }, t.AddSeconds(1)); c.Close();
+        var lines = File.ReadAllLines(Directory.GetFiles(CsvLog.Folder)[0]); Is("csv log", lines.Length == 3 && lines[0] == "Vaqt,\"A,b\"" && lines[2].EndsWith(",2"));
+        var s = Settings.Preset(2, new Settings()); s.Text = System.Drawing.Color.FromArgb(255, 1, 2, 3); string file = Path.Combine(Store.Dir, "x.pcmonitor"); Store.Save(s, file); var back = Settings.Load(file);
+        Is("a look survives a file", back.Items == s.Items && back.Text.ToArgb() == s.Text.ToArgb() && back.Opacity == s.Opacity);
+        File.WriteAllText(file, "Items=NOPE\nScale=99999\nFontName=\nLayout=x"); back = Settings.Load(file); Is("a broken file is repaired", back.Shown().Count > 0 && back.Scale == 300);
+        for (int i = 0; i < 4; i++) { var p = Settings.Preset(i, new Settings()); Is("look " + i + " only names real rows", p.Shown().Count == p.Items.Split(',').Length); }
     }
 
     static void Games()
@@ -82,7 +98,7 @@ static class Smoke
         alive = true; ended = 0; got = null; for (int i = 0; i < 20; i++) step(9, game); alive = false; step(8, other);
         Is("a few seconds make no report", ended == 1 && got == null);
     }
-    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(4200, 700); static int sheetX; // all windows side by side
+    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(4700, 700); static int sheetX; // all windows side by side
     static void Shot(System.Windows.Forms.Form f, string name)
     {
         // drawn off every screen, so nothing appears in front of whoever runs this
@@ -98,7 +114,7 @@ static class Smoke
         int draws = 0; Overlay.Tap = b => { draws++; b.Save("overlay.png"); };
         var panel = new Overlay(); panel.Cfg = new Settings(); panel.Apply(); Is("panel draws", draws == 1);
         for (int i = 0; i < 6; i++) { int n = i; var w = new SettingsWindow(panel); w.OpenPage(n); w.TopMost = false; Shot(w, "settings" + n); }
-        Sheet.Save("sheet.png"); panel.StopSensors();
+        Shot(new WelcomeWindow(panel, true), "welcome"); Sheet.Save("sheet.png"); panel.StopSensors();
         Is("windows open", File.Exists("report.png") && File.Exists("history.png"));
     }
 

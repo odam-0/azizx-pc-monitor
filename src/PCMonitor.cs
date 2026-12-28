@@ -38,6 +38,7 @@ static class Native
     [StructLayout(LayoutKind.Sequential)] public struct Sample { public ulong Time, Val; }
     [DllImport("nvml.dll")] public static extern int nvmlDeviceGetSamples(IntPtr dev, int type, ulong last, out int valType, ref uint n, [In, Out] Sample[] s);
     [DllImport("user32.dll", SetLastError = true)] public static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint key);
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr h, int id);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);
 
@@ -505,6 +506,15 @@ class Settings
         WarnTemp = C(WarnTemp, 40, 110); Adapt = C(Adapt, 0, 2); HotTemp = C(HotTemp, 40, 110);
         if (Shown().Count == 0) Items = "FPS,GPU,CPU,RAM,SSD"; // an empty panel could not be found again
     }
+    // Ready-made looks: 0 simple, 1 minimal, 2 gamer, 3 full. Place and limits stay as they are.
+    public static Settings Preset(int n, Settings now)
+    {
+        var p = new Settings { X = now.X, Y = now.Y, Custom = now.Custom, Anchor = now.Anchor, Hotkeys = now.Hotkeys, OnlyGames = now.OnlyGames, WarnTemp = now.WarnTemp, HotTemp = now.HotTemp, Interval = now.Interval, Adapt = now.Adapt };
+        if (n == 1) { p.Items = "FPS,GPU,CPU"; p.Layout = 1; p.Temps = false; p.Scale = 90; p.Opacity = 60; }
+        if (n == 2) { p.Items = "FPS,LOW,FTG,GPU,HOT,GPWR,VRAM,CPU,CPWR,RAM,PLAY"; p.Outline = true; p.Opacity = 45; p.MemMode = 1; }
+        if (n == 3) { p.Items = "FPS,LOW,FT,FTG,GPU,HOT,GCLK,GPWR,GFAN,VRAM,CPU,CORES,CCLK,CPWR,CFAN,TOPC,RAM,TOPR,SSD,DREAD,DWRITE,DBUSY,DOWN,UP,BAT,BATT,TIME,UPT"; p.Layout = 2; p.Columns = 3; p.MemMode = 1; }
+        return p;
+    }
     public void Save(int profile) { try { Store.Save(this, FileOf(profile)); } catch (Exception e) { Log.Once("settings-save", e); } }
 }
 
@@ -579,9 +589,10 @@ class Overlay : Form
     readonly Graphics ruler = Graphics.FromImage(new Bitmap(1, 1));
     static readonly StringFormat Fmt = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip | StringFormatFlags.MeasureTrailingSpaces };
     Font font, bold; string fontKey = "", drawn = "";
-    bool editing, moving, hotkeysOn; int lastX, lastY;
+    bool editing, moving; string keysOn = "off"; int lastX, lastY;
 
     class Cell { public Metric M; public string Text, Temp; public Color Color, TempColor; public float[] Spark; }
+    readonly HeatAlarm alarm = new HeatAlarm(); readonly CsvLog csv = new CsvLog();
     int beat; // makes rows with an inline graph redraw every time
 
     public Overlay(Sensors ready = null)
@@ -597,9 +608,9 @@ class Overlay : Form
         // the runtime would let garbage pile up to ~25 MB before cleaning; once in a while keeps memory flat
         timer.Tick += (s, e) => { if (!moving) Tick(true); if (++n % 60 == 0) GC.Collect(); };
         timer.Interval = Cfg.Interval * 1000; timer.Start();
-        look.Tick += (s, e) => { if (Visible) look.Interval = FullScreenInFront(Screen.PrimaryScreen.Bounds) ? 1000 : 250; Adapt(); }; // gentler on games
+        look.Tick += (s, e) => { if (Visible) look.Interval = FullScreenInFront(FrontScreen().Bounds) ? 1000 : 250; Adapt(); }; // gentler on games
     }
-    public void StopSensors() { sensors.Stop(); }
+    public void StopSensors() { sensors.Stop(); csv.Close(); }
 
     void ShowGame()
     {
@@ -634,11 +645,12 @@ class Overlay : Form
     {
         sensors.SetWant(Cfg.Shown().Select(m => m.Id));
         if (timer.Interval != Cfg.Interval * 1000) timer.Interval = Cfg.Interval * 1000;
-        if (Tap == null && Cfg.Hotkeys != hotkeysOn)
+        string keys = Cfg.Hotkeys ? App.Cfg.KeyToggle + "," + App.Cfg.KeySettings : "off";
+        if (Tap == null && keys != keysOn)
         {
-            hotkeysOn = Cfg.Hotkeys; HotkeysFailed = false;
+            keysOn = keys; HotkeysFailed = false;
             Native.UnregisterHotKey(Handle, 1); Native.UnregisterHotKey(Handle, 2);
-            if (hotkeysOn) HotkeysFailed = !Native.RegisterHotKey(Handle, 1, 0x4006, 0x79) | !Native.RegisterHotKey(Handle, 2, 0x4006, 0x7A); // Ctrl+Shift+F10 / F11
+            if (Cfg.Hotkeys) HotkeysFailed = !HotKey.Register(Handle, 1, App.Cfg.KeyToggle) | !HotKey.Register(Handle, 2, App.Cfg.KeySettings);
         }
         if (Cfg.Adapt == 0) tones.Clear();
         look.Enabled = Cfg.Adapt != 0;
@@ -714,6 +726,12 @@ class Overlay : Form
         }
     }
 
+    static Screen FrontScreen() { return Screen.FromHandle(Native.GetForegroundWindow()); }
+    static Screen MyScreen(Screen front)
+    {
+        int n = App.Cfg.Screen; var all = Screen.AllScreens;
+        return n == 1 ? front : n >= 2 && n - 2 < all.Length ? all[n - 2] : Screen.PrimaryScreen; // a monitor that was unplugged falls back to the main one
+    }
     static bool FullScreenInFront(Rectangle b)
     {
         var h = Native.GetForegroundWindow(); Native.Rect r;
@@ -725,7 +743,7 @@ class Overlay : Form
 
     void Tick(bool sample)
     {
-        var scr = Screen.PrimaryScreen; bool full = FullScreenInFront(scr.Bounds);
+        var front = FrontScreen(); var scr = MyScreen(front); bool full = FullScreenInFront(front.Bounds);
         bool show = editing || (!UserHidden && (!Cfg.OnlyGames || full));
         if (Tap == null && Visible != show) { Visible = show; drawn = ""; }
 
@@ -750,9 +768,24 @@ class Overlay : Form
             if (sample) { q.Enqueue(float.IsNaN(v) ? 0 : v); while (q.Count > 60) q.Dequeue(); }
         }
         if (!Cfg.Graph) history.Clear();
+        if (sample && alarm.Step(App.Cfg.Sound && (r.CpuTemp >= Cfg.HotTemp || r.GpuTemp >= Cfg.HotTemp), DateTime.Now)) System.Media.SystemSounds.Hand.Play();
+        if (sample && (App.Cfg.Csv == 1 || App.Cfg.Csv == 2 && Games.Now != null))
+        {
+            var logged = Cfg.Shown().Where(m => m.Draw == 0).ToList(); var names = new List<string>(); var values = new List<string>(); // missing rows stay in, so the columns do not change
+            foreach (var m in logged)
+            {
+                float v = m.Value(r, Cfg), t = m.Temp == null ? float.NaN : m.Temp(r);
+                names.Add(m.Name); values.Add(float.IsNaN(v) ? "" : m.Text(v, Cfg));
+                if (m.Temp != null) { names.Add(m.Name + " (\u00B0C)"); values.Add(float.IsNaN(t) ? "" : t.ToString("0", CultureInfo.InvariantCulture)); }
+            }
+            csv.Write(names, values, DateTime.Now);
+        }
+        else if (sample) csv.Close();
         if (show) Render(cells, scr, full, sample);
     }
 
+    static readonly float Dpi = ScreenDpi();
+    static float ScreenDpi() { using (var g = Graphics.FromHwnd(IntPtr.Zero)) return g.DpiX / 96f; }
     float Wide(string s, Font f) { return (float)Math.Ceiling(ruler.MeasureString(s, f, PointF.Empty, Fmt).Width); }
 
     void Render(List<Cell> cells, Screen scr, bool full, bool sample)
@@ -775,7 +808,7 @@ class Overlay : Form
             if (cells[i].Temp != null) tmp[c] = Math.Max(tmp[c], Wide(Cfg.Fahrenheit ? "188\u00B0" : "88\u00B0", font) + 10);
         }
         const float PadX = 11, PadY = 6, Gap = 18;
-        float line = 15 + Cfg.Spacing, rowH = line + (Cfg.Graph ? 15 : 0), k = Cfg.Scale / 100f;
+        float line = 15 + Cfg.Spacing, rowH = line + (Cfg.Graph ? 15 : 0), k = Cfg.Scale / 100f * Dpi;
         int w = (int)Math.Ceiling((PadX * 2 + lab.Sum() + val.Sum() + tmp.Sum() + Gap * (cols - 1)) * k), h = (int)Math.Ceiling((PadY * 2 + rowH * rows) * k), x, y;
 
         if (Cfg.Custom)
@@ -916,7 +949,7 @@ class SettingsWindow : Form
     public SettingsWindow(Overlay o)
     {
         panel = o;
-        Text = "PC Monitor sozlamalari"; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterScreen;
+        Text = "PC Monitor sozlamalari"; ShowIcon = false; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterScreen;
         AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(PageW, 636); BackColor = Bg; ForeColor = Fg; Font = new Font("Segoe UI", 10); TopMost = true;
 
         AddPage("Ko'rsatkichlar"); Rows();
@@ -1017,7 +1050,7 @@ class SettingsWindow : Form
     void Other()
     {
         Hint("Tayyor ko'rinishlar (joyi o'zgarmaydi)", 8);
-        AddButton("Oddiy", 20, 34, 92, () => Preset(0)); AddButton("O'yin", 122, 34, 92, () => Preset(1)); AddButton("Minimal", 224, 34, 92, () => Preset(2)); AddButton("Hammasi", 326, 34, 94, () => Preset(3));
+        AddButton("Oddiy", 20, 34, 92, () => Preset(0)); AddButton("Minimal", 122, 34, 92, () => Preset(1)); AddButton("Geymer", 224, 34, 92, () => Preset(2)); AddButton("To'liq", 326, 34, 94, () => Preset(3));
         Hint("O'z profillaring", 84);
         for (int i = 1; i <= 3; i++)
         {
@@ -1078,7 +1111,39 @@ class SettingsWindow : Form
         Combo("Videokarta", 8, new[] { "O'zi tanlasin" }.Concat(cards).ToArray(), () => Array.IndexOf(cards, App.Cfg.Gpu) + 1, v => { App.Cfg.Gpu = v == 0 ? "" : cards[v - 1]; App.Save(); panel.Sensors.GpuWish = App.Cfg.Gpu; });
         Field("Ping manzili", 44, () => App.Cfg.PingHost, v => { if (v.Length > 0 && v.IndexOfAny(new[] { ' ', '/', ':' }) < 0) App.Cfg.PingHost = v; });
         Field("1 kVt\u00B7soat narxi (so'm)", 78, () => Store.Text(App.Cfg.KwhPrice), v => { float f; if (float.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out f) && f >= 0) App.Cfg.KwhPrice = f; });
-        Hint("Narx 0 bo'lsa, tok kVt\u00B7soatda ko'rinadi. Ping faqat qatori yoqilganda ishlaydi.", 110);
+        Hint("Narx 0 bo'lsa, tok kVt\u00B7soatda ko'rinadi.", 110);
+        var screens = new[] { "Asosiy monitor", "Oldingi oyna turgan monitor" }.Concat(Screen.AllScreens.Select((s, i) => "Monitor " + (i + 1) + " (" + s.Bounds.Width + "x" + s.Bounds.Height + ")")).ToArray();
+        Combo("Panel monitori", 138, screens, () => App.Cfg.Screen < screens.Length ? App.Cfg.Screen : 0, v => { App.Cfg.Screen = v; App.Save(); Cfg.Custom = false; });
+        Key("Yashirish tugmasi", 176, () => App.Cfg.KeyToggle, v => App.Cfg.KeyToggle = v);
+        Key("Sozlamalar tugmasi", 210, () => App.Cfg.KeySettings, v => App.Cfg.KeySettings = v);
+        Check("Qizil haroratdan oshsa ovoz bersin", 20, 246, 400, () => App.Cfg.Sound, v => { App.Cfg.Sound = v; App.Save(); });
+        Combo("CSV faylga yozish", 278, new[] { "Yozilmasin", "Doim", "Faqat o'yinda" }, () => App.Cfg.Csv, v => { App.Cfg.Csv = v; App.Save(); });
+        Hint("Fayllar: Hujjatlar\\PC Monitor", 308);
+        AddButton("Ko'rinishni faylga saqlash", 20, 336, 195, Export); AddButton("Fayldan yuklash", 225, 336, 195, Import);
+        Check("Yangi versiya chiqsa xabar bersin", 20, 382, 400, () => App.Cfg.Updates, v => { App.Cfg.Updates = v; App.Save(); });
+        var news = AddButton("", 20, 414, 400, Updates.Open);
+        refresh.Add(() => news.Text = Updates.Newer == "" ? "Versiya " + Updates.Mine.ToString(3) + ", yuklab olish sahifasi" : "Yangi versiya " + Updates.Newer + " chiqdi, yuklab olish");
+    }
+    void Key(string name, int y, Func<int> get, Action<int> set)
+    {
+        var b = new KeyBox { AccessibleName = name }; Put(new Label { Text = name }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
+        b.Picked = k => { set(k); App.Save(); Reload(); Changed(); }; refresh.Add(() => b.Text = HotKey.Name(get()));
+    }
+    const string LookFile = "PC Monitor ko'rinishi (*.pcmonitor)|*.pcmonitor";
+    void Export()
+    {
+        using (var d = new SaveFileDialog { Filter = LookFile, FileName = "ko'rinish.pcmonitor" })
+            if (d.ShowDialog(this) == DialogResult.OK) try { Store.Save(Cfg, d.FileName); } catch (Exception e) { MessageBox.Show(this, e.Message, Text); }
+    }
+    void Import()
+    {
+        using (var d = new OpenFileDialog { Filter = LookFile })
+        {
+            if (d.ShowDialog(this) != DialogResult.OK) return;
+            if (new FileInfo(d.FileName).Length > 65536 || !File.ReadAllLines(d.FileName).Any(l => l.StartsWith("Items="))) { MessageBox.Show(this, "Bu fayl PC Monitor ko'rinishi emas.", Text); return; }
+            var s = Settings.Load(d.FileName); s.X = Cfg.X; s.Y = Cfg.Y; s.Custom = Cfg.Custom; // the place on another person's screen means nothing here
+            panel.Cfg = s; Reload(); Changed();
+        }
     }
     void Field(string name, int y, Func<string> get, Action<string> set)
     {
@@ -1088,15 +1153,8 @@ class SettingsWindow : Form
         b.Leave += (s, e) => done(); b.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; done(); } };
         FormClosing += (s, e) => done(); refresh.Add(() => b.Text = get());
     }
-    string KeysText() { return panel.HotkeysFailed ? "Ctrl+Shift+F10 yoki F11 boshqa dasturda band" : "Ctrl+Shift+F10: yashirish/ko'rsatish, Ctrl+Shift+F11: sozlamalar"; }
-    void Preset(int n)
-    {
-        var p = new Settings { X = Cfg.X, Y = Cfg.Y, Custom = Cfg.Custom, Anchor = Cfg.Anchor, Hotkeys = Cfg.Hotkeys, OnlyGames = Cfg.OnlyGames, WarnTemp = Cfg.WarnTemp, HotTemp = Cfg.HotTemp, Interval = Cfg.Interval, Adapt = Cfg.Adapt };
-        if (n == 1) { p.Items = "FPS,LOW,GPU,VRAM,CPU,RAM"; p.Layout = 1; p.Outline = true; p.Opacity = 35; }
-        if (n == 2) { p.Items = "FPS,GPU,CPU"; p.Layout = 1; p.Temps = false; p.Scale = 90; p.Opacity = 60; }
-        if (n == 3) { p.Items = string.Join(",", Metric.All.Select(m => m.Id)); p.Layout = 2; p.Graph = true; }
-        panel.Cfg = p; Reload(); Changed();
-    }
+    string KeysText() { return panel.HotkeysFailed ? "Tugmalardan biri boshqa dasturda band, \"Qurilma\" sahifasida o'zgartir" : HotKey.Name(App.Cfg.KeyToggle) + ": yashirish, " + HotKey.Name(App.Cfg.KeySettings) + ": sozlamalar"; }
+    void Preset(int n) { panel.Cfg = Settings.Preset(n, Cfg); Reload(); Changed(); }
 
     // ---- building blocks
     void AddPage(string name)
@@ -1156,6 +1214,7 @@ static class Program
     [STAThread]
     static void Main()
     {
+        Native.SetProcessDPIAware();
         // Already running: ask that copy to open its settings window.
         EventWaitHandle ev;
         if (EventWaitHandle.TryOpenExisting(EventName, EventWaitHandleRights.Modify, out ev)) { ev.Set(); return; }
@@ -1173,6 +1232,7 @@ static class Program
         {
             if (!first) return;
             Application.EnableVisualStyles(); App.Load();
+            bool fresh = !Settings.Exists(0);
             var win = new Overlay();
             Action settings = () =>
             {
@@ -1193,7 +1253,10 @@ static class Program
             }
             var tray = new NotifyIcon { Icon = Icon.FromHandle(bmp.GetHicon()), Text = "PC Monitor", ContextMenu = menu, Visible = true };
             tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) settings(); };
+            tray.BalloonTipClicked += (s, e) => Updates.Open();
             win.Show();
+            Updates.Watch(() => win.BeginInvoke(new Action(() => tray.ShowBalloonTip(10000, "PC Monitor", "Yangi versiya " + Updates.Newer + " chiqdi. Yuklab olish uchun bosing.", ToolTipIcon.Info))));
+            if (fresh) new WelcomeWindow(win, AutoStart.Get()).Show();
             new Thread(() => { while (true) { ev.WaitOne(); win.BeginInvoke(settings); } }, 262144) { IsBackground = true }.Start();
             Application.Run();
             win.StopSensors(); tray.Dispose();

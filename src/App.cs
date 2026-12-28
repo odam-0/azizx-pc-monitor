@@ -53,6 +53,10 @@ class AppSettings
 {
     public bool Watch = true, Report = true;            // notice games by itself, show a report when one is closed
     public string Games = "";                           // what the user said about single programs: exe|kind|profile;...
+    public int Screen;                                  // 0 main monitor, 1 the one with the window in front, 2.. a certain one
+    public int KeyToggle = 0x30079, KeySettings = 0x3007A; // Ctrl+Shift+F10 / F11, as System.Windows.Forms.Keys
+    public bool Sound, Updates = true;
+    public int Csv;                                     // 0 off, 1 always, 2 only in games
     public string PingHost = "1.1.1.1";
     public float KwhPrice = 0;                          // so'm for one kWh, 0 = show kWh
     public string Gpu = "";                             // video card to show, empty = automatic
