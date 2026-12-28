@@ -11,6 +11,7 @@
 - First-start window and four ready-made looks
 - Choice of monitor, own hotkeys, sharp text on scaled displays
 - Heat sound, CSV log, sharing a look as a file, news about a new version
+- One-file installer and uninstaller; it can install the PawnIO sensor driver
 - Game history window, and a panel profile for each game
 - Choice of video card on PCs with more than one
 - Checks in `tests\run.ps1`

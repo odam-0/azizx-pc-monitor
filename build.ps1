@@ -46,3 +46,16 @@ Write-Host 'Compiling...'
 if ($LASTEXITCODE) { throw 'compile failed' }
 Copy-Item "$root\src\App.config" "$build\PCMonitor.exe.config" -Force
 Write-Host "Done: $build\PCMonitor.exe"
+
+# The installer: one file with everything above inside
+$dist = Join-Path $root 'dist'; $stage = Join-Path $dist 'stage'; $zip = Join-Path $dist 'payload.zip'
+Remove-Item $stage, $zip -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $stage | Out-Null
+Copy-Item "$build\*.dll", "$build\PCMonitor.exe", "$build\PCMonitor.exe.config", "$pm", "$root\LICENSE", "$root\THIRD-PARTY-NOTICES.md" $stage
+Copy-Item "$root\licenses" $stage -Recurse
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
+& $csc /nologo /target:winexe /platform:x64 /optimize+ "/win32manifest:$root\setup\setup.manifest" "/resource:$zip,payload.zip" /r:System.IO.Compression.dll "/out:$dist\PCMonitor-Setup.exe" "$root\setup\Setup.cs"
+if ($LASTEXITCODE) { throw 'setup compile failed' }
+Remove-Item $stage, $zip -Recurse -Force
+Write-Host "Done: $dist\PCMonitor-Setup.exe"

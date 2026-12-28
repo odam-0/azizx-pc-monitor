@@ -68,48 +68,43 @@ No other data leaves your PC.
 
 ## Install
 
-1. Download this repo: green **Code** button, then **Download ZIP**, then unzip it. You can also clone it:
-   ```
-   git clone https://github.com/odam-0/pc-monitor.git
-   ```
-2. Double-click **`setup.bat`**. It will:
-   - download LibreHardwareMonitorLib (NuGet) and PresentMon (GitHub) into `packages\` and `build\`
-   - compile `PCMonitor.exe` with the C# compiler built into Windows, so you do not need Visual Studio
-   - ask for UAC once and install to `C:\Program Files\PC Monitor`
-   - add a scheduled task so the overlay starts at every logon with the rights the sensors need
-3. The overlay appears in the top-right corner.
+1. Download **`PCMonitor-Setup.exe`** from the [Releases page](https://github.com/odam-0/pc-monitor/releases/latest) and run it.
+2. Press **O'rnatish** (Install). The overlay appears in the top-right corner.
 
-To run the steps by hand:
+The setup asks for administrator rights once, installs to `C:\Program Files\PC Monitor` and adds a scheduled task, because the
+sensors need those rights at every start. It is not signed with a paid certificate, so Windows may say the publisher is unknown.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File build.ps1     # builds into .\build
-powershell -ExecutionPolicy Bypass -File install.ps1   # installs and starts it
-```
+CPU temperature, CPU power and fan speeds need the open-source [PawnIO](https://pawnio.eu) driver. The setup offers to
+download the official installer and checks it before running it. Without PawnIO everything else still works.
 
-## Uninstall
+To remove the program, use **Settings > Apps** in Windows. Your settings and game history in `%APPDATA%\PC Monitor` are kept,
+and so is PawnIO, because other programs may use it.
+
+## Build it yourself
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File uninstall.ps1
+powershell -ExecutionPolicy Bypass -File build.ps1      # the program in .\build and the installer in .\dist
+powershell -ExecutionPolicy Bypass -File tests\run.ps1  # checks
 ```
 
-This removes the scheduled task, the Start menu shortcut and `C:\Program Files\PC Monitor`. Your settings in
-`%APPDATA%` are kept.
+No Visual Studio is needed: `build.ps1` downloads the libraries and uses the C# compiler built into Windows. `setup.bat`
+builds and installs in one go.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
-| Overlay does not appear after a reboot | Open Task Scheduler and check that the "PC Monitor" task exists, or run `install.ps1` again |
+| Overlay does not appear after a reboot | Open Task Scheduler and check that the "PC Monitor" task exists, or run the setup again |
 | A GPU row is missing | The card or its driver does not report that value |
-| CPU temperature is empty | Start it through the scheduled task or the Start menu shortcut, because it needs admin rights |
+| CPU temperature is missing | Run the setup again with PawnIO ticked, and start the program from the Start menu |
 | FPS stays empty | FPS appears only for an app that draws frames (a game or a video). PresentMon needs admin rights too |
 | Something else | Look at `error.log` in `C:\Program Files\PC Monitor` |
 
 ## How it works
 
-`src/PCMonitor.cs` is a single C# 5 file built on WinForms. The panel is a layered window that lets clicks through and
-is redrawn about once a second. GPU data comes from `nvml.dll` through P/Invoke. CPU and disk sensors come from
-LibreHardwareMonitorLib. FPS comes from a hidden PresentMon process that follows the window in front.
+The program is written in C# 5 on WinForms, in `src`. The panel is a layered window that lets clicks through and
+is redrawn about once a second. NVIDIA data comes from `nvml.dll`; other cards, CPU and
+fan sensors come from LibreHardwareMonitorLib. FPS comes from a hidden PresentMon process that follows the window in front.
 
 ## License
 
