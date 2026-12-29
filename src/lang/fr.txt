@@ -1,0 +1,302 @@
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+VRAM	VRAM
+SSD	SSD
+1%	1%
+0.1%	0.1%
+GPU Hz	GPU Hz
+CPU Hz	CPU Hz
+RAM Hz	RAM Hz
+VRAM Hz	VRAM Hz
+GPU W	GPU W
+CPU W	CPU W
+Bat W	Bat W
+~W	~W
+FAN	FAN
+Hot	Hot
+Limit	Limit
+CPU fan	CPU fan
+Disk	Disk
+Ping	Ping
+Wi-Fi	Wi-Fi
+Monitor	Monitor
+1% low FPS (qotishlarni ko'rsatadi)	1% low FPS (montre les saccades)
+GPU yuklamasi	Charge du GPU
+Video xotira (VRAM)	Mémoire vidéo (VRAM)
+GPU chastotasi	Fréquence du GPU
+GPU ventilyatori	Ventilateur du GPU
+GPU quvvati (vatt)	Puissance du GPU (watts)
+CPU yuklamasi	Charge du CPU
+CPU chastotasi	Fréquence du CPU
+CPU quvvati (vatt)	Puissance du CPU (watts)
+Operativ xotira (RAM)	Mémoire (RAM)
+Windows diski: bo'sh joy	Disque Windows : espace libre
+Internet: yuklab olish tezligi	Internet : débit descendant
+Internet: yuborish tezligi	Internet : débit montant
+Soat	Heure
+Yoniq	Allumé
+Kompyuter yoniq turgan vaqt	Temps depuis le démarrage du PC
+0.1% low FPS (oxirgi daqiqa)	0.1% low FPS (dernière minute)
+O'rt	Moy
+O'yindagi o'rtacha FPS	FPS moyens du jeu
+Kadr	Image
+Kadr vaqti (ms)	Temps par image (ms)
+Kadr vaqti grafigi	Graphique du temps par image
+O'yin	Jeu
+O'yin nomi	Nom du jeu
+Vaqt	Temps
+O'yinda o'tgan vaqt	Temps passé dans le jeu
+GPU eng issiq nuqtasi (hot spot)	Point chaud du GPU
+Video xotira harorati	Température de la mémoire vidéo
+Video xotira chastotasi	Fréquence de la mémoire vidéo
+GPU nega sekinlashgan (NVIDIA)	Pourquoi le GPU ralentit (NVIDIA)
+Yadro	Cœur
+Eng issiq yadro harorati	Température du cœur le plus chaud
+Eng band yadro yuklamasi	Charge du cœur le plus occupé
+Yadrolar	Cœurs
+Har yadro yuklamasi (ustunchalar)	Charge de chaque cœur (barres)
+CPU ventilyatori (RPM)	Ventilateur du CPU (RPM)
+Korpus	Boîtier
+Korpus ventilyatori (RPM)	Ventilateur du boîtier (RPM)
+Band	Top
+Eng ko'p CPU yeyayotgan dastur	Programme qui utilise le plus le CPU
+RAM chastotasi	Fréquence de la RAM
+Eng ko'p RAM yeyayotgan dastur	Programme qui utilise le plus de RAM
+O'qish	Lecture
+Disk: o'qish tezligi	Disque : vitesse de lecture
+Yozish	Écriture
+Disk: yozish tezligi	Disque : vitesse d'écriture
+Disk bandligi	Activité du disque
+SSD umri	Vie du SSD
+SSD sog'ligi (eng yomon disk)	Santé du SSD (pire disque)
+Internet: ping	Internet: ping
+Yo'qolgan	Perdus
+Internet: yo'qolgan paketlar	Internet : paquets perdus
+Bugun	Auj.
+Internet: bugungi trafik	Internet : trafic aujourd'hui
+Oy	Mois
+Internet: shu oydagi trafik	Internet : trafic du mois
+Wi-Fi signali	Signal Wi-Fi
+Batareya	Batterie
+Batareya: quvvati (minus = sarflanyapti)	Batterie : puissance (moins = utilisée)
+Qoldi	Reste
+Batareya: qolgan vaqt	Batterie : temps restant
+Butun kompyuter vatti (taxminan)	Watts du PC entier (estimation)
+Tok	Élec.
+Bugungi tok (taxminan)	Électricité du jour (estimation)
+Monitor chastotasi	Fréquence de l'écran
+Ovoz	Volume
+Ovoz balandligi	Volume
+Sana	Date
+{0}: disk, bo'sh joy	Disque {0} : espace libre
+ kVt·s	 kWh
+ so'm	
+Azizx PC Monitor sozlamalari	Paramètres d'Azizx PC Monitor
+Ko'rsatkichlar	Mesures
+Ko'rinish	Apparence
+Joyi	Position
+O'yinlar	Jeux
+Tayyor va profil	Modèles
+Qurilma	Matériel
+Umumiy	Général
+Tayyor	Terminé
+Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.	Les mesures cochées sont sur le panneau. Changez l'ordre avec les flèches.
+Ko'rsatkichlar ro'yxati	Liste des mesures
+Yuqoriga	Monter
+Pastga	Descendre
+Harorat	Température
+°F da	En °F
+Nomlari (GPU, CPU...)	Noms (GPU, CPU...)
+RAM va VRAM	RAM et VRAM
+Bo'sh qolgani (GB)	Libre (Go)
+Band bo'lgani (GB)	Utilisé (Go)
+Band bo'lgani (%)	Utilisé (%)
+Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)	Changer de couleur en cas de risque (jaune, rouge)
+ (bu kompyuterda yo'q)	 (absent sur ce PC)
+Joylashuvi	Disposition
+Ustma-ust (stack)	Empilé
+Yonma-yon (bitta qator)	Côte à côte (une ligne)
+Jadval (bir necha ustun)	Grille (plusieurs colonnes)
+Jadval ustunlari	Colonnes de la grille
+Shrift	Police
+O'lchami	Taille
+Fon shaffofligi	Transparence du fond
+Yozuv shaffofligi	Transparence du texte
+Burchak yumaloqligi	Coins arrondis
+Qatorlar orasi	Espace des lignes
+Qalin yozuv	Gras
+Yozuv konturi	Contour
+Mini grafik	Mini-graphe
+Rang mavzusi	Couleurs
+Tanla...	Choisir...
+Qora	Sombre
+Oq	Clair
+Yuqori kontrast	Contraste élevé
+Yashil neon	Néon vert
+Pushti	Rose
+Fonsiz	Sans fond
+Yozuv rangi	Couleur du texte
+Nomlar rangi	Couleur des noms
+Fon rangi	Couleur du fond
+Grafik rangi	Couleur du graphique
+Ekranga moslashish	S'adapter à l'écran
+O'chiq	Désactivé
+Oq yoki qora (eng aniq)	Blanc ou noir (le plus net)
+Rasm rangiga mos	Teinté comme l'image
+Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Déplacez le panneau à la souris ou choisissez une place.
+Tepa chap	En haut à gauche
+Tepa o'rta	En haut au centre
+Tepa o'ng	En haut à droite
+Chap o'rta	Milieu gauche
+Markaz	Centre
+O'ng o'rta	Milieu droite
+Past chap	En bas à gauche
+Past o'rta	En bas au centre
+Past o'ng	En bas à droite
+Avtomatik (brauzer tugmalarini yopmaydi)	Automatique (laisse libres les boutons du navigateur)
+Faqat to'liq ekran o'yin yoki video paytida ko'rinsin	Afficher seulement en plein écran (jeux, vidéos)
+Bu oyna ochiq turganda panel baribir ko'rinadi.	Tant que cette fenêtre est ouverte, le panneau reste visible.
+Panel	Panneau
+Yashirish	Masquer
+Ko'rsatish	Afficher
+Kichraytirish	Réduire
+Kattalashtirish	Agrandir
+Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.	Le petit panneau garde les 3 premières lignes de la liste.
+Tayyor ko'rinishlar (joyi o'zgarmaydi)	Modèles prêts (la position reste)
+Oddiy	Simple
+Minimal	Minimal
+Geymer	Joueur
+To'liq	Complet
+O'z profillaring	Vos profils
+Profil 1 ga saqlash	Enregistrer le profil 1
+Profil 2 ga saqlash	Enregistrer le profil 2
+Profil 3 ga saqlash	Enregistrer le profil 3
+Profil 1 ni yoqish	Charger le profil 1
+Profil 2 ni yoqish	Charger le profil 2
+Profil 3 ni yoqish	Charger le profil 3
+Yangilanish (soniya)	Actualisation (secondes)
+Sariq rang, harorat	Jaune dès
+Qizil rang, harorat	Rouge dès
+Tezkor tugmalar	Raccourcis clavier
+Kompyuter yonganda o'zi ishga tushsin	Démarrer avec Windows
+O'yin ochilib-yopilganini o'zi sezsin	Repérer le début et la fin d'un jeu
+O'yin yopilganda hisobot chiqarsin	Afficher un rapport à la fermeture d'un jeu
+O'yinlar tarixi	Historique des jeux
+Alohida o'yin sozlamasi	Réglage pour un jeu
+Bu dastur	Ce programme
+O'zi aniqlasin	Décider seul
+O'yin emas	Pas un jeu
+Ko'rinishi	Son apparence
+O'zgarmasin	Ne pas changer
+Profil 1	Profil 1
+Profil 2	Profil 2
+Profil 3	Profil 3
+Ro'yxatga o'yin qo'shish (.exe)	Ajouter un jeu à la liste (.exe)
+O'yin yopilsa eski ko'rinish qaytadi.	L'ancienne apparence revient à la fermeture du jeu.
+Dastur	Programme
+Videokarta	Carte graphique
+O'zi tanlasin	Automatique
+Ping manzili	Adresse du ping
+1 kVt·soat narxi (so'm)	Prix de 1 kWh
+Narx 0 bo'lsa, tok kVt·soatda ko'rinadi.	Avec un prix de 0, les kWh sont affichés.
+Asosiy monitor	Écran principal
+Oldingi oyna turgan monitor	Écran de la fenêtre active
+Panel monitori	Écran du panneau
+Yashirish tugmasi	Touche pour masquer
+Kichraytirish tugmasi	Touche pour réduire
+Sozlamalar tugmasi	Touche des paramètres
+Qizil haroratdan oshsa ovoz bersin	Son au-dessus de la température rouge
+CSV faylga yozish	Écrire dans un CSV
+Yozilmasin	Désactivé
+Doim	Toujours
+Faqat o'yinda	Seulement en jeu
+Fayllar: Hujjatlar\PC Monitor	Fichiers : Documents\PC Monitor
+Ko'rinishni faylga saqlash	Enregistrer l'apparence
+Fayldan yuklash	Charger un fichier
+Yangi versiya chiqsa xabar bersin	Signaler les nouvelles versions
+Versiya {0}, yuklab olish sahifasi	Version {0}, page de téléchargement
+Yangi versiya {0} chiqdi, yuklab olish	La version {0} est sortie, télécharger
+ko'rinish	apparence
+Bu fayl PC Monitor ko'rinishi emas.	Ce fichier n'est pas une apparence PC Monitor.
+Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Un autre programme utilise une des touches, changez-la dans « Matériel »
+{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0} : masquer, {1} : réduire, {2} : paramètres
+yo'q	aucune
+Til	Langue
+Windows tiliga qarab	Comme Windows
+O'zbekcha	O'zbekcha
+English	English
+Oyna rangi	Couleur des fenêtres
+Windows'ga qarab	Comme Windows
+Sozlamalar	Paramètres
+Panelni yashirish	Masquer le panneau
+Panelni ko'rsatish	Afficher le panneau
+Panelni kichraytirish	Réduire le panneau
+Panelni kattalashtirish	Agrandir le panneau
+Dasturdan chiqish	Quitter
+Yangi versiya {0} chiqdi. Yuklab olish uchun bosing.	La version {0} est sortie. Cliquez pour télécharger.
+{0} soat {1} daqiqa	{0} h {1} min
+{0} daqiqa {1} soniya	{0} min {1} s
+{0} soniya	{0} s
+  (eng yuqori {0})	  (maximum {0})
+O'yin hisoboti	Rapport de jeu
+O'yin ochiq turgan vaqt	Temps ouvert
+Shundan o'ynalgani	Temps joué
+O'rtacha FPS	FPS moyens
+1% low FPS	1% low FPS
+0.1% low FPS	0.1% low FPS
+GPU harorati	Température du GPU
+CPU harorati	Température du CPU
+Eng ko'p RAM	RAM maximale
+Eng ko'p VRAM	VRAM maximale
+CPU va GPU quvvati	Puissance CPU et GPU
+Sarflangan tok	Électricité utilisée
+ kVt·soat	 kWh
+Yopish	Fermer
+Nusxa olish	Copier
+Tarix	Historique
+Hali o'yin yo'q. O'yin yopilgach shu yerda ko'rinadi.	Pas encore de jeu. Ils apparaissent ici après fermeture.
+{0} ta o'yin, jami {1}. To'liq ko'rish uchun ikki marta bosing.	{0} jeux, {1} au total. Double-cliquez pour tout voir.
+Qachon	Quand
+O'ynalgan	Joué
+1% low	1% low
+Azizx PC Monitor tayyor	Azizx PC Monitor est prêt
+Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?	Le panneau est en haut à droite. Quelle apparence ?
+Oddiy: FPS, GPU, CPU, RAM, disk	Simple : FPS, GPU, CPU, RAM, disque
+Minimal: bitta kichik qator, FPS, GPU, CPU	Minimal : une petite ligne, FPS, GPU, CPU
+Geymer: FPS, kadr grafigi, harorat, vatt	Joueur : FPS, graphique, températures, watts
+To'liq: jadval, ko'proq ma'lumot	Complet : une grille avec plus de mesures
+Sozlamalar: {0} yoki soat yonidagi belgi.	Paramètres : {0} ou l'icône près de l'horloge.
+Boshlash	Commencer
+issiqlik	chaleur
+vatt	watts
+drayver	pilote
+Azizx PC Monitor'ni o'chirish	Supprimer Azizx PC Monitor
+Azizx PC Monitor o'rnatish	Installation d'Azizx PC Monitor
+Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi.	Le programme et son démarrage automatique sont supprimés. Vos réglages et l'historique restent.
+GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.	GPU, CPU, RAM, températures et FPS dans un coin de l'écran, et un rapport après le jeu.
+PawnIO drayveri bor	Le pilote PawnIO est installé
+PawnIO drayverini ham o'rnatish (tavsiya qilinadi)	Installer aussi le pilote PawnIO (recommandé)
+CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.	Nécessaire pour la température, la puissance et les ventilateurs du CPU. Programme libre séparé (pawnio.eu), téléchargé de sa page officielle. Le reste marche sans lui.
+Joyi: {0}	Dossier : {0}
+O'chirish	Supprimer
+O'rnatish	Installer
+O'chirildi.	Supprimé.
+Tayyor. Panel ekranning o'ng tepasida.	Terminé. Le panneau est en haut à droite.
+O'rnatildi. {0}	Installé. {0}
+Bo'lmadi: {0}	Échec : {0}
+.NET Framework 4.7.2 yoki yangirog'i kerak. Windows'ni yangilang.	.NET Framework 4.7.2 ou plus récent requis. Mettez Windows à jour.
+Eski nusxa to'xtatilmoqda...	Arrêt de l'ancienne copie...
+Fayllar yozilmoqda...	Écriture des fichiers...
+PawnIO yuklanmoqda...	Téléchargement de PawnIO...
+PawnIO o'rnatilmadi, CPU harorati ko'rinmaydi: {0}	PawnIO n'a pas été installé, la température du CPU manque : {0}
+Sozlanmoqda...	Configuration...
+yuklangan fayl kutilganidek emas	le fichier téléchargé n'est pas celui attendu
+PC Monitor ko'rinishi	Apparence PC Monitor
+Tavsiya etilgan holatga qaytarish	Revenir aux réglages recommandés
+Tavsiya etilgan	Recommandé
+Tavsiya etilgan sozlamalarni qo'yaymi?	Utiliser les réglages recommandés ?
+O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	Une ligne en haut à droite : RAM, FPS, mémoire vidéo, watts et débit internet. Modifiable à tout moment.
+Ha, qo'y	Oui, les utiliser
+Yo'q, o'zim tanlayman	Non, je choisis

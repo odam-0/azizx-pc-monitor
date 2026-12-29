@@ -1,0 +1,302 @@
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+VRAM	VRAM
+SSD	SSD
+1%	1%
+0.1%	0.1%
+GPU Hz	GPU Hz
+CPU Hz	CPU Hz
+RAM Hz	RAM Hz
+VRAM Hz	VRAM Hz
+GPU W	GPU W
+CPU W	CPU W
+Bat W	Bat W
+~W	~W
+FAN	FAN
+Hot	Hot
+Limit	Limit
+CPU fan	CPU fan
+Disk	Disk
+Ping	Ping
+Wi-Fi	Wi-Fi
+Monitor	Monitor
+1% low FPS (qotishlarni ko'rsatadi)	1% low FPS (끊김 표시)
+GPU yuklamasi	GPU 사용률
+Video xotira (VRAM)	비디오 메모리 (VRAM)
+GPU chastotasi	GPU 클럭
+GPU ventilyatori	GPU 팬
+GPU quvvati (vatt)	GPU 전력 (W)
+CPU yuklamasi	CPU 사용률
+CPU chastotasi	CPU 클럭
+CPU quvvati (vatt)	CPU 전력 (W)
+Operativ xotira (RAM)	메모리 (RAM)
+Windows diski: bo'sh joy	Windows 디스크: 남은 공간
+Internet: yuklab olish tezligi	인터넷: 다운로드 속도
+Internet: yuborish tezligi	인터넷: 업로드 속도
+Soat	시계
+Yoniq	가동
+Kompyuter yoniq turgan vaqt	PC를 켠 뒤 지난 시간
+0.1% low FPS (oxirgi daqiqa)	0.1% low FPS (최근 1분)
+O'rt	평균
+O'yindagi o'rtacha FPS	게임 평균 FPS
+Kadr	프레임
+Kadr vaqti (ms)	프레임 시간 (ms)
+Kadr vaqti grafigi	프레임 시간 그래프
+O'yin	게임
+O'yin nomi	게임 이름
+Vaqt	시간
+O'yinda o'tgan vaqt	게임한 시간
+GPU eng issiq nuqtasi (hot spot)	GPU 핫스팟
+Video xotira harorati	비디오 메모리 온도
+Video xotira chastotasi	비디오 메모리 클럭
+GPU nega sekinlashgan (NVIDIA)	GPU가 느려진 이유 (NVIDIA)
+Yadro	코어
+Eng issiq yadro harorati	가장 뜨거운 코어 온도
+Eng band yadro yuklamasi	가장 바쁜 코어 사용률
+Yadrolar	코어들
+Har yadro yuklamasi (ustunchalar)	코어별 사용률 (막대)
+CPU ventilyatori (RPM)	CPU 팬 (RPM)
+Korpus	케이스
+Korpus ventilyatori (RPM)	케이스 팬 (RPM)
+Band	최다
+Eng ko'p CPU yeyayotgan dastur	CPU를 가장 많이 쓰는 프로그램
+RAM chastotasi	RAM 클럭
+Eng ko'p RAM yeyayotgan dastur	RAM을 가장 많이 쓰는 프로그램
+O'qish	읽기
+Disk: o'qish tezligi	디스크: 읽기 속도
+Yozish	쓰기
+Disk: yozish tezligi	디스크: 쓰기 속도
+Disk bandligi	디스크 활동
+SSD umri	SSD 수명
+SSD sog'ligi (eng yomon disk)	SSD 상태 (가장 나쁜 디스크)
+Internet: ping	Internet: ping
+Yo'qolgan	손실
+Internet: yo'qolgan paketlar	인터넷: 패킷 손실
+Bugun	오늘
+Internet: bugungi trafik	인터넷: 오늘 사용량
+Oy	이번 달
+Internet: shu oydagi trafik	인터넷: 이번 달 사용량
+Wi-Fi signali	Wi-Fi 신호
+Batareya	배터리
+Batareya: quvvati (minus = sarflanyapti)	배터리: 전력 (마이너스 = 사용 중)
+Qoldi	남음
+Batareya: qolgan vaqt	배터리: 남은 시간
+Butun kompyuter vatti (taxminan)	PC 전체 전력 (추정)
+Tok	전기
+Bugungi tok (taxminan)	오늘 전기 사용량 (추정)
+Monitor chastotasi	모니터 주사율
+Ovoz	음량
+Ovoz balandligi	음량
+Sana	날짜
+{0}: disk, bo'sh joy	디스크 {0}: 남은 공간
+ kVt·s	 kWh
+ so'm	
+Azizx PC Monitor sozlamalari	Azizx PC Monitor 설정
+Ko'rsatkichlar	항목
+Ko'rinish	모양
+Joyi	위치
+O'yinlar	게임
+Tayyor va profil	프리셋
+Qurilma	장치
+Umumiy	일반
+Tayyor	완료
+Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.	선택한 항목이 패널에 표시됩니다. 화살표로 순서를 바꾸세요.
+Ko'rsatkichlar ro'yxati	항목 목록
+Yuqoriga	위로
+Pastga	아래로
+Harorat	온도
+°F da	°F로
+Nomlari (GPU, CPU...)	이름 (GPU, CPU...)
+RAM va VRAM	RAM과 VRAM
+Bo'sh qolgani (GB)	남음 (GB)
+Band bo'lgani (GB)	사용 중 (GB)
+Band bo'lgani (%)	사용 중 (%)
+Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)	위험할 때 색 바꾸기 (노랑, 빨강)
+ (bu kompyuterda yo'q)	 (이 PC에 없음)
+Joylashuvi	배치
+Ustma-ust (stack)	세로로
+Yonma-yon (bitta qator)	가로로 (한 줄)
+Jadval (bir necha ustun)	표 (여러 열)
+Jadval ustunlari	표 열 수
+Shrift	글꼴
+O'lchami	크기
+Fon shaffofligi	배경 투명도
+Yozuv shaffofligi	글자 투명도
+Burchak yumaloqligi	둥근 모서리
+Qatorlar orasi	줄 간격
+Qalin yozuv	굵게
+Yozuv konturi	윤곽선
+Mini grafik	작은 그래프
+Rang mavzusi	색상
+Tanla...	선택...
+Qora	어둡게
+Oq	밝게
+Yuqori kontrast	고대비
+Yashil neon	초록 네온
+Pushti	분홍
+Fonsiz	배경 없음
+Yozuv rangi	글자 색
+Nomlar rangi	이름 색
+Fon rangi	배경 색
+Grafik rangi	그래프 색
+Ekranga moslashish	화면에 맞추기
+O'chiq	끔
+Oq yoki qora (eng aniq)	흰색 또는 검정 (가장 선명)
+Rasm rangiga mos	화면 색에 맞춤
+Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	패널을 마우스로 끌거나 아래에서 위치를 고르세요.
+Tepa chap	왼쪽 위
+Tepa o'rta	위 가운데
+Tepa o'ng	오른쪽 위
+Chap o'rta	왼쪽 가운데
+Markaz	가운데
+O'ng o'rta	오른쪽 가운데
+Past chap	왼쪽 아래
+Past o'rta	아래 가운데
+Past o'ng	오른쪽 아래
+Avtomatik (brauzer tugmalarini yopmaydi)	자동 (브라우저 버튼을 가리지 않음)
+Faqat to'liq ekran o'yin yoki video paytida ko'rinsin	전체 화면 게임과 영상에서만 표시
+Bu oyna ochiq turganda panel baribir ko'rinadi.	이 창이 열려 있는 동안 패널은 항상 보입니다.
+Panel	패널
+Yashirish	숨기기
+Ko'rsatish	보이기
+Kichraytirish	작게
+Kattalashtirish	펼치기
+Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.	작은 패널에는 목록의 처음 3개 항목이 남습니다.
+Tayyor ko'rinishlar (joyi o'zgarmaydi)	준비된 모양 (위치는 그대로)
+Oddiy	간단
+Minimal	최소
+Geymer	게이머
+To'liq	전체
+O'z profillaring	내 프로필
+Profil 1 ga saqlash	프로필 1에 저장
+Profil 2 ga saqlash	프로필 2에 저장
+Profil 3 ga saqlash	프로필 3에 저장
+Profil 1 ni yoqish	프로필 1 불러오기
+Profil 2 ni yoqish	프로필 2 불러오기
+Profil 3 ni yoqish	프로필 3 불러오기
+Yangilanish (soniya)	새로 고침 (초)
+Sariq rang, harorat	노랑 시작
+Qizil rang, harorat	빨강 시작
+Tezkor tugmalar	단축키
+Kompyuter yonganda o'zi ishga tushsin	Windows와 함께 시작
+O'yin ochilib-yopilganini o'zi sezsin	게임 시작과 종료 감지
+O'yin yopilganda hisobot chiqarsin	게임을 닫으면 보고서 표시
+O'yinlar tarixi	게임 기록
+Alohida o'yin sozlamasi	게임별 설정
+Bu dastur	이 프로그램
+O'zi aniqlasin	자동 판단
+O'yin emas	게임 아님
+Ko'rinishi	모양
+O'zgarmasin	바꾸지 않음
+Profil 1	프로필 1
+Profil 2	프로필 2
+Profil 3	프로필 3
+Ro'yxatga o'yin qo'shish (.exe)	목록에 게임 추가 (.exe)
+O'yin yopilsa eski ko'rinish qaytadi.	게임을 닫으면 이전 모양으로 돌아갑니다.
+Dastur	프로그램
+Videokarta	그래픽 카드
+O'zi tanlasin	자동
+Ping manzili	Ping 주소
+1 kVt·soat narxi (so'm)	1 kWh 가격
+Narx 0 bo'lsa, tok kVt·soatda ko'rinadi.	가격이 0이면 kWh로 표시합니다.
+Asosiy monitor	주 모니터
+Oldingi oyna turgan monitor	활성 창이 있는 모니터
+Panel monitori	패널 모니터
+Yashirish tugmasi	숨기기 키
+Kichraytirish tugmasi	작게 키
+Sozlamalar tugmasi	설정 키
+Qizil haroratdan oshsa ovoz bersin	빨강 온도를 넘으면 소리
+CSV faylga yozish	CSV 파일에 기록
+Yozilmasin	끔
+Doim	항상
+Faqat o'yinda	게임에서만
+Fayllar: Hujjatlar\PC Monitor	파일: 문서\PC Monitor
+Ko'rinishni faylga saqlash	모양을 파일로 저장
+Fayldan yuklash	파일에서 불러오기
+Yangi versiya chiqsa xabar bersin	새 버전 알림
+Versiya {0}, yuklab olish sahifasi	버전 {0}, 다운로드 페이지
+Yangi versiya {0} chiqdi, yuklab olish	새 버전 {0} 다운로드
+ko'rinish	모양
+Bu fayl PC Monitor ko'rinishi emas.	이 파일은 PC Monitor 모양이 아닙니다.
+Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	다른 프로그램이 단축키를 쓰고 있습니다. "장치"에서 바꾸세요
+{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: 숨기기, {1}: 작게, {2}: 설정
+yo'q	없음
+Til	언어
+Windows tiliga qarab	Windows와 같게
+O'zbekcha	O'zbekcha
+English	English
+Oyna rangi	창 색상
+Windows'ga qarab	Windows와 같게
+Sozlamalar	설정
+Panelni yashirish	패널 숨기기
+Panelni ko'rsatish	패널 보이기
+Panelni kichraytirish	패널 작게
+Panelni kattalashtirish	패널 펼치기
+Dasturdan chiqish	종료
+Yangi versiya {0} chiqdi. Yuklab olish uchun bosing.	버전 {0}이 나왔습니다. 클릭해서 받으세요.
+{0} soat {1} daqiqa	{0}시간 {1}분
+{0} daqiqa {1} soniya	{0}분 {1}초
+{0} soniya	{0}초
+  (eng yuqori {0})	  (최고 {0})
+O'yin hisoboti	게임 보고서
+O'yin ochiq turgan vaqt	열려 있던 시간
+Shundan o'ynalgani	플레이 시간
+O'rtacha FPS	평균 FPS
+1% low FPS	1% low FPS
+0.1% low FPS	0.1% low FPS
+GPU harorati	GPU 온도
+CPU harorati	CPU 온도
+Eng ko'p RAM	최대 RAM
+Eng ko'p VRAM	최대 VRAM
+CPU va GPU quvvati	CPU와 GPU 전력
+Sarflangan tok	사용한 전기
+ kVt·soat	 kWh
+Yopish	닫기
+Nusxa olish	복사
+Tarix	기록
+Hali o'yin yo'q. O'yin yopilgach shu yerda ko'rinadi.	아직 게임이 없습니다. 게임을 닫으면 여기에 나옵니다.
+{0} ta o'yin, jami {1}. To'liq ko'rish uchun ikki marta bosing.	게임 {0}개, 모두 {1}. 두 번 클릭하면 전체가 보입니다.
+Qachon	언제
+O'ynalgan	플레이
+1% low	1% low
+Azizx PC Monitor tayyor	Azizx PC Monitor 준비 완료
+Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?	패널은 화면 오른쪽 위에 있습니다. 어떤 모양으로 할까요?
+Oddiy: FPS, GPU, CPU, RAM, disk	간단: FPS, GPU, CPU, RAM, 디스크
+Minimal: bitta kichik qator, FPS, GPU, CPU	최소: 작은 한 줄, FPS, GPU, CPU
+Geymer: FPS, kadr grafigi, harorat, vatt	게이머: FPS, 그래프, 온도, 전력
+To'liq: jadval, ko'proq ma'lumot	전체: 항목이 많은 표
+Sozlamalar: {0} yoki soat yonidagi belgi.	설정: {0} 또는 시계 옆 아이콘.
+Boshlash	시작
+issiqlik	발열
+vatt	전력
+drayver	드라이버
+Azizx PC Monitor'ni o'chirish	Azizx PC Monitor 제거
+Azizx PC Monitor o'rnatish	Azizx PC Monitor 설치
+Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi.	프로그램과 자동 시작이 제거됩니다. 설정과 게임 기록은 남습니다.
+GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.	GPU, CPU, RAM, 온도, FPS를 화면 구석에 보여주고 게임을 닫으면 보고서를 표시합니다.
+PawnIO drayveri bor	PawnIO 드라이버가 설치되어 있음
+PawnIO drayverini ham o'rnatish (tavsiya qilinadi)	PawnIO 드라이버도 설치 (추천)
+CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.	CPU 온도, 전력, 팬을 읽는 데 필요합니다. 별도의 오픈 소스 프로그램(pawnio.eu)이며 공식 페이지에서 받습니다. 없어도 나머지는 작동합니다.
+Joyi: {0}	폴더: {0}
+O'chirish	제거
+O'rnatish	설치
+O'chirildi.	제거했습니다.
+Tayyor. Panel ekranning o'ng tepasida.	완료. 패널은 오른쪽 위에 있습니다.
+O'rnatildi. {0}	설치했습니다. {0}
+Bo'lmadi: {0}	실패: {0}
+.NET Framework 4.7.2 yoki yangirog'i kerak. Windows'ni yangilang.	.NET Framework 4.7.2 이상이 필요합니다. Windows를 업데이트하세요.
+Eski nusxa to'xtatilmoqda...	이전 복사본 중지 중...
+Fayllar yozilmoqda...	파일 쓰는 중...
+PawnIO yuklanmoqda...	PawnIO 다운로드 중...
+PawnIO o'rnatilmadi, CPU harorati ko'rinmaydi: {0}	PawnIO가 설치되지 않아 CPU 온도가 표시되지 않습니다: {0}
+Sozlanmoqda...	설정 중...
+yuklangan fayl kutilganidek emas	받은 파일이 예상과 다릅니다
+PC Monitor ko'rinishi	PC Monitor 모양
+Tavsiya etilgan holatga qaytarish	추천 설정으로 되돌리기
+Tavsiya etilgan	추천
+Tavsiya etilgan sozlamalarni qo'yaymi?	추천 설정을 사용할까요?
+O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	오른쪽 위 한 줄: RAM, FPS, 비디오 메모리, 전력, 인터넷 속도. 언제든 바꿀 수 있습니다.
+Ha, qo'y	네, 사용
+Yo'q, o'zim tanlayman	아니요, 직접 고르기

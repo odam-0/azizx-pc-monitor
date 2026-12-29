@@ -15,11 +15,12 @@ static class Smoke
     static Reading S(SensorType t, string n, float v) { return new Reading(t, n, v); }
 
     [STAThread]
-    static int Main()
+    static int Main(string[] args)
     {
+        Native.SetProcessDPIAware(); Console.OutputEncoding = System.Text.Encoding.UTF8; // first of all, like the program itself
         Store.Dir = Path.Combine(Path.GetTempPath(), "pcmonitor-test"); if (Directory.Exists(Store.Dir)) Directory.Delete(Store.Dir, true);
-        Names(); Extras(); Tools(); Games(); Windows();
-        Live();
+        Names(); Extras(); Tools(); Games(); Windows(); Laptop();
+        if (args.Length == 0) Live(); // "windows": only the checks, for a run at another screen scale
         Console.WriteLine(bad == 0 ? "ALL OK" : bad + " FAILED");
         return bad;
     }
@@ -64,7 +65,7 @@ static class Smoke
         var s = Settings.Preset(2, new Settings()); s.Text = System.Drawing.Color.FromArgb(255, 1, 2, 3); string file = Path.Combine(Store.Dir, "x.pcmonitor"); Store.Save(s, file); var back = Settings.Load(file);
         Is("a look survives a file", back.Items == s.Items && back.Text.ToArgb() == s.Text.ToArgb() && back.Opacity == s.Opacity);
         File.WriteAllText(file, "Items=NOPE\nScale=99999\nFontName=\nLayout=x"); back = Settings.Load(file); Is("a broken file is repaired", back.Shown().Count > 0 && back.Scale == 300);
-        for (int i = 0; i < 4; i++) { var p = Settings.Preset(i, new Settings()); Is("look " + i + " only names real rows", p.Shown().Count == p.Items.Split(',').Length); }
+        for (int i = 0; i < 5; i++) { var p = Settings.Preset(i, new Settings()); Is("look " + i + " only names real rows", p.Shown().Count == p.Items.Split(',').Length); }
     }
 
     static void Games()
@@ -98,37 +99,62 @@ static class Smoke
         alive = true; ended = 0; got = null; for (int i = 0; i < 20; i++) step(9, game); alive = false; step(8, other);
         Is("a few seconds make no report", ended == 1 && got == null);
     }
-    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(5600, 1300); static int sheetX, sheetY; // all windows side by side
-    static void Shot(System.Windows.Forms.Form f, string name)
+    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(6100, 650 * 16); static int sheetX, sheetY; // all windows side by side
+    static void Shot(System.Windows.Forms.Form f, string name, Action then = null)
     {
         // drawn off every screen, so nothing appears in front of whoever runs this
-        f.StartPosition = System.Windows.Forms.FormStartPosition.Manual; f.ShowInTaskbar = false; f.Location = new System.Drawing.Point(-5000, -5000); f.Show(); f.Location = new System.Drawing.Point(-5000, -5000); System.Windows.Forms.Application.DoEvents();
+        f.StartPosition = System.Windows.Forms.FormStartPosition.Manual; f.ShowInTaskbar = false; f.Location = new System.Drawing.Point(-5000, -5000); f.Show(); f.Location = new System.Drawing.Point(-5000, -5000); if (then != null) then(); System.Windows.Forms.Application.DoEvents();
         using (var b = new System.Drawing.Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new System.Drawing.Rectangle(0, 0, b.Width, b.Height)); b.Save(name + ".png"); if (Sheet != null) { using (var g = System.Drawing.Graphics.FromImage(Sheet)) g.DrawImageUnscaled(b, sheetX, sheetY); sheetX += b.Width + 6; } }
         f.Close();
     }
+    static System.Drawing.Size Px(int w, int h) { return new System.Drawing.Size((int)(w * Fit.K), (int)(h * Fit.K)); }
     static void Windows()
     {
-        System.Windows.Forms.Application.EnableVisualStyles();
+        System.Windows.Forms.Application.EnableVisualStyles(); Console.WriteLine("screen scale " + Fit.K * 100 + "%");
         var r = new GameReport { Game = "Dota 2", Exe = "dota2.exe", Start = "2026-12-29 20:00", Seconds = 5025, Played = 4710, Fps = 143.6f, Low1 = 98, Low01 = 71, Cpu = 34, CpuTemp = 66, CpuTempMax = 79, Gpu = 91, GpuTemp = 68, GpuTempMax = 74, Ram = 17.4f, Vram = 5.9f, Watts = 176, Kwh = 0.23f };
         Shot(new HistoryWindow(), "history");
         int draws = 0, wide = 0; Overlay.Tap = b => { draws++; wide = b.Width; b.Save("overlay.png"); };
         var panel = new Overlay(); panel.Cfg = new Settings { Layout = 1 }; panel.Apply(); Is("panel draws", draws == 1);
         int before = wide; panel.ToggleMini(); Is("a shrunk panel is narrower and expands again", wide < before && App.Cfg.Mini); panel.ToggleMini(); Is("expanded", wide == before && !App.Cfg.Mini);
         draws = 0; panel.Toggle(); panel.SetEditing(true); Is("a hidden panel stays hidden while the settings are open", draws == 0); panel.Toggle(); Is("shown again", draws > 0); panel.SetEditing(false);
-        for (int lang = 1; lang <= 2; lang++)
+        for (int lang = 1; lang < L.Codes.Length; lang++)
         {
-            L.Use(lang); App.Cfg.Theme = lang; string to = lang == 1 ? "" : "-en-light"; sheetX = 0; sheetY = (lang - 1) * 650; // Uzbek on dark, English on light
+            L.Use(lang); App.Cfg.Theme = 1 + (lang + 1) % 2; string to = "-" + L.Codes[lang]; sheetX = 0; sheetY = (lang - 1) * 650; // dark and light by turns
             for (int i = 0; i < 7; i++) { int n = i; var w = new SettingsWindow(panel); w.OpenPage(n); Shot(w, "settings" + n + to); }
-            Shot(new ReportWindow(r, false, s => { }, () => { }), "report" + to); Shot(new WelcomeWindow(panel, true), "welcome" + to);
+            Shot(new ReportWindow(r, false, s => { }, () => { }), "report" + to); Shot(new WelcomeWindow(panel, true), "question" + to); var more = new WelcomeWindow(panel, true); Shot(more, "welcome" + to, more.Choose);
         }
-        new HistoryWindow().Dispose(); foreach (var m in Metric.All) { m.Title.ToString(); m.Short.ToString(); }
-        foreach (var t in new[] { "issiqlik", "vatt", "drayver" }) L.T(t);
-        var fine = panel.Sensors.GpuNames.Concat(new[] { "Segoe UI", "Consolas", "Arial", "Verdana", "Tahoma", "Calibri", "Cascadia Mono", "Bahnschrift", "Georgia", "Impact" }).ToArray();
-        var missed = L.Missed.Where(t => !fine.Contains(t) && !t.StartsWith("Monitor ")).ToArray(); Is("everything has an English text: " + string.Join(" / ", missed), missed.Length == 0);
+        Is("every text fits: " + string.Join(" / ", Fit.Clipped), Fit.Clipped.Count == 0);
+        var all = L.Read("en"); bool whole = true;
+        for (int lang = 2; lang < L.Codes.Length; lang++)
+        {
+            L.Use(lang); new HistoryWindow().Dispose(); foreach (var m in Metric.All) { m.Title.ToString(); m.Short.ToString(); }
+            foreach (var t in new[] { "issiqlik", "vatt", "drayver", "yo'q" }) L.T(t);
+            var d = L.Read(L.Codes[lang]); foreach (var w in all.Keys) if (!d.ContainsKey(w) || d[w].Trim() == "" && all[w] != "") { whole = false; Console.WriteLine(L.Codes[lang] + " lacks: " + w); }
+            // the setup window, with the sizes from Setup.cs
+            foreach (var t in d.Values.Where(x => x.Contains("pawnio.eu"))) Fit.Choose(t, Fit.F("Segoe UI", 9), Px(402, 56), true);
+            foreach (var t in new[] { "Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi.", "GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi." }) Fit.Choose(L.T(t), Fit.F("Segoe UI", 10), Px(420, 44), true);
+        }
+        Is("all languages have all texts", whole); Is("setup texts fit: " + string.Join(" / ", Fit.Clipped), Fit.Clipped.Count == 0);
+        var fine = panel.Sensors.GpuNames.Concat(L.Names).Concat(new[] { "Segoe UI", "Consolas", "Arial", "Verdana", "Tahoma", "Calibri", "Cascadia Mono", "Bahnschrift", "Georgia", "Impact", "Azizx PC Monitor" }).ToArray();
+        var missed = L.Missed.Where(t => !fine.Contains(t) && !t.StartsWith("Monitor ")).ToArray(); Is("nothing is left untranslated: " + string.Join(" / ", missed), missed.Length == 0);
+        var culture = Thread.CurrentThread.CurrentUICulture;
+        Func<string, string> windows = c => { Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo(c); L.Use(0); return L.Code; };
+        Is("language comes from Windows", windows("ru-RU") == "ru" && windows("uz-Latn-UZ") == "uz" && windows("pt-BR") == "pt" && windows("zh-CN") == "zh" && windows("sv-SE") == "en"); Thread.CurrentThread.CurrentUICulture = culture;
+        var rec = Settings.Recommended(); Is("recommended look", rec.Shown().Count == 7 && rec.Anchor == 3 && rec.MemMode == 1);
         L.Use(1); App.Cfg.Theme = 0; Sheet.Save("sheet.png"); panel.StopSensors();
         string old = Path.Combine(Store.Dir, "old"); Directory.CreateDirectory(old); Is("new user: language of Windows", L.Saved(old) == 0);
         File.WriteAllText(Path.Combine(old, "settings.ini"), "Scale=100"); Is("user from 1.1 keeps Uzbek", L.Saved(old) == 1); File.WriteAllText(Path.Combine(old, "app.ini"), "Language=2"); Is("the chosen language wins", L.Saved(old) == 2);
-        Is("windows open", File.Exists("report.png") && File.Exists("history.png"));
+        Is("windows open", File.Exists("report-uz.png") && File.Exists("history.png"));
+    }
+
+    // A laptop and other video cards cannot be tested on this PC; this feeds the panel what they would report.
+    static void Laptop()
+    {
+        var s = new Sensors(); Metric.Use(s.R); var cfg = new Settings { Items = "BAT,BATW,BATT,GPU,VRAM,WIFI", Layout = 0, MemMode = 1 };
+        s.R["BAT"] = 9; s.R["BATW"] = -18.4f; s.R["BATT"] = 25; s.R["WIFI"] = 70; s.R.Gpu = 35; s.R.GpuTemp = 61; s.R.VramTotal = 8; s.R.VramFree = 6;
+        Func<string, Metric> row = id => Metric.All.Find(m => m.Id == id); Func<string, string> text = id => row(id).Text(row(id).Value(s.R, cfg), cfg);
+        Is("laptop battery rows", text("BAT") == "9%" && text("BATW") == "-18.4 W" && text("BATT") == "0:25" && row("BAT").Level(s.R) == 2 && row("BATT").Level(s.R) == 1);
+        Is("shared video memory in GB", text("VRAM") == "2.0 GB"); bool drawn = false; Overlay.Tap = b => { drawn = true; b.Save("laptop.png"); }; var p = new Overlay(s); p.Cfg = cfg; p.Apply(); Is("laptop panel draws", drawn);
     }
 
     static void Live()

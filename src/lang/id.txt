@@ -1,0 +1,302 @@
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+VRAM	VRAM
+SSD	SSD
+1%	1%
+0.1%	0.1%
+GPU Hz	GPU Hz
+CPU Hz	CPU Hz
+RAM Hz	RAM Hz
+VRAM Hz	VRAM Hz
+GPU W	GPU W
+CPU W	CPU W
+Bat W	Bat W
+~W	~W
+FAN	FAN
+Hot	Hot
+Limit	Limit
+CPU fan	CPU fan
+Disk	Disk
+Ping	Ping
+Wi-Fi	Wi-Fi
+Monitor	Monitor
+1% low FPS (qotishlarni ko'rsatadi)	1% low FPS (menunjukkan patah-patah)
+GPU yuklamasi	Beban GPU
+Video xotira (VRAM)	Memori video (VRAM)
+GPU chastotasi	Kecepatan GPU
+GPU ventilyatori	Kipas GPU
+GPU quvvati (vatt)	Daya GPU (watt)
+CPU yuklamasi	Beban CPU
+CPU chastotasi	Kecepatan CPU
+CPU quvvati (vatt)	Daya CPU (watt)
+Operativ xotira (RAM)	Memori (RAM)
+Windows diski: bo'sh joy	Disk Windows: ruang kosong
+Internet: yuklab olish tezligi	Internet: kecepatan unduh
+Internet: yuborish tezligi	Internet: kecepatan unggah
+Soat	Jam
+Yoniq	Menyala
+Kompyuter yoniq turgan vaqt	Waktu sejak PC dinyalakan
+0.1% low FPS (oxirgi daqiqa)	0.1% low FPS (menit terakhir)
+O'rt	Rata
+O'yindagi o'rtacha FPS	FPS rata-rata game
+Kadr	Frame
+Kadr vaqti (ms)	Waktu frame (ms)
+Kadr vaqti grafigi	Grafik waktu frame
+O'yin	Game
+O'yin nomi	Nama game
+Vaqt	Waktu
+O'yinda o'tgan vaqt	Waktu di dalam game
+GPU eng issiq nuqtasi (hot spot)	Titik terpanas GPU
+Video xotira harorati	Suhu memori video
+Video xotira chastotasi	Kecepatan memori video
+GPU nega sekinlashgan (NVIDIA)	Mengapa GPU melambat (NVIDIA)
+Yadro	Inti
+Eng issiq yadro harorati	Suhu inti terpanas
+Eng band yadro yuklamasi	Beban inti tersibuk
+Yadrolar	Inti
+Har yadro yuklamasi (ustunchalar)	Beban tiap inti (batang)
+CPU ventilyatori (RPM)	Kipas CPU (RPM)
+Korpus	Casing
+Korpus ventilyatori (RPM)	Kipas casing (RPM)
+Band	Top
+Eng ko'p CPU yeyayotgan dastur	Program paling banyak memakai CPU
+RAM chastotasi	Kecepatan RAM
+Eng ko'p RAM yeyayotgan dastur	Program paling banyak memakai RAM
+O'qish	Baca
+Disk: o'qish tezligi	Disk: kecepatan baca
+Yozish	Tulis
+Disk: yozish tezligi	Disk: kecepatan tulis
+Disk bandligi	Aktivitas disk
+SSD umri	Umur SSD
+SSD sog'ligi (eng yomon disk)	Kesehatan SSD (disk terburuk)
+Internet: ping	Internet: ping
+Yo'qolgan	Hilang
+Internet: yo'qolgan paketlar	Internet: paket hilang
+Bugun	Hari ini
+Internet: bugungi trafik	Internet: data hari ini
+Oy	Bulan
+Internet: shu oydagi trafik	Internet: data bulan ini
+Wi-Fi signali	Sinyal Wi-Fi
+Batareya	Baterai
+Batareya: quvvati (minus = sarflanyapti)	Baterai: daya (minus = terpakai)
+Qoldi	Sisa
+Batareya: qolgan vaqt	Baterai: sisa waktu
+Butun kompyuter vatti (taxminan)	Watt seluruh PC (perkiraan)
+Tok	Listrik
+Bugungi tok (taxminan)	Listrik hari ini (perkiraan)
+Monitor chastotasi	Refresh rate monitor
+Ovoz	Volume
+Ovoz balandligi	Volume
+Sana	Tanggal
+{0}: disk, bo'sh joy	Disk {0}: ruang kosong
+ kVt·s	 kWh
+ so'm	
+Azizx PC Monitor sozlamalari	Pengaturan Azizx PC Monitor
+Ko'rsatkichlar	Data
+Ko'rinish	Tampilan
+Joyi	Posisi
+O'yinlar	Game
+Tayyor va profil	Templat
+Qurilma	Perangkat
+Umumiy	Umum
+Tayyor	Selesai
+Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.	Yang dicentang tampil di panel. Ubah urutan dengan panah.
+Ko'rsatkichlar ro'yxati	Daftar data
+Yuqoriga	Naik
+Pastga	Turun
+Harorat	Suhu
+°F da	°F
+Nomlari (GPU, CPU...)	Nama (GPU, CPU...)
+RAM va VRAM	RAM dan VRAM
+Bo'sh qolgani (GB)	Kosong (GB)
+Band bo'lgani (GB)	Terpakai (GB)
+Band bo'lgani (%)	Terpakai (%)
+Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)	Ubah warna saat berisiko (kuning, merah)
+ (bu kompyuterda yo'q)	 (tidak ada di PC ini)
+Joylashuvi	Susunan
+Ustma-ust (stack)	Bertumpuk
+Yonma-yon (bitta qator)	Berdampingan (satu baris)
+Jadval (bir necha ustun)	Tabel (beberapa kolom)
+Jadval ustunlari	Kolom tabel
+Shrift	Font
+O'lchami	Ukuran
+Fon shaffofligi	Transparansi latar
+Yozuv shaffofligi	Transparansi teks
+Burchak yumaloqligi	Sudut bulat
+Qatorlar orasi	Jarak baris
+Qalin yozuv	Tebal
+Yozuv konturi	Garis tepi
+Mini grafik	Grafik mini
+Rang mavzusi	Warna
+Tanla...	Pilih...
+Qora	Gelap
+Oq	Terang
+Yuqori kontrast	Kontras tinggi
+Yashil neon	Neon hijau
+Pushti	Merah muda
+Fonsiz	Tanpa latar
+Yozuv rangi	Warna teks
+Nomlar rangi	Warna nama
+Fon rangi	Warna latar
+Grafik rangi	Warna grafik
+Ekranga moslashish	Ikuti layar
+O'chiq	Mati
+Oq yoki qora (eng aniq)	Putih atau hitam (paling jelas)
+Rasm rangiga mos	Sesuai warna gambar
+Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Seret panel dengan mouse atau pilih tempat di bawah.
+Tepa chap	Kiri atas
+Tepa o'rta	Tengah atas
+Tepa o'ng	Kanan atas
+Chap o'rta	Kiri tengah
+Markaz	Tengah
+O'ng o'rta	Kanan tengah
+Past chap	Kiri bawah
+Past o'rta	Tengah bawah
+Past o'ng	Kanan bawah
+Avtomatik (brauzer tugmalarini yopmaydi)	Otomatis (tidak menutupi tombol browser)
+Faqat to'liq ekran o'yin yoki video paytida ko'rinsin	Tampilkan hanya saat game dan video layar penuh
+Bu oyna ochiq turganda panel baribir ko'rinadi.	Selama jendela ini terbuka, panel tetap terlihat.
+Panel	Panel
+Yashirish	Sembunyikan
+Ko'rsatish	Tampilkan
+Kichraytirish	Kecilkan
+Kattalashtirish	Besarkan
+Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.	Panel kecil menampilkan 3 baris pertama daftar.
+Tayyor ko'rinishlar (joyi o'zgarmaydi)	Tampilan siap pakai (posisi tetap)
+Oddiy	Sederhana
+Minimal	Minimal
+Geymer	Gamer
+To'liq	Lengkap
+O'z profillaring	Profil Anda
+Profil 1 ga saqlash	Simpan ke profil 1
+Profil 2 ga saqlash	Simpan ke profil 2
+Profil 3 ga saqlash	Simpan ke profil 3
+Profil 1 ni yoqish	Muat profil 1
+Profil 2 ni yoqish	Muat profil 2
+Profil 3 ni yoqish	Muat profil 3
+Yangilanish (soniya)	Pembaruan (detik)
+Sariq rang, harorat	Kuning mulai
+Qizil rang, harorat	Merah mulai
+Tezkor tugmalar	Tombol pintas
+Kompyuter yonganda o'zi ishga tushsin	Mulai bersama Windows
+O'yin ochilib-yopilganini o'zi sezsin	Kenali saat game dibuka dan ditutup
+O'yin yopilganda hisobot chiqarsin	Tampilkan laporan saat game ditutup
+O'yinlar tarixi	Riwayat game
+Alohida o'yin sozlamasi	Pengaturan untuk satu game
+Bu dastur	Program ini
+O'zi aniqlasin	Tentukan sendiri
+O'yin emas	Bukan game
+Ko'rinishi	Tampilannya
+O'zgarmasin	Jangan ubah
+Profil 1	Profil 1
+Profil 2	Profil 2
+Profil 3	Profil 3
+Ro'yxatga o'yin qo'shish (.exe)	Tambahkan game ke daftar (.exe)
+O'yin yopilsa eski ko'rinish qaytadi.	Tampilan lama kembali saat game ditutup.
+Dastur	Program
+Videokarta	Kartu grafis
+O'zi tanlasin	Otomatis
+Ping manzili	Alamat ping
+1 kVt·soat narxi (so'm)	Harga 1 kWh
+Narx 0 bo'lsa, tok kVt·soatda ko'rinadi.	Jika harga 0, yang tampil kWh.
+Asosiy monitor	Monitor utama
+Oldingi oyna turgan monitor	Monitor dengan jendela aktif
+Panel monitori	Monitor panel
+Yashirish tugmasi	Tombol sembunyikan
+Kichraytirish tugmasi	Tombol kecilkan
+Sozlamalar tugmasi	Tombol pengaturan
+Qizil haroratdan oshsa ovoz bersin	Bunyi di atas suhu merah
+CSV faylga yozish	Catat ke file CSV
+Yozilmasin	Mati
+Doim	Selalu
+Faqat o'yinda	Hanya saat game
+Fayllar: Hujjatlar\PC Monitor	File: Dokumen\PC Monitor
+Ko'rinishni faylga saqlash	Simpan tampilan ke file
+Fayldan yuklash	Muat dari file
+Yangi versiya chiqsa xabar bersin	Beri tahu versi baru
+Versiya {0}, yuklab olish sahifasi	Versi {0}, halaman unduhan
+Yangi versiya {0} chiqdi, yuklab olish	Versi baru {0} tersedia, unduh
+ko'rinish	tampilan
+Bu fayl PC Monitor ko'rinishi emas.	File ini bukan tampilan PC Monitor.
+Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Salah satu tombol dipakai program lain, ubah di "Perangkat"
+{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: sembunyikan, {1}: kecilkan, {2}: pengaturan
+yo'q	tidak ada
+Til	Bahasa
+Windows tiliga qarab	Seperti Windows
+O'zbekcha	O'zbekcha
+English	English
+Oyna rangi	Warna jendela
+Windows'ga qarab	Seperti Windows
+Sozlamalar	Pengaturan
+Panelni yashirish	Sembunyikan panel
+Panelni ko'rsatish	Tampilkan panel
+Panelni kichraytirish	Kecilkan panel
+Panelni kattalashtirish	Besarkan panel
+Dasturdan chiqish	Keluar
+Yangi versiya {0} chiqdi. Yuklab olish uchun bosing.	Versi {0} tersedia. Klik untuk mengunduh.
+{0} soat {1} daqiqa	{0} j {1} mnt
+{0} daqiqa {1} soniya	{0} mnt {1} dtk
+{0} soniya	{0} dtk
+  (eng yuqori {0})	  (tertinggi {0})
+O'yin hisoboti	Laporan game
+O'yin ochiq turgan vaqt	Waktu terbuka
+Shundan o'ynalgani	Waktu bermain
+O'rtacha FPS	FPS rata-rata
+1% low FPS	1% low FPS
+0.1% low FPS	0.1% low FPS
+GPU harorati	Suhu GPU
+CPU harorati	Suhu CPU
+Eng ko'p RAM	RAM tertinggi
+Eng ko'p VRAM	VRAM tertinggi
+CPU va GPU quvvati	Daya CPU dan GPU
+Sarflangan tok	Listrik terpakai
+ kVt·soat	 kWh
+Yopish	Tutup
+Nusxa olish	Salin
+Tarix	Riwayat
+Hali o'yin yo'q. O'yin yopilgach shu yerda ko'rinadi.	Belum ada game. Game muncul di sini setelah ditutup.
+{0} ta o'yin, jami {1}. To'liq ko'rish uchun ikki marta bosing.	{0} game, total {1}. Klik dua kali untuk melihat semuanya.
+Qachon	Kapan
+O'ynalgan	Dimainkan
+1% low	1% low
+Azizx PC Monitor tayyor	Azizx PC Monitor siap
+Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?	Panel ada di kanan atas. Seperti apa tampilannya?
+Oddiy: FPS, GPU, CPU, RAM, disk	Sederhana: FPS, GPU, CPU, RAM, disk
+Minimal: bitta kichik qator, FPS, GPU, CPU	Minimal: satu baris kecil, FPS, GPU, CPU
+Geymer: FPS, kadr grafigi, harorat, vatt	Gamer: FPS, grafik frame, suhu, watt
+To'liq: jadval, ko'proq ma'lumot	Lengkap: tabel dengan lebih banyak data
+Sozlamalar: {0} yoki soat yonidagi belgi.	Pengaturan: {0} atau ikon di dekat jam.
+Boshlash	Mulai
+issiqlik	panas
+vatt	watt
+drayver	driver
+Azizx PC Monitor'ni o'chirish	Hapus Azizx PC Monitor
+Azizx PC Monitor o'rnatish	Pemasangan Azizx PC Monitor
+Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi.	Program dan mulai otomatisnya dihapus. Pengaturan dan riwayat game Anda tetap ada.
+GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.	GPU, CPU, RAM, suhu, dan FPS di sudut layar, serta laporan setelah game ditutup.
+PawnIO drayveri bor	Driver PawnIO sudah terpasang
+PawnIO drayverini ham o'rnatish (tavsiya qilinadi)	Pasang juga driver PawnIO (disarankan)
+CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.	Diperlukan untuk membaca suhu, daya, dan kipas CPU. Program sumber terbuka terpisah (pawnio.eu), diunduh dari halaman resminya. Sisanya tetap berfungsi tanpanya.
+Joyi: {0}	Folder: {0}
+O'chirish	Hapus
+O'rnatish	Pasang
+O'chirildi.	Dihapus.
+Tayyor. Panel ekranning o'ng tepasida.	Selesai. Panel ada di kanan atas.
+O'rnatildi. {0}	Terpasang. {0}
+Bo'lmadi: {0}	Gagal: {0}
+.NET Framework 4.7.2 yoki yangirog'i kerak. Windows'ni yangilang.	Perlu .NET Framework 4.7.2 atau lebih baru. Perbarui Windows.
+Eski nusxa to'xtatilmoqda...	Menghentikan salinan lama...
+Fayllar yozilmoqda...	Menulis file...
+PawnIO yuklanmoqda...	Mengunduh PawnIO...
+PawnIO o'rnatilmadi, CPU harorati ko'rinmaydi: {0}	PawnIO tidak terpasang, suhu CPU tidak tampil: {0}
+Sozlanmoqda...	Menyiapkan...
+yuklangan fayl kutilganidek emas	file yang diunduh tidak sesuai
+PC Monitor ko'rinishi	Tampilan PC Monitor
+Tavsiya etilgan holatga qaytarish	Kembali ke pengaturan yang disarankan
+Tavsiya etilgan	Disarankan
+Tavsiya etilgan sozlamalarni qo'yaymi?	Pakai pengaturan yang disarankan?
+O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	Satu baris di kanan atas: RAM, FPS, memori video, watt, dan kecepatan internet. Bisa diubah kapan saja.
+Ha, qo'y	Ya, pakai
+Yo'q, o'zim tanlayman	Tidak, saya pilih sendiri

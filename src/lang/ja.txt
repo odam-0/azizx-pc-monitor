@@ -1,0 +1,302 @@
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+VRAM	VRAM
+SSD	SSD
+1%	1%
+0.1%	0.1%
+GPU Hz	GPU Hz
+CPU Hz	CPU Hz
+RAM Hz	RAM Hz
+VRAM Hz	VRAM Hz
+GPU W	GPU W
+CPU W	CPU W
+Bat W	Bat W
+~W	~W
+FAN	FAN
+Hot	Hot
+Limit	Limit
+CPU fan	CPU fan
+Disk	Disk
+Ping	Ping
+Wi-Fi	Wi-Fi
+Monitor	Monitor
+1% low FPS (qotishlarni ko'rsatadi)	1% low FPS（カクつきの目安）
+GPU yuklamasi	GPU 使用率
+Video xotira (VRAM)	ビデオメモリ (VRAM)
+GPU chastotasi	GPU クロック
+GPU ventilyatori	GPU ファン
+GPU quvvati (vatt)	GPU 電力 (W)
+CPU yuklamasi	CPU 使用率
+CPU chastotasi	CPU クロック
+CPU quvvati (vatt)	CPU 電力 (W)
+Operativ xotira (RAM)	メモリ (RAM)
+Windows diski: bo'sh joy	Windows ディスク：空き容量
+Internet: yuklab olish tezligi	ネット：ダウンロード速度
+Internet: yuborish tezligi	ネット：アップロード速度
+Soat	時計
+Yoniq	稼働
+Kompyuter yoniq turgan vaqt	PC の起動からの時間
+0.1% low FPS (oxirgi daqiqa)	0.1% low FPS（直近 1 分）
+O'rt	平均
+O'yindagi o'rtacha FPS	ゲームの平均 FPS
+Kadr	フレーム
+Kadr vaqti (ms)	フレーム時間 (ms)
+Kadr vaqti grafigi	フレーム時間のグラフ
+O'yin	ゲーム
+O'yin nomi	ゲーム名
+Vaqt	時間
+O'yinda o'tgan vaqt	ゲーム内の時間
+GPU eng issiq nuqtasi (hot spot)	GPU ホットスポット
+Video xotira harorati	ビデオメモリの温度
+Video xotira chastotasi	ビデオメモリのクロック
+GPU nega sekinlashgan (NVIDIA)	GPU が遅くなる理由 (NVIDIA)
+Yadro	コア
+Eng issiq yadro harorati	最も熱いコアの温度
+Eng band yadro yuklamasi	最も忙しいコアの使用率
+Yadrolar	全コア
+Har yadro yuklamasi (ustunchalar)	各コアの使用率（棒）
+CPU ventilyatori (RPM)	CPU ファン (RPM)
+Korpus	ケース
+Korpus ventilyatori (RPM)	ケースファン (RPM)
+Band	最多
+Eng ko'p CPU yeyayotgan dastur	CPU を最も使うプログラム
+RAM chastotasi	RAM クロック
+Eng ko'p RAM yeyayotgan dastur	RAM を最も使うプログラム
+O'qish	読込
+Disk: o'qish tezligi	ディスク：読み込み速度
+Yozish	書込
+Disk: yozish tezligi	ディスク：書き込み速度
+Disk bandligi	ディスクの稼働率
+SSD umri	SSD 寿命
+SSD sog'ligi (eng yomon disk)	SSD の状態（最も悪いもの）
+Internet: ping	Internet: ping
+Yo'qolgan	損失
+Internet: yo'qolgan paketlar	ネット：パケット損失
+Bugun	今日
+Internet: bugungi trafik	ネット：今日の通信量
+Oy	今月
+Internet: shu oydagi trafik	ネット：今月の通信量
+Wi-Fi signali	Wi-Fi の強さ
+Batareya	電池
+Batareya: quvvati (minus = sarflanyapti)	電池：電力（マイナスは消費）
+Qoldi	残り
+Batareya: qolgan vaqt	電池：残り時間
+Butun kompyuter vatti (taxminan)	PC 全体の電力（推定）
+Tok	電気
+Bugungi tok (taxminan)	今日の電力量（推定）
+Monitor chastotasi	モニターのリフレッシュレート
+Ovoz	音量
+Ovoz balandligi	音量
+Sana	日付
+{0}: disk, bo'sh joy	ディスク {0}：空き容量
+ kVt·s	 kWh
+ so'm	
+Azizx PC Monitor sozlamalari	Azizx PC Monitor の設定
+Ko'rsatkichlar	項目
+Ko'rinish	外観
+Joyi	位置
+O'yinlar	ゲーム
+Tayyor va profil	プリセット
+Qurilma	デバイス
+Umumiy	全般
+Tayyor	完了
+Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.	チェックした項目がパネルに出ます。順番は矢印で変更します。
+Ko'rsatkichlar ro'yxati	項目の一覧
+Yuqoriga	上へ
+Pastga	下へ
+Harorat	温度
+°F da	°F 表示
+Nomlari (GPU, CPU...)	名前 (GPU, CPU...)
+RAM va VRAM	RAM と VRAM
+Bo'sh qolgani (GB)	空き (GB)
+Band bo'lgani (GB)	使用中 (GB)
+Band bo'lgani (%)	使用中 (%)
+Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)	危険なときに色を変える（黄、赤）
+ (bu kompyuterda yo'q)	 （この PC にはありません）
+Joylashuvi	並べ方
+Ustma-ust (stack)	縦に並べる
+Yonma-yon (bitta qator)	横に並べる（1 行）
+Jadval (bir necha ustun)	表（複数列）
+Jadval ustunlari	表の列数
+Shrift	フォント
+O'lchami	大きさ
+Fon shaffofligi	背景の透明度
+Yozuv shaffofligi	文字の透明度
+Burchak yumaloqligi	角の丸み
+Qatorlar orasi	行の間隔
+Qalin yozuv	太字
+Yozuv konturi	縁取り
+Mini grafik	ミニグラフ
+Rang mavzusi	配色
+Tanla...	選択...
+Qora	ダーク
+Oq	ライト
+Yuqori kontrast	ハイコントラスト
+Yashil neon	緑のネオン
+Pushti	ピンク
+Fonsiz	背景なし
+Yozuv rangi	文字の色
+Nomlar rangi	名前の色
+Fon rangi	背景の色
+Grafik rangi	グラフの色
+Ekranga moslashish	画面に合わせる
+O'chiq	オフ
+Oq yoki qora (eng aniq)	白か黒（最も見やすい）
+Rasm rangiga mos	映像の色に合わせる
+Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	パネルをマウスで動かすか、下から場所を選びます。
+Tepa chap	左上
+Tepa o'rta	上中央
+Tepa o'ng	右上
+Chap o'rta	左中央
+Markaz	中央
+O'ng o'rta	右中央
+Past chap	左下
+Past o'rta	下中央
+Past o'ng	右下
+Avtomatik (brauzer tugmalarini yopmaydi)	自動（ブラウザーのボタンを隠さない）
+Faqat to'liq ekran o'yin yoki video paytida ko'rinsin	全画面のゲームと動画のときだけ表示
+Bu oyna ochiq turganda panel baribir ko'rinadi.	このウィンドウを開いている間はパネルが表示されます。
+Panel	パネル
+Yashirish	隠す
+Ko'rsatish	表示
+Kichraytirish	小さく
+Kattalashtirish	元に戻す
+Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.	小さいパネルには一覧の最初の 3 行が残ります。
+Tayyor ko'rinishlar (joyi o'zgarmaydi)	用意された外観（位置はそのまま）
+Oddiy	シンプル
+Minimal	最小
+Geymer	ゲーマー
+To'liq	すべて
+O'z profillaring	自分のプロファイル
+Profil 1 ga saqlash	プロファイル 1 に保存
+Profil 2 ga saqlash	プロファイル 2 に保存
+Profil 3 ga saqlash	プロファイル 3 に保存
+Profil 1 ni yoqish	プロファイル 1 を使う
+Profil 2 ni yoqish	プロファイル 2 を使う
+Profil 3 ni yoqish	プロファイル 3 を使う
+Yangilanish (soniya)	更新（秒）
+Sariq rang, harorat	黄色の開始
+Qizil rang, harorat	赤の開始
+Tezkor tugmalar	ホットキー
+Kompyuter yonganda o'zi ishga tushsin	Windows と同時に起動
+O'yin ochilib-yopilganini o'zi sezsin	ゲームの開始と終了を検出
+O'yin yopilganda hisobot chiqarsin	ゲームを閉じたらレポートを表示
+O'yinlar tarixi	ゲーム履歴
+Alohida o'yin sozlamasi	ゲームごとの設定
+Bu dastur	このプログラム
+O'zi aniqlasin	自動で判断
+O'yin emas	ゲームではない
+Ko'rinishi	外観
+O'zgarmasin	変えない
+Profil 1	プロファイル 1
+Profil 2	プロファイル 2
+Profil 3	プロファイル 3
+Ro'yxatga o'yin qo'shish (.exe)	一覧にゲームを追加 (.exe)
+O'yin yopilsa eski ko'rinish qaytadi.	ゲームを閉じると元の外観に戻ります。
+Dastur	プログラム
+Videokarta	ビデオカード
+O'zi tanlasin	自動
+Ping manzili	Ping の宛先
+1 kVt·soat narxi (so'm)	1 kWh の料金
+Narx 0 bo'lsa, tok kVt·soatda ko'rinadi.	料金が 0 のときは kWh で表示します。
+Asosiy monitor	メインモニター
+Oldingi oyna turgan monitor	作業中のウィンドウのモニター
+Panel monitori	パネルのモニター
+Yashirish tugmasi	隠すキー
+Kichraytirish tugmasi	小さくするキー
+Sozlamalar tugmasi	設定のキー
+Qizil haroratdan oshsa ovoz bersin	赤の温度を超えたら音を鳴らす
+CSV faylga yozish	CSV に記録
+Yozilmasin	オフ
+Doim	常に
+Faqat o'yinda	ゲーム中のみ
+Fayllar: Hujjatlar\PC Monitor	ファイル：ドキュメント\PC Monitor
+Ko'rinishni faylga saqlash	外観をファイルに保存
+Fayldan yuklash	ファイルから読み込む
+Yangi versiya chiqsa xabar bersin	新しいバージョンを知らせる
+Versiya {0}, yuklab olish sahifasi	バージョン {0}、ダウンロードページ
+Yangi versiya {0} chiqdi, yuklab olish	新しいバージョン {0} をダウンロード
+ko'rinish	外観
+Bu fayl PC Monitor ko'rinishi emas.	このファイルは PC Monitor の外観ではありません。
+Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	キーの 1 つを他のプログラムが使用中です。「デバイス」で変更してください
+{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}：隠す、{1}：小さく、{2}：設定
+yo'q	なし
+Til	言語
+Windows tiliga qarab	Windows と同じ
+O'zbekcha	O'zbekcha
+English	English
+Oyna rangi	ウィンドウの色
+Windows'ga qarab	Windows と同じ
+Sozlamalar	設定
+Panelni yashirish	パネルを隠す
+Panelni ko'rsatish	パネルを表示
+Panelni kichraytirish	パネルを小さく
+Panelni kattalashtirish	パネルを元に戻す
+Dasturdan chiqish	終了
+Yangi versiya {0} chiqdi. Yuklab olish uchun bosing.	バージョン {0} が出ました。クリックしてダウンロード。
+{0} soat {1} daqiqa	{0} 時間 {1} 分
+{0} daqiqa {1} soniya	{0} 分 {1} 秒
+{0} soniya	{0} 秒
+  (eng yuqori {0})	  （最高 {0}）
+O'yin hisoboti	ゲームレポート
+O'yin ochiq turgan vaqt	開いていた時間
+Shundan o'ynalgani	プレイ時間
+O'rtacha FPS	平均 FPS
+1% low FPS	1% low FPS
+0.1% low FPS	0.1% low FPS
+GPU harorati	GPU 温度
+CPU harorati	CPU 温度
+Eng ko'p RAM	RAM の最大
+Eng ko'p VRAM	VRAM の最大
+CPU va GPU quvvati	CPU と GPU の電力
+Sarflangan tok	使った電力量
+ kVt·soat	 kWh
+Yopish	閉じる
+Nusxa olish	コピー
+Tarix	履歴
+Hali o'yin yo'q. O'yin yopilgach shu yerda ko'rinadi.	まだゲームはありません。閉じるとここに表示されます。
+{0} ta o'yin, jami {1}. To'liq ko'rish uchun ikki marta bosing.	{0} 本、合計 {1}。ダブルクリックで詳細を表示。
+Qachon	日時
+O'ynalgan	プレイ
+1% low	1% low
+Azizx PC Monitor tayyor	Azizx PC Monitor の準備完了
+Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?	パネルは画面の右上にあります。外観を選んでください。
+Oddiy: FPS, GPU, CPU, RAM, disk	シンプル：FPS、GPU、CPU、RAM、ディスク
+Minimal: bitta kichik qator, FPS, GPU, CPU	最小：小さな 1 行、FPS、GPU、CPU
+Geymer: FPS, kadr grafigi, harorat, vatt	ゲーマー：FPS、グラフ、温度、電力
+To'liq: jadval, ko'proq ma'lumot	すべて：項目の多い表
+Sozlamalar: {0} yoki soat yonidagi belgi.	設定：{0} または時計の横のアイコン。
+Boshlash	開始
+issiqlik	熱
+vatt	電力
+drayver	ドライバー
+Azizx PC Monitor'ni o'chirish	Azizx PC Monitor の削除
+Azizx PC Monitor o'rnatish	Azizx PC Monitor のセットアップ
+Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi.	プログラムと自動起動を削除します。設定とゲーム履歴は残ります。
+GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.	GPU、CPU、RAM、温度、FPS を画面の隅に表示し、ゲーム終了時にレポートを出します。
+PawnIO drayveri bor	PawnIO ドライバーは導入済みです
+PawnIO drayverini ham o'rnatish (tavsiya qilinadi)	PawnIO ドライバーも入れる（おすすめ）
+CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.	CPU の温度、電力、ファンの読み取りに必要です。別のオープンソースプログラム (pawnio.eu) で、公式ページから取得します。なくても他の機能は動きます。
+Joyi: {0}	フォルダー：{0}
+O'chirish	削除
+O'rnatish	インストール
+O'chirildi.	削除しました。
+Tayyor. Panel ekranning o'ng tepasida.	完了。パネルは右上にあります。
+O'rnatildi. {0}	インストールしました。{0}
+Bo'lmadi: {0}	失敗しました：{0}
+.NET Framework 4.7.2 yoki yangirog'i kerak. Windows'ni yangilang.	.NET Framework 4.7.2 以降が必要です。Windows を更新してください。
+Eski nusxa to'xtatilmoqda...	古いコピーを停止中...
+Fayllar yozilmoqda...	ファイルを書き込み中...
+PawnIO yuklanmoqda...	PawnIO をダウンロード中...
+PawnIO o'rnatilmadi, CPU harorati ko'rinmaydi: {0}	PawnIO が入らなかったため CPU 温度は表示されません：{0}
+Sozlanmoqda...	設定中...
+yuklangan fayl kutilganidek emas	ダウンロードしたファイルが想定と異なります
+PC Monitor ko'rinishi	PC Monitor の外観
+Tavsiya etilgan holatga qaytarish	おすすめ設定に戻す
+Tavsiya etilgan	おすすめ
+Tavsiya etilgan sozlamalarni qo'yaymi?	おすすめ設定を使いますか？
+O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	右上に 1 行：RAM、FPS、ビデオメモリ、電力、ネット速度。いつでも変更できます。
+Ha, qo'y	はい、使う
+Yo'q, o'zim tanlayman	いいえ、自分で選ぶ

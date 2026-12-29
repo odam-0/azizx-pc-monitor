@@ -30,12 +30,12 @@ class ReportWindow : Form
         r = report; quiet = atCorner; var lines = Lines(r);
         Ui.Frame(this); Text = L.T("O'yin hisoboti"); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; ShowInTaskbar = false; ClientSize = new Size(440, 88 + lines.Count * 26 + 60);
         StartPosition = atCorner ? FormStartPosition.Manual : FormStartPosition.CenterScreen;
-        var name = new Label { Text = r.Game, Font = new Font("Segoe UI Semibold", 15), AutoEllipsis = true, UseMnemonic = false }; name.SetBounds(17, 12, 406, 32); Controls.Add(name);
-        var when = new Label { Text = r.Start, ForeColor = Ui.Muted, Font = new Font("Segoe UI", 9) }; when.SetBounds(20, 46, 400, 20); Controls.Add(when);
+        var name = new Note { Text = r.Game, Font = Fit.F("Segoe UI Semibold", 15), AutoEllipsis = true, UseMnemonic = false }; name.SetBounds(17, 12, 406, 32); Controls.Add(name);
+        var when = new Note { Text = r.Start, ForeColor = Ui.Muted, Font = Fit.F("Segoe UI", 9) }; when.SetBounds(20, 46, 400, 20); Controls.Add(when);
         for (int i = 0; i < lines.Count; i++)
         {
-            var k = new Label { Text = lines[i].Key, ForeColor = Ui.Muted }; k.SetBounds(20, 78 + i * 26, 190, 24); Controls.Add(k);
-            var v = new Label { Text = lines[i].Value, TextAlign = ContentAlignment.TopRight }; v.SetBounds(200, 78 + i * 26, 220, 24); Controls.Add(v);
+            var k = new Note { Text = lines[i].Key, ForeColor = Ui.Muted }; k.SetBounds(20, 78 + i * 26, 190, 24); Controls.Add(k);
+            var v = new Note { Text = lines[i].Value, TextAlign = ContentAlignment.TopRight }; v.SetBounds(200, 78 + i * 26, 220, 24); Controls.Add(v);
         }
         int y = 78 + lines.Count * 26 + 14, x = 20;
         Action<string, int, Action> button = (t, w, a) => { var b = Ui.Button(t, a); b.SetBounds(x, y, w, 34); Controls.Add(b); x += w + 8; };
@@ -64,9 +64,9 @@ class HistoryWindow : Form
     {
         Ui.Frame(this); Text = L.T("O'yinlar tarixi"); ClientSize = new Size(760, 440); StartPosition = FormStartPosition.CenterScreen;
         var all = GameReport.History();
-        var hint = new Label { Dock = DockStyle.Top, Height = 34, Padding = new Padding(12, 8, 0, 0), ForeColor = Ui.Muted, Text = all.Count == 0 ? L.T("Hali o'yin yo'q. O'yin yopilgach shu yerda ko'rinadi.") : L.F("{0} ta o'yin, jami {1}. To'liq ko'rish uchun ikki marta bosing.", all.Count, Ui.Time(all.Sum(r => r.Played))) };
+        var hint = new Note { Dock = DockStyle.Top, Height = 34, Padding = new Padding(12, 8, 0, 0), ForeColor = Ui.Muted, Text = all.Count == 0 ? L.T("Hali o'yin yo'q. O'yin yopilgach shu yerda ko'rinadi.") : L.F("{0} ta o'yin, jami {1}. To'liq ko'rish uchun ikki marta bosing.", all.Count, Ui.Time(all.Sum(r => r.Played))) };
         var list = new ListView { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, BorderStyle = BorderStyle.None, BackColor = Ui.Btn, ForeColor = Ui.Fg, MultiSelect = false };
-        foreach (var c in new[] { "O'yin|220", "Qachon|130", "O'ynalgan|150", "FPS|60", "1% low|60", "GPU|60", "CPU|60" }) list.Columns.Add(L.T(c.Split('|')[0]), int.Parse(c.Split('|')[1]));
+        foreach (var c in new[] { "O'yin|220", "Qachon|130", "O'ynalgan|150", "FPS|60", "1% low|60", "GPU|60", "CPU|60" }) list.Columns.Add(L.T(c.Split('|')[0]), (int)(int.Parse(c.Split('|')[1]) * Fit.K));
         Func<float, string, string> n = (v, u) => float.IsNaN(v) ? "\u2014" : v.ToString("0", CultureInfo.InvariantCulture) + u;
         foreach (var r in all) list.Items.Add(new ListViewItem(new[] { r.Game, r.Start, Ui.Time(r.Played), n(r.Fps, ""), n(r.Low1, ""), n(r.GpuTemp, "\u00B0"), n(r.CpuTemp, "\u00B0") }) { Tag = r });
         Action open = () => { if (list.SelectedItems.Count == 1) new ReportWindow((GameReport)list.SelectedItems[0].Tag, false, null, null).Show(this); };

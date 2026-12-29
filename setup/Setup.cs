@@ -15,8 +15,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Azizx PC Monitor Setup")]
 [assembly: AssemblyProduct("Azizx PC Monitor")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 // One file that installs, updates and removes PC Monitor. The program itself is inside as payload.zip.
 //   PCMonitor-Setup.exe                 window
@@ -156,10 +156,10 @@ class SetupWindow : Form
 
     public SetupWindow(bool remove)
     {
-        AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
+        Fit.Grow(this);
         Text = L.T(remove ? "Azizx PC Monitor'ni o'chirish" : "Azizx PC Monitor o'rnatish"); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Bg; ForeColor = Fg; Font = new Font("Segoe UI", 10); ClientSize = new Size(460, remove ? 210 : 370);
-        Put(new Label { Text = "Azizx PC Monitor " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3), Font = new Font("Segoe UI Semibold", 15) }, 17, 14, 426, 32);
+        BackColor = Bg; ForeColor = Fg; Font = Fit.F("Segoe UI", 10); ClientSize = new Size(460, remove ? 210 : 370);
+        Put(new Label { Text = "Azizx PC Monitor " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3), Font = Fit.F("Segoe UI Semibold", 15) }, 17, 14, 426, 32);
         Put(new Label { ForeColor = Muted, Text = L.T(remove ? "Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi." : "GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.") }, 20, 50, 420, 44);
         int y = 106; CheckBox auto = null, pawn = null;
         if (!remove)
@@ -167,12 +167,13 @@ class SetupWindow : Form
             auto = new CheckBox { Text = L.T("Kompyuter yonganda o'zi ishga tushsin"), Checked = Work.AutoStart() }; Put(auto, 20, y, 420, 26);
             bool has = Work.HasPawn();
             pawn = new CheckBox { Text = L.T(has ? "PawnIO drayveri bor" : "PawnIO drayverini ham o'rnatish (tavsiya qilinadi)"), Checked = true, Enabled = !has }; Put(pawn, 20, y + 34, 420, 26);
-            Put(new Label { ForeColor = Muted, Font = new Font("Segoe UI", 9), Text = L.T("CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.") }, 38, y + 62, 402, 56);
+            Put(new Label { ForeColor = Muted, Font = Fit.F("Segoe UI", 9), Text = L.T("CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.") }, 38, y + 62, 402, 56);
             y += 134;
         }
         state = new Label { ForeColor = Muted, Text = remove ? "" : L.F("Joyi: {0}", Work.Dir) }; Put(state, 20, y, 420, 46);
         go = Make(L.T(remove ? "O'chirish" : "O'rnatish"), On); Put(go, 20, y + 52, 280, 38); AcceptButton = go;
         close = Make(L.T("Yopish"), Btn); Put(close, 310, y + 52, 130, 38); close.Click += (s, e) => Close();
+        Load += (o, x) => { foreach (Control c in Controls) if (c.Text != "") c.Font = Fit.Choose(c.Text, c.Font, new Size(c.Width - (c is CheckBox ? 20 : c is Button ? 10 : 0), c.Height), c is Label && c.Height > 34 * Fit.K, false); }; // after the window was scaled for the screen
         bool busy = false; FormClosing += (s, e) => e.Cancel = busy;
         go.Click += (s, e) =>
         {
@@ -200,7 +201,7 @@ static class Program
         if (has("/silent"))
             try { if (has("/uninstall")) Work.Uninstall(); else if (Work.Install(Work.AutoStart(), has("/pawnio"), t => { }) != "") return 2; return 0; }
             catch (Exception e) { try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "PCMonitor-Setup.log"), e.ToString()); } catch (Exception) { } return 1; }
-        Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+        Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(Fit.R != 1);
         Application.Run(new SetupWindow(has("/uninstall")));
         return 0;
     }

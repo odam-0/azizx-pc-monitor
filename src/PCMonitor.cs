@@ -508,13 +508,16 @@ class Settings
         WarnTemp = C(WarnTemp, 40, 110); Adapt = C(Adapt, 0, 2); HotTemp = C(HotTemp, 40, 110);
         if (Shown().Count == 0) Items = "FPS,GPU,CPU,RAM,SSD"; // an empty panel could not be found again
     }
-    // Ready-made looks: 0 simple, 1 minimal, 2 gamer, 3 full. Place and limits stay as they are.
+    // The look a new user is offered: one line in the top right corner that takes its colours from the screen.
+    public static Settings Recommended() { return Preset(4, new Settings { Anchor = 3, WarnTemp = 68, Adapt = 2 }); }
+    // Ready-made looks: 0 simple, 1 minimal, 2 gamer, 3 full, 4 recommended. Place and limits stay as they are.
     public static Settings Preset(int n, Settings now)
     {
         var p = new Settings { X = now.X, Y = now.Y, Custom = now.Custom, Anchor = now.Anchor, Hotkeys = now.Hotkeys, OnlyGames = now.OnlyGames, WarnTemp = now.WarnTemp, HotTemp = now.HotTemp, Interval = now.Interval, Adapt = now.Adapt };
         if (n == 1) { p.Items = "FPS,GPU,CPU"; p.Layout = 1; p.Temps = false; p.Scale = 90; p.Opacity = 60; }
         if (n == 2) { p.Items = "FPS,LOW,FTG,GPU,HOT,GPWR,VRAM,CPU,CPWR,RAM,PLAY"; p.Outline = true; p.Opacity = 45; p.MemMode = 1; }
         if (n == 3) { p.Items = "FPS,LOW,FT,FTG,GPU,HOT,GCLK,GPWR,GFAN,VRAM,CPU,CORES,CCLK,CPWR,CFAN,TOPC,RAM,TOPR,SSD,DREAD,DWRITE,DBUSY,DOWN,UP,BAT,BATT,TIME,UPT"; p.Layout = 2; p.Columns = 3; p.MemMode = 1; }
+        if (n == 4) { p.Items = "RAM,FPS,VRAM,GPWR,CPWR,DOWN,UP"; p.FontName = "Verdana"; p.Layout = 1; p.Opacity = 0; p.Scale = 80; p.Radius = 24; p.MemMode = 1; p.Temps = false; p.Bold = p.Outline = true; p.Adapt = 2; p.Text = Color.White; p.Label = Color.FromArgb(0xD5, 0xDB, 0xE3); }
         return p;
     }
     public void Save(int profile) { try { Store.Save(this, FileOf(profile)); } catch (Exception e) { Log.Once("settings-save", e); } }
@@ -805,8 +808,7 @@ class Overlay : Form
         if (show) Render(cells, scr, full, sample);
     }
 
-    static readonly float Dpi = ScreenDpi();
-    static float ScreenDpi() { using (var g = Graphics.FromHwnd(IntPtr.Zero)) return g.DpiX / 96f; }
+    static readonly float Dpi = Fit.K;
     float Wide(string s, Font f) { return (float)Math.Ceiling(ruler.MeasureString(s, f, PointF.Empty, Fmt).Width); }
 
     void Render(List<Cell> cells, Screen scr, bool full, bool sample)
@@ -976,8 +978,8 @@ class SettingsWindow : Form
         Ui.Frame(this); Text = L.T("Azizx PC Monitor sozlamalari"); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(SideW + PageW, 604); TopMost = true;
         side = new Panel { BackColor = Ui.Side }; side.SetBounds(0, 0, SideW, 604); Controls.Add(side);
         var logo = new PictureBox { Image = Ui.Icon(24).ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom }; logo.SetBounds(14, 17, 24, 24); side.Controls.Add(logo);
-        var name = new Label { Text = "Azizx PC Monitor", Font = new Font("Segoe UI Semibold", 9.5f), TextAlign = ContentAlignment.MiddleLeft }; name.SetBounds(42, 16, SideW - 44, 26); side.Controls.Add(name);
-        title = new Label { Font = new Font("Segoe UI Semibold", 15) }; title.SetBounds(SideW + 17, 14, PageW - 30, 32); Controls.Add(title);
+        var name = new Note { Text = "Azizx PC Monitor", Font = Fit.F("Segoe UI Semibold", 9.5f), TextAlign = ContentAlignment.MiddleLeft }; name.SetBounds(42, 16, SideW - 44, 26); side.Controls.Add(name);
+        title = new Note { Font = Fit.F("Segoe UI Semibold", 15) }; title.SetBounds(SideW + 17, 14, PageW - 30, 32); Controls.Add(title);
 
         AddPage("Ko'rsatkichlar"); Rows();
         AddPage("Ko'rinish"); Look();
@@ -987,7 +989,7 @@ class SettingsWindow : Form
         AddPage("Qurilma"); Device();
         AddPage("Umumiy"); General();
 
-        var cap = new Label { Text = L.T("Panel"), ForeColor = Muted, Font = new Font("Segoe UI", 9) }; cap.SetBounds(14, 466, 150, 20); side.Controls.Add(cap);
+        var cap = new Note { Text = L.T("Panel"), ForeColor = Muted, Font = Fit.F("Segoe UI", 9) }; cap.SetBounds(14, 466, 150, 20); side.Controls.Add(cap);
         var hide = MakeButton("Yashirish", panel.Toggle); hide.SetBounds(12, 488, SideW - 24, 34); side.Controls.Add(hide);
         var mini = MakeButton("Kichraytirish", panel.ToggleMini); mini.SetBounds(12, 528, SideW - 24, 34); side.Controls.Add(mini);
         Action state = () => { hide.Text = L.T(panel.UserHidden ? "Ko'rsatish" : "Yashirish"); mini.Text = L.T(App.Cfg.Mini ? "Kattalashtirish" : "Kichraytirish"); };
@@ -1085,31 +1087,32 @@ class SettingsWindow : Form
     void Other()
     {
         Hint("Tayyor ko'rinishlar (joyi o'zgarmaydi)", 8);
-        AddButton("Oddiy", 20, 34, 92, () => Preset(0)); AddButton("Minimal", 122, 34, 92, () => Preset(1)); AddButton("Geymer", 224, 34, 92, () => Preset(2)); AddButton("To'liq", 326, 34, 94, () => Preset(3));
-        Hint("O'z profillaring", 84);
+        AddButton("Tavsiya etilgan", 20, 34, 400, () => Preset(4));
+        AddButton("Oddiy", 20, 74, 92, () => Preset(0)); AddButton("Minimal", 122, 74, 92, () => Preset(1)); AddButton("Geymer", 224, 74, 92, () => Preset(2)); AddButton("To'liq", 326, 74, 94, () => Preset(3));
+        Hint("O'z profillaring", 122);
         for (int i = 1; i <= 3; i++)
         {
-            int n = i, y = 70 + i * 40; Button load = null;
+            int n = i, y = 106 + i * 40; Button load = null;
             AddButton("Profil " + n + " ga saqlash", 20, y, 195, () => { Cfg.Save(n); load.Enabled = true; });
             load = AddButton("Profil " + n + " ni yoqish", 225, y, 195, () => { panel.Cfg = Settings.Load(n); Reload(); Changed(); });
             load.Enabled = Settings.Exists(n);
         }
-        Slider("Yangilanish (soniya)", 244, 1, 10, "", () => Cfg.Interval, v => Cfg.Interval = v);
-        Slider("Sariq rang, harorat", 280, 40, 110, "\u00B0", () => Cfg.WarnTemp, v => Cfg.WarnTemp = v);
-        Slider("Qizil rang, harorat", 316, 40, 110, "\u00B0", () => Cfg.HotTemp, v => Cfg.HotTemp = v);
+        Slider("Yangilanish (soniya)", 276, 1, 10, "", () => Cfg.Interval, v => Cfg.Interval = v);
+        Slider("Sariq rang, harorat", 312, 40, 110, "\u00B0", () => Cfg.WarnTemp, v => Cfg.WarnTemp = v);
+        Slider("Qizil rang, harorat", 348, 40, 110, "\u00B0", () => Cfg.HotTemp, v => Cfg.HotTemp = v);
         Label keys = null;
-        Check("Tezkor tugmalar", 20, 356, 400, () => Cfg.Hotkeys, v => { Cfg.Hotkeys = v; panel.Apply(); keys.Text = KeysText(); });
-        keys = Hint("", 384); keys.Height = 40; refresh.Add(() => keys.Text = KeysText());
+        Check("Tezkor tugmalar", 20, 388, 400, () => Cfg.Hotkeys, v => { Cfg.Hotkeys = v; panel.Apply(); keys.Text = KeysText(); });
+        keys = Hint("", 416); keys.Height = 40; refresh.Add(() => keys.Text = KeysText());
     }
     void General()
     {
-        Combo("Til", 8, new[] { "Windows tiliga qarab", "O'zbekcha", "English" }, () => App.Cfg.Language, v => { App.Cfg.Language = v; App.Save(); L.Use(v); BeginInvoke(Again); });
+        Combo("Til", 8, new[] { "Windows tiliga qarab" }.Concat(L.Names.Skip(1)).ToArray(), () => App.Cfg.Language < L.Codes.Length ? App.Cfg.Language : 0, v => { App.Cfg.Language = v; App.Save(); L.Use(v); BeginInvoke(Again); });
         Combo("Oyna rangi", 44, new[] { "Windows'ga qarab", "Qora", "Oq" }, () => App.Cfg.Theme, v => { App.Cfg.Theme = v; App.Save(); BeginInvoke(Again); });
         var auto = new Switch { Text = L.T("Kompyuter yonganda o'zi ishga tushsin") }; Put(auto, 20, 88, 400, 26);
         bool ready = false; var mine = page;
         mine.VisibleChanged += (s, e) => { if (mine.Visible && !ready) { auto.Checked = AutoStart.Get(); ready = true; } }; // asked only when this page is opened
         auto.CheckedChanged += (s, e) => { if (ready) AutoStart.Set(auto.Checked); };
-        AddButton("Hammasini boshlang'ich holatga qaytarish", 20, 222, 400, () => { panel.Cfg = new Settings(); Reload(); Changed(); });
+        AddButton("Tavsiya etilgan holatga qaytarish", 20, 222, 400, () => { panel.Cfg = Settings.Recommended(); Reload(); Changed(); });
         Check("Yangi versiya chiqsa xabar bersin", 20, 122, 400, () => App.Cfg.Updates, v => { App.Cfg.Updates = v; App.Save(); });
         var news = AddButton("", 20, 160, 400, Updates.Open);
         refresh.Add(() => news.Text = Updates.Newer == "" ? L.F("Versiya {0}, yuklab olish sahifasi", Updates.Mine.ToString(3)) : L.F("Yangi versiya {0} chiqdi, yuklab olish", Updates.Newer));
@@ -1144,7 +1147,7 @@ class SettingsWindow : Form
     ComboBox Choice(string name, int y, string[] items, Action changed)
     {
         var c = new Drop { AccessibleName = L.T(name) };
-        c.Items.AddRange(items.Select(L.T).ToArray()); Put(new Label { Text = L.T(name) }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
+        c.Items.AddRange(items.Select(L.T).ToArray()); Put(new Note { Text = L.T(name) }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
         c.SelectedIndexChanged += (s, e) => changed();
         return c;
     }
@@ -1167,10 +1170,10 @@ class SettingsWindow : Form
     }
     void Key(string name, int y, Func<int> get, Action<int> set)
     {
-        var b = new KeyBox { AccessibleName = L.T(name) }; Put(new Label { Text = L.T(name) }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
+        var b = new KeyBox { AccessibleName = L.T(name) }; Put(new Note { Text = L.T(name) }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
         b.Picked = k => { set(k); App.Save(); Reload(); Changed(); }; refresh.Add(() => b.Text = HotKey.Name(get()));
     }
-    static string LookFile { get { return L.T("PC Monitor ko'rinishi (*.pcmonitor)|*.pcmonitor"); } }
+    static string LookFile { get { return L.T("PC Monitor ko'rinishi") + " (*.pcmonitor)|*.pcmonitor"; } }
     void Export()
     {
         using (var d = new SaveFileDialog { Filter = LookFile, FileName = L.T("ko'rinish") + ".pcmonitor" })
@@ -1189,7 +1192,7 @@ class SettingsWindow : Form
     void Field(string name, int y, Func<string> get, Action<string> set)
     {
         var b = new TextBox { BackColor = Btn, ForeColor = Fg, BorderStyle = BorderStyle.FixedSingle, AccessibleName = L.T(name) };
-        Put(new Label { Text = L.T(name) }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
+        Put(new Note { Text = L.T(name) }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
         Action done = () => { set(b.Text.Trim()); App.Save(); b.Text = get(); };
         b.Leave += (s, e) => done(); b.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; done(); } };
         FormClosing += (s, e) => done(); refresh.Add(() => b.Text = get());
@@ -1212,13 +1215,13 @@ class SettingsWindow : Form
     void Reload() { loading = true; foreach (var a in refresh) a(); loading = false; }
     void Changed() { if (loading) return; Cfg.Save(panel.Slot); panel.Apply(); }
     void Put(Control c, int x, int y, int w, int h) { c.SetBounds(x, y, w, h); page.Controls.Add(c); }
-    Label Hint(string s, int y) { var l = new Label { Text = L.T(s), ForeColor = Muted, Font = new Font("Segoe UI", 9) }; Put(l, 20, y, PageW - 24, 22); return l; }
+    Label Hint(string s, int y) { var l = new Note { Text = L.T(s), ForeColor = Muted, Font = Fit.F("Segoe UI", 9) }; Put(l, 20, y, PageW - 24, 22); return l; }
 
     void Slider(string name, int y, int min, int max, string unit, Func<int> get, Action<int> set)
     {
-        var val = new Label { TextAlign = ContentAlignment.TopRight, ForeColor = Muted };
+        var val = new Note { TextAlign = ContentAlignment.TopRight, ForeColor = Muted };
         var t = new Slide { Minimum = min, Maximum = max, TickStyle = TickStyle.None, SmallChange = 1, LargeChange = Math.Max(1, (max - min) / 10), AutoSize = false, AccessibleName = L.T(name) };
-        Put(new Label { Text = L.T(name) }, 20, y + 2, 150, 24); Put(t, 168, y, 204, 30); Put(val, 372, y + 2, 48, 24);
+        Put(new Note { Text = L.T(name) }, 20, y + 2, 150, 24); Put(t, 168, y, 204, 30); Put(val, 372, y + 2, 48, 24);
         t.ValueChanged += (s, e) => { val.Text = t.Value + unit; if (!loading) { set(t.Value); panel.Apply(); } };
         t.MouseUp += (s, e) => Changed(); t.KeyUp += (s, e) => Changed(); // save once per change, not per pixel
         refresh.Add(() => { t.Value = Math.Max(min, Math.Min(max, get())); val.Text = t.Value + unit; });
@@ -1227,7 +1230,7 @@ class SettingsWindow : Form
     {
         var c = new Drop { AccessibleName = L.T(name) };
         c.Items.AddRange(items.Select(L.T).ToArray());
-        Put(new Label { Text = L.T(name) }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
+        Put(new Note { Text = L.T(name) }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
         c.SelectedIndexChanged += (s, e) => { if (!loading) { set(c.SelectedIndex); Changed(); } };
         refresh.Add(() => c.SelectedIndex = get());
     }
@@ -1285,7 +1288,7 @@ static class Program
             if (!first) return;
             Application.EnableVisualStyles(); App.Load();
             bool fresh = !Settings.Exists(0);
-            var win = new Overlay();
+            var win = new Overlay(); if (fresh) win.Cfg = Settings.Recommended(); // shown behind the question
             Action settings = () =>
             {
                 if (open != null) { if (open.WindowState == FormWindowState.Minimized) open.WindowState = FormWindowState.Normal; open.Activate(); return; }

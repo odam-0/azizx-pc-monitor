@@ -39,7 +39,7 @@ static class Ui
     public static void Frame(Form f)
     {
         Look(App.Cfg.Theme);
-        f.AutoScaleDimensions = new SizeF(96, 96); f.AutoScaleMode = AutoScaleMode.Dpi; f.BackColor = Bg; f.ForeColor = Fg; f.Font = new Font("Segoe UI", 10); f.Icon = Icon(32);
+        Fit.Grow(f); f.BackColor = Bg; f.ForeColor = Fg; f.Font = Fit.F("Segoe UI", 10); f.Icon = Icon(32);
         int dark = Dark ? 1 : 0; f.HandleCreated += (s, e) => DwmSetWindowAttribute(f.Handle, 20, ref dark, 4);
     }
     public static void DarkScroll(Control c) { bool dark = Dark; c.HandleCreated += (s, e) => { if (dark) SetWindowTheme(c.Handle, "DarkMode_Explorer", null); }; }
@@ -70,14 +70,27 @@ class RoundButton : Button
     protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
     protected override void OnPaint(PaintEventArgs e)
     {
-        var g = e.Graphics; float k = g.DpiX / 96f; g.Clear(Parent == null ? Ui.Bg : Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
+        var g = e.Graphics; float k = Fit.K; g.Clear(Parent == null ? Ui.Bg : Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
         var r = new RectangleF(1, 1, Width - 3, Height - 3); bool plain = Nav && !Picked;
         Color fill = Nav ? Ui.Btn : BackColor; if (!Enabled) fill = Ui.Mix(fill, Ui.Bg, 0.5f); else if (over && !plain) fill = Ui.Mix(fill, Ui.Fg, down ? 0.16f : 0.08f); else if (over) fill = Ui.Mix(Ui.Side, Ui.Btn, 0.6f);
         if (!plain || over) Ui.Fill(g, fill, r, 10 * k);
         if (Nav && Picked) Ui.Fill(g, Ui.Accent, new RectangleF(1, Height / 2f - 8 * k, 3 * k, 16 * k), 3 * k);
         if (Focused && ShowFocusCues) Ui.Ring(g, r, 10 * k, k);
         var t = ClientRectangle; if (Nav) { t.X += (int)(14 * k); t.Width -= (int)(14 * k); }
-        TextRenderer.DrawText(g, Text, Font, t, !Enabled ? Ui.Muted : BackColor == Ui.On && !Nav ? Color.White : ForeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | (Nav ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter));
+        TextRenderer.DrawText(g, Text, Fit.Choose(Text, Font, new Size(t.Width - (int)((Nav ? 4 : 10) * k), t.Height), false), t, !Enabled ? Ui.Muted : BackColor == Ui.On && !Nav ? Color.White : ForeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | (Nav ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter));
+    }
+}
+
+// A label whose text gets smaller instead of being cut off; a tall one may use several lines.
+class Note : Label
+{
+    public Note() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); UseMnemonic = false; }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        float k = Fit.K; bool wrap = Height > 34 * k; e.Graphics.Clear(Parent == null ? Ui.Bg : Parent.BackColor);
+        var f = Fit.Choose(AutoEllipsis ? "" : Text, Font, Size, wrap);
+        var how = TextFormatFlags.NoPrefix | (wrap ? TextFormatFlags.WordBreak : TextFormatFlags.EndEllipsis) | (TextAlign == ContentAlignment.TopRight ? TextFormatFlags.Right : 0) | (TextAlign == ContentAlignment.MiddleLeft ? TextFormatFlags.VerticalCenter : 0);
+        TextRenderer.DrawText(e.Graphics, Text, f, ClientRectangle, ForeColor, how);
     }
 }
 
@@ -87,12 +100,12 @@ class Switch : CheckBox
     protected override void OnCheckedChanged(EventArgs e) { Invalidate(); base.OnCheckedChanged(e); }
     protected override void OnPaint(PaintEventArgs e)
     {
-        var g = e.Graphics; float k = g.DpiX / 96f, h = 18 * k, w = 34 * k, y = (Height - h) / 2; g.Clear(Parent == null ? Ui.Bg : Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
+        var g = e.Graphics; float k = Fit.K, h = 18 * k, w = 34 * k, y = (Height - h) / 2; g.Clear(Parent == null ? Ui.Bg : Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
         var r = new RectangleF(1, y, w, h - 1); float d = Checked ? 12 * k : 10 * k, x = Checked ? r.Right - d - 3 * k : r.X + 4 * k;
         if (Checked) Ui.Fill(g, Ui.On, r, h); else using (var p = Ui.Round(r, h)) using (var pen = new Pen(Ui.Off, 1.3f * k)) g.DrawPath(pen, p);
         using (var b = new SolidBrush(Checked ? Color.White : Ui.Off)) g.FillEllipse(b, x, r.Y + (r.Height - d) / 2, d, d);
         if (Focused && ShowFocusCues) Ui.Ring(g, new RectangleF(r.X, r.Y, r.Width, r.Height), h, k);
-        TextRenderer.DrawText(g, Text, Font, new Rectangle((int)(42 * k), 0, Width - (int)(42 * k), Height), ForeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        TextRenderer.DrawText(g, Text, Fit.Choose(Text, Font, new Size(Width - (int)(42 * k), Height), false), new Rectangle((int)(42 * k), 0, Width - (int)(42 * k), Height), ForeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 }
 
@@ -107,7 +120,7 @@ class Slide : TrackBar
     protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
     protected override void OnPaint(PaintEventArgs e)
     {
-        var g = e.Graphics; float k = g.DpiX / 96f; g.Clear(Parent == null ? Ui.Bg : Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
+        var g = e.Graphics; float k = Fit.K; g.Clear(Parent == null ? Ui.Bg : Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
         var t = new Box(); SendMessage(Handle, 0x419, IntPtr.Zero, ref t); // TBM_GETTHUMBRECT
         float x = (t.L + t.R) / 2f, y = (t.T + t.B) / 2f, d = 16 * k, a = 8 * k, b = Width - 8 * k;
         Ui.Fill(g, Ui.Btn, new RectangleF(a, y - 2 * k, b - a, 4 * k), 4 * k); if (x - a > 4 * k) Ui.Fill(g, Ui.Accent, new RectangleF(a, y - 2 * k, x - a, 4 * k), 4 * k);
@@ -122,7 +135,7 @@ class Drop : ComboBox
     public Drop()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-        DropDownStyle = ComboBoxStyle.DropDownList; DrawMode = DrawMode.OwnerDrawFixed; FlatStyle = FlatStyle.Flat; BackColor = Ui.Btn; ForeColor = Ui.Fg; ItemHeight = 22;
+        DropDownStyle = ComboBoxStyle.DropDownList; DrawMode = DrawMode.OwnerDrawFixed; FlatStyle = FlatStyle.Flat; BackColor = Ui.Btn; ForeColor = Ui.Fg; ItemHeight = (int)(22 * Fit.K);
     }
     protected override void OnSelectedIndexChanged(EventArgs e) { Invalidate(); base.OnSelectedIndexChanged(e); }
     protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
@@ -130,16 +143,16 @@ class Drop : ComboBox
     const TextFormatFlags Flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
     protected override void OnPaint(PaintEventArgs e)
     {
-        var g = e.Graphics; float k = g.DpiX / 96f; g.Clear(Parent == null ? Ui.Bg : Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
+        var g = e.Graphics; float k = Fit.K; g.Clear(Parent == null ? Ui.Bg : Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
         var r = new RectangleF(1, 1, Width - 3, Height - 3); Ui.Fill(g, Enabled ? Ui.Btn : Ui.Mix(Ui.Btn, Ui.Bg, 0.5f), r, 10 * k);
         if (Focused && ShowFocusCues) Ui.Ring(g, r, 10 * k, k);
-        TextRenderer.DrawText(g, SelectedItem == null ? "" : GetItemText(SelectedItem), Font, new Rectangle((int)(8 * k), 0, Width - (int)(34 * k), Height), Enabled ? Ui.Fg : Ui.Muted, Flags);
+        string text = SelectedItem == null ? "" : GetItemText(SelectedItem); TextRenderer.DrawText(g, text, Fit.Choose(text, Font, new Size(Width - (int)(34 * k), Height), false), new Rectangle((int)(8 * k), 0, Width - (int)(34 * k), Height), Enabled ? Ui.Fg : Ui.Muted, Flags);
         float x = Width - 16 * k, y = Height / 2f - 1.5f * k; using (var pen = new Pen(Ui.Muted, 1.5f * k)) g.DrawLines(pen, new[] { new PointF(x - 4 * k, y), new PointF(x, y + 4 * k), new PointF(x + 4 * k, y) });
     }
     protected override void OnDrawItem(DrawItemEventArgs e)
     {
         if (e.Index < 0) return; bool on = (e.State & DrawItemState.Selected) != 0;
         using (var b = new SolidBrush(on ? Ui.On : Ui.Btn)) e.Graphics.FillRectangle(b, e.Bounds);
-        var t = e.Bounds; t.X += 6; t.Width -= 6; TextRenderer.DrawText(e.Graphics, GetItemText(Items[e.Index]), Font, t, on ? Color.White : Ui.Fg, Flags);
+        var t = e.Bounds; t.X += 6; t.Width -= 6; string text = GetItemText(Items[e.Index]); TextRenderer.DrawText(e.Graphics, text, Fit.Choose(text, Font, t.Size, false), t, on ? Color.White : Ui.Fg, Flags);
     }
 }

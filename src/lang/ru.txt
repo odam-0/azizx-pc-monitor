@@ -1,0 +1,302 @@
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+VRAM	VRAM
+SSD	SSD
+1%	1%
+0.1%	0.1%
+GPU Hz	GPU Hz
+CPU Hz	CPU Hz
+RAM Hz	RAM Hz
+VRAM Hz	VRAM Hz
+GPU W	GPU W
+CPU W	CPU W
+Bat W	Bat W
+~W	~W
+FAN	FAN
+Hot	Hot
+Limit	Limit
+CPU fan	CPU fan
+Disk	Disk
+Ping	Ping
+Wi-Fi	Wi-Fi
+Monitor	Monitor
+1% low FPS (qotishlarni ko'rsatadi)	1% low FPS (показывает рывки)
+GPU yuklamasi	Загрузка GPU
+Video xotira (VRAM)	Видеопамять (VRAM)
+GPU chastotasi	Частота GPU
+GPU ventilyatori	Вентилятор GPU
+GPU quvvati (vatt)	Мощность GPU (ватт)
+CPU yuklamasi	Загрузка CPU
+CPU chastotasi	Частота CPU
+CPU quvvati (vatt)	Мощность CPU (ватт)
+Operativ xotira (RAM)	Оперативная память (RAM)
+Windows diski: bo'sh joy	Диск Windows: свободно
+Internet: yuklab olish tezligi	Интернет: скорость загрузки
+Internet: yuborish tezligi	Интернет: скорость отправки
+Soat	Часы
+Yoniq	Работает
+Kompyuter yoniq turgan vaqt	Время с включения ПК
+0.1% low FPS (oxirgi daqiqa)	0.1% low FPS (последняя минута)
+O'rt	Сред
+O'yindagi o'rtacha FPS	Средний FPS в игре
+Kadr	Кадр
+Kadr vaqti (ms)	Время кадра (мс)
+Kadr vaqti grafigi	График времени кадра
+O'yin	Игра
+O'yin nomi	Название игры
+Vaqt	Время
+O'yinda o'tgan vaqt	Время в игре
+GPU eng issiq nuqtasi (hot spot)	Самая горячая точка GPU
+Video xotira harorati	Температура видеопамяти
+Video xotira chastotasi	Частота видеопамяти
+GPU nega sekinlashgan (NVIDIA)	Почему GPU замедлился (NVIDIA)
+Yadro	Ядро
+Eng issiq yadro harorati	Температура самого горячего ядра
+Eng band yadro yuklamasi	Загрузка самого занятого ядра
+Yadrolar	Ядра
+Har yadro yuklamasi (ustunchalar)	Загрузка каждого ядра (столбики)
+CPU ventilyatori (RPM)	Вентилятор CPU (RPM)
+Korpus	Корпус
+Korpus ventilyatori (RPM)	Вентилятор корпуса (RPM)
+Band	Топ
+Eng ko'p CPU yeyayotgan dastur	Программа, больше всех занимающая CPU
+RAM chastotasi	Частота RAM
+Eng ko'p RAM yeyayotgan dastur	Программа, больше всех занимающая RAM
+O'qish	Чтение
+Disk: o'qish tezligi	Диск: скорость чтения
+Yozish	Запись
+Disk: yozish tezligi	Диск: скорость записи
+Disk bandligi	Активность диска
+SSD umri	Ресурс SSD
+SSD sog'ligi (eng yomon disk)	Здоровье SSD (худший диск)
+Internet: ping	Internet: ping
+Yo'qolgan	Потери
+Internet: yo'qolgan paketlar	Интернет: потерянные пакеты
+Bugun	Сегодня
+Internet: bugungi trafik	Интернет: трафик за сегодня
+Oy	Месяц
+Internet: shu oydagi trafik	Интернет: трафик за месяц
+Wi-Fi signali	Сигнал Wi-Fi
+Batareya	Батарея
+Batareya: quvvati (minus = sarflanyapti)	Батарея: мощность (минус = расход)
+Qoldi	Осталось
+Batareya: qolgan vaqt	Батарея: осталось времени
+Butun kompyuter vatti (taxminan)	Ватты всего ПК (примерно)
+Tok	Ток
+Bugungi tok (taxminan)	Электричество за сегодня (примерно)
+Monitor chastotasi	Частота монитора
+Ovoz	Громкость
+Ovoz balandligi	Громкость
+Sana	Дата
+{0}: disk, bo'sh joy	Диск {0}: свободно
+ kVt·s	 кВт·ч
+ so'm	
+Azizx PC Monitor sozlamalari	Настройки Azizx PC Monitor
+Ko'rsatkichlar	Показатели
+Ko'rinish	Вид
+Joyi	Место
+O'yinlar	Игры
+Tayyor va profil	Шаблоны
+Qurilma	Устройства
+Umumiy	Общие
+Tayyor	Готово
+Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.	Отмеченные видны на панели. Порядок меняется стрелками.
+Ko'rsatkichlar ro'yxati	Список показателей
+Yuqoriga	Вверх
+Pastga	Вниз
+Harorat	Температура
+°F da	В °F
+Nomlari (GPU, CPU...)	Названия (GPU, CPU...)
+RAM va VRAM	RAM и VRAM
+Bo'sh qolgani (GB)	Свободно (ГБ)
+Band bo'lgani (GB)	Занято (ГБ)
+Band bo'lgani (%)	Занято (%)
+Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)	Менять цвет при опасности (жёлтый, красный)
+ (bu kompyuterda yo'q)	 (нет на этом ПК)
+Joylashuvi	Расположение
+Ustma-ust (stack)	Столбиком
+Yonma-yon (bitta qator)	В одну строку
+Jadval (bir necha ustun)	Таблица (несколько столбцов)
+Jadval ustunlari	Столбцы таблицы
+Shrift	Шрифт
+O'lchami	Размер
+Fon shaffofligi	Прозрачность фона
+Yozuv shaffofligi	Прозрачность текста
+Burchak yumaloqligi	Скругление углов
+Qatorlar orasi	Между строками
+Qalin yozuv	Жирный
+Yozuv konturi	Контур
+Mini grafik	Мини-график
+Rang mavzusi	Цвета
+Tanla...	Выбрать...
+Qora	Тёмная
+Oq	Светлая
+Yuqori kontrast	Высокий контраст
+Yashil neon	Зелёный неон
+Pushti	Розовая
+Fonsiz	Без фона
+Yozuv rangi	Цвет текста
+Nomlar rangi	Цвет названий
+Fon rangi	Цвет фона
+Grafik rangi	Цвет графика
+Ekranga moslashish	Подстройка под экран
+O'chiq	Выключено
+Oq yoki qora (eng aniq)	Белый или чёрный (чётче всего)
+Rasm rangiga mos	В цвет картинки
+Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Перетащите панель мышью или выберите место ниже.
+Tepa chap	Сверху слева
+Tepa o'rta	Сверху по центру
+Tepa o'ng	Сверху справа
+Chap o'rta	Слева по центру
+Markaz	Центр
+O'ng o'rta	Справа по центру
+Past chap	Снизу слева
+Past o'rta	Снизу по центру
+Past o'ng	Снизу справа
+Avtomatik (brauzer tugmalarini yopmaydi)	Авто (не закрывает кнопки браузера)
+Faqat to'liq ekran o'yin yoki video paytida ko'rinsin	Показывать только в полноэкранных играх и видео
+Bu oyna ochiq turganda panel baribir ko'rinadi.	Пока это окно открыто, панель всё равно видна.
+Panel	Панель
+Yashirish	Скрыть
+Ko'rsatish	Показать
+Kichraytirish	Уменьшить
+Kattalashtirish	Развернуть
+Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.	На маленькой панели остаются первые 3 строки списка.
+Tayyor ko'rinishlar (joyi o'zgarmaydi)	Готовые виды (место не меняется)
+Oddiy	Простой
+Minimal	Мини
+Geymer	Геймер
+To'liq	Полный
+O'z profillaring	Ваши профили
+Profil 1 ga saqlash	Сохранить в профиль 1
+Profil 2 ga saqlash	Сохранить в профиль 2
+Profil 3 ga saqlash	Сохранить в профиль 3
+Profil 1 ni yoqish	Включить профиль 1
+Profil 2 ni yoqish	Включить профиль 2
+Profil 3 ni yoqish	Включить профиль 3
+Yangilanish (soniya)	Обновление (секунды)
+Sariq rang, harorat	Жёлтый от
+Qizil rang, harorat	Красный от
+Tezkor tugmalar	Горячие клавиши
+Kompyuter yonganda o'zi ishga tushsin	Запускать вместе с Windows
+O'yin ochilib-yopilganini o'zi sezsin	Замечать запуск и закрытие игр
+O'yin yopilganda hisobot chiqarsin	Показывать отчёт после закрытия игры
+O'yinlar tarixi	История игр
+Alohida o'yin sozlamasi	Настройки для одной игры
+Bu dastur	Эта программа
+O'zi aniqlasin	Определять само
+O'yin emas	Не игра
+Ko'rinishi	Её вид
+O'zgarmasin	Не менять
+Profil 1	Профиль 1
+Profil 2	Профиль 2
+Profil 3	Профиль 3
+Ro'yxatga o'yin qo'shish (.exe)	Добавить игру в список (.exe)
+O'yin yopilsa eski ko'rinish qaytadi.	Прежний вид вернётся, когда игра закроется.
+Dastur	Программа
+Videokarta	Видеокарта
+O'zi tanlasin	Автоматически
+Ping manzili	Адрес для ping
+1 kVt·soat narxi (so'm)	Цена 1 кВт·ч
+Narx 0 bo'lsa, tok kVt·soatda ko'rinadi.	При цене 0 показываются кВт·ч.
+Asosiy monitor	Основной монитор
+Oldingi oyna turgan monitor	Монитор с активным окном
+Panel monitori	Монитор панели
+Yashirish tugmasi	Клавиша скрытия
+Kichraytirish tugmasi	Клавиша уменьшения
+Sozlamalar tugmasi	Клавиша настроек
+Qizil haroratdan oshsa ovoz bersin	Звук при красной температуре
+CSV faylga yozish	Запись в файл CSV
+Yozilmasin	Выключено
+Doim	Всегда
+Faqat o'yinda	Только в играх
+Fayllar: Hujjatlar\PC Monitor	Файлы: Документы\PC Monitor
+Ko'rinishni faylga saqlash	Сохранить вид в файл
+Fayldan yuklash	Загрузить из файла
+Yangi versiya chiqsa xabar bersin	Сообщать о новых версиях
+Versiya {0}, yuklab olish sahifasi	Версия {0}, страница загрузки
+Yangi versiya {0} chiqdi, yuklab olish	Вышла версия {0}, скачать
+ko'rinish	вид
+Bu fayl PC Monitor ko'rinishi emas.	Этот файл не является видом PC Monitor.
+Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Одна из клавиш занята другой программой, смените её в разделе «Устройства»
+{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: скрыть, {1}: уменьшить, {2}: настройки
+yo'q	нет
+Til	Язык
+Windows tiliga qarab	Как в Windows
+O'zbekcha	O'zbekcha
+English	English
+Oyna rangi	Цвет окон
+Windows'ga qarab	Как в Windows
+Sozlamalar	Настройки
+Panelni yashirish	Скрыть панель
+Panelni ko'rsatish	Показать панель
+Panelni kichraytirish	Уменьшить панель
+Panelni kattalashtirish	Развернуть панель
+Dasturdan chiqish	Выход
+Yangi versiya {0} chiqdi. Yuklab olish uchun bosing.	Вышла версия {0}. Нажмите, чтобы скачать.
+{0} soat {1} daqiqa	{0} ч {1} мин
+{0} daqiqa {1} soniya	{0} мин {1} с
+{0} soniya	{0} с
+  (eng yuqori {0})	  (максимум {0})
+O'yin hisoboti	Отчёт об игре
+O'yin ochiq turgan vaqt	Игра была открыта
+Shundan o'ynalgani	Время игры
+O'rtacha FPS	Средний FPS
+1% low FPS	1% low FPS
+0.1% low FPS	0.1% low FPS
+GPU harorati	Температура GPU
+CPU harorati	Температура CPU
+Eng ko'p RAM	Максимум RAM
+Eng ko'p VRAM	Максимум VRAM
+CPU va GPU quvvati	Мощность CPU и GPU
+Sarflangan tok	Потрачено энергии
+ kVt·soat	 кВт·ч
+Yopish	Закрыть
+Nusxa olish	Копировать
+Tarix	История
+Hali o'yin yo'q. O'yin yopilgach shu yerda ko'rinadi.	Игр пока нет. Они появятся здесь после закрытия.
+{0} ta o'yin, jami {1}. To'liq ko'rish uchun ikki marta bosing.	Игр: {0}, всего {1}. Двойной щелчок покажет всё.
+Qachon	Когда
+O'ynalgan	Сыграно
+1% low	1% low
+Azizx PC Monitor tayyor	Azizx PC Monitor готов
+Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?	Панель находится справа вверху. Как она должна выглядеть?
+Oddiy: FPS, GPU, CPU, RAM, disk	Простой: FPS, GPU, CPU, RAM, диск
+Minimal: bitta kichik qator, FPS, GPU, CPU	Минимальный: одна строка, FPS, GPU, CPU
+Geymer: FPS, kadr grafigi, harorat, vatt	Геймер: FPS, график кадров, температура, ватты
+To'liq: jadval, ko'proq ma'lumot	Полный: таблица, больше данных
+Sozlamalar: {0} yoki soat yonidagi belgi.	Настройки: {0} или значок возле часов.
+Boshlash	Начать
+issiqlik	нагрев
+vatt	ватты
+drayver	драйвер
+Azizx PC Monitor'ni o'chirish	Удаление Azizx PC Monitor
+Azizx PC Monitor o'rnatish	Установка Azizx PC Monitor
+Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi.	Программа и её автозапуск будут удалены. Настройки и история игр останутся.
+GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.	GPU, CPU, RAM, температура и FPS в углу экрана, а после игры отчёт.
+PawnIO drayveri bor	Драйвер PawnIO уже установлен
+PawnIO drayverini ham o'rnatish (tavsiya qilinadi)	Установить и драйвер PawnIO (рекомендуется)
+CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.	Нужен для температуры, ватт и вентиляторов CPU. Это отдельная программа с открытым кодом (pawnio.eu), загружается с официальной страницы. Остальное работает и без неё.
+Joyi: {0}	Папка: {0}
+O'chirish	Удалить
+O'rnatish	Установить
+O'chirildi.	Удалено.
+Tayyor. Panel ekranning o'ng tepasida.	Готово. Панель справа вверху.
+O'rnatildi. {0}	Установлено. {0}
+Bo'lmadi: {0}	Не удалось: {0}
+.NET Framework 4.7.2 yoki yangirog'i kerak. Windows'ni yangilang.	Нужен .NET Framework 4.7.2 или новее. Обновите Windows.
+Eski nusxa to'xtatilmoqda...	Останавливаю старую копию...
+Fayllar yozilmoqda...	Записываю файлы...
+PawnIO yuklanmoqda...	Загружаю PawnIO...
+PawnIO o'rnatilmadi, CPU harorati ko'rinmaydi: {0}	PawnIO не установлен, температуры CPU не будет: {0}
+Sozlanmoqda...	Настраиваю...
+yuklangan fayl kutilganidek emas	загруженный файл не совпадает с ожидаемым
+PC Monitor ko'rinishi	Вид PC Monitor
+Tavsiya etilgan holatga qaytarish	Вернуть рекомендуемые настройки
+Tavsiya etilgan	Рекомендуемый
+Tavsiya etilgan sozlamalarni qo'yaymi?	Включить рекомендуемые настройки?
+O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	Одна строка справа вверху: RAM, FPS, видеопамять, ватты и скорость интернета. Изменить можно в любой момент.
+Ha, qo'y	Да, включить
+Yo'q, o'zim tanlayman	Нет, выберу сам(а)

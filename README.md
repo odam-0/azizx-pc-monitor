@@ -48,10 +48,10 @@ Click the tray icon or press **Ctrl+Shift+F11** to open the settings window. The
 - set the position (9 presets, or drag the panel), the colours, the transparency, the font and mini graphs
 - show the overlay only during full-screen games and videos
 - save and load profiles, or share your look as a file
-- start from a ready-made look: simple, minimal, gamer or full
+- start from a ready-made look: recommended, simple, minimal, gamer or full
 - choose the monitor, the hotkeys and the video card
 - hide the panel, or shrink it to its first three rows
-- switch between English and Uzbek, and between dark and light windows
+- choose the language and dark or light windows; both follow Windows by default
 - get a sound when a chip stays too hot, and log the rows on the panel to a CSV file
 
 Once a day the program asks GitHub whether there is a newer version and only tells you about it. You can switch this off.
@@ -59,6 +59,11 @@ No other data leaves your PC.
 
 **Ctrl+Shift+F10** hides or shows the overlay and **Ctrl+Shift+F9** shrinks or expands it (all hotkeys can be changed). The
 same choices are in the menu of the tray icon. Settings are saved to `%APPDATA%\PC Monitor\settings.ini`.
+
+## Languages
+
+English, Uzbek, Russian, Ukrainian, Kazakh, Turkish, German, French, Spanish, Portuguese, Italian, Polish, Indonesian, Chinese,
+Japanese and Korean. Found a wrong word? Each language is one text file in [`src/lang`](src/lang), corrections are welcome.
 
 ## Requirements
 
@@ -86,6 +91,7 @@ and so is PawnIO, because other programs may use it.
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1      # the program in .\build and the installer in .\dist
 powershell -ExecutionPolicy Bypass -File tests\run.ps1  # checks
+powershell -ExecutionPolicy Bypass -File tests\scale.ps1 # window checks at 125 % and 150 %, changes the screen for a moment
 ```
 
 No Visual Studio is needed: `build.ps1` downloads the libraries and uses the C# compiler built into Windows. `setup.bat`

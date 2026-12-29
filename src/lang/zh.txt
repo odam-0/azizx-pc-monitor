@@ -1,0 +1,302 @@
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+VRAM	VRAM
+SSD	SSD
+1%	1%
+0.1%	0.1%
+GPU Hz	GPU Hz
+CPU Hz	CPU Hz
+RAM Hz	RAM Hz
+VRAM Hz	VRAM Hz
+GPU W	GPU W
+CPU W	CPU W
+Bat W	Bat W
+~W	~W
+FAN	FAN
+Hot	Hot
+Limit	Limit
+CPU fan	CPU fan
+Disk	Disk
+Ping	Ping
+Wi-Fi	Wi-Fi
+Monitor	Monitor
+1% low FPS (qotishlarni ko'rsatadi)	1% low FPS（反映卡顿）
+GPU yuklamasi	GPU 占用
+Video xotira (VRAM)	显存 (VRAM)
+GPU chastotasi	GPU 频率
+GPU ventilyatori	GPU 风扇
+GPU quvvati (vatt)	GPU 功耗（瓦）
+CPU yuklamasi	CPU 占用
+CPU chastotasi	CPU 频率
+CPU quvvati (vatt)	CPU 功耗（瓦）
+Operativ xotira (RAM)	内存 (RAM)
+Windows diski: bo'sh joy	Windows 磁盘：可用空间
+Internet: yuklab olish tezligi	网络：下载速度
+Internet: yuborish tezligi	网络：上传速度
+Soat	时钟
+Yoniq	开机
+Kompyuter yoniq turgan vaqt	电脑开机时长
+0.1% low FPS (oxirgi daqiqa)	0.1% low FPS（最近一分钟）
+O'rt	平均
+O'yindagi o'rtacha FPS	游戏平均 FPS
+Kadr	帧
+Kadr vaqti (ms)	帧时间（毫秒）
+Kadr vaqti grafigi	帧时间曲线
+O'yin	游戏
+O'yin nomi	游戏名称
+Vaqt	时长
+O'yinda o'tgan vaqt	游戏时长
+GPU eng issiq nuqtasi (hot spot)	GPU 热点温度
+Video xotira harorati	显存温度
+Video xotira chastotasi	显存频率
+GPU nega sekinlashgan (NVIDIA)	GPU 降频原因 (NVIDIA)
+Yadro	核心
+Eng issiq yadro harorati	最热核心温度
+Eng band yadro yuklamasi	最忙核心占用
+Yadrolar	各核心
+Har yadro yuklamasi (ustunchalar)	每个核心的占用（柱形）
+CPU ventilyatori (RPM)	CPU 风扇 (RPM)
+Korpus	机箱
+Korpus ventilyatori (RPM)	机箱风扇 (RPM)
+Band	最高
+Eng ko'p CPU yeyayotgan dastur	占用 CPU 最多的程序
+RAM chastotasi	内存频率
+Eng ko'p RAM yeyayotgan dastur	占用内存最多的程序
+O'qish	读取
+Disk: o'qish tezligi	磁盘：读取速度
+Yozish	写入
+Disk: yozish tezligi	磁盘：写入速度
+Disk bandligi	磁盘活动
+SSD umri	SSD 寿命
+SSD sog'ligi (eng yomon disk)	SSD 健康度（最差的盘）
+Internet: ping	Internet: ping
+Yo'qolgan	丢包
+Internet: yo'qolgan paketlar	网络：丢包率
+Bugun	今日
+Internet: bugungi trafik	网络：今日流量
+Oy	本月
+Internet: shu oydagi trafik	网络：本月流量
+Wi-Fi signali	Wi-Fi 信号
+Batareya	电池
+Batareya: quvvati (minus = sarflanyapti)	电池：功率（负数为耗电）
+Qoldi	剩余
+Batareya: qolgan vaqt	电池：剩余时间
+Butun kompyuter vatti (taxminan)	整机功耗（估算）
+Tok	用电
+Bugungi tok (taxminan)	今日用电（估算）
+Monitor chastotasi	显示器刷新率
+Ovoz	音量
+Ovoz balandligi	音量
+Sana	日期
+{0}: disk, bo'sh joy	磁盘 {0}：可用空间
+ kVt·s	 千瓦时
+ so'm	
+Azizx PC Monitor sozlamalari	Azizx PC Monitor 设置
+Ko'rsatkichlar	项目
+Ko'rinish	外观
+Joyi	位置
+O'yinlar	游戏
+Tayyor va profil	预设
+Qurilma	设备
+Umumiy	常规
+Tayyor	完成
+Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.	勾选的项目会显示在面板上，用箭头调整顺序。
+Ko'rsatkichlar ro'yxati	项目列表
+Yuqoriga	上移
+Pastga	下移
+Harorat	温度
+°F da	用 °F
+Nomlari (GPU, CPU...)	名称 (GPU, CPU...)
+RAM va VRAM	内存和显存
+Bo'sh qolgani (GB)	可用 (GB)
+Band bo'lgani (GB)	已用 (GB)
+Band bo'lgani (%)	已用 (%)
+Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)	有风险时变色（黄、红）
+ (bu kompyuterda yo'q)	 （此电脑没有）
+Joylashuvi	布局
+Ustma-ust (stack)	竖排
+Yonma-yon (bitta qator)	横排（一行）
+Jadval (bir necha ustun)	表格（多列）
+Jadval ustunlari	表格列数
+Shrift	字体
+O'lchami	大小
+Fon shaffofligi	背景透明度
+Yozuv shaffofligi	文字透明度
+Burchak yumaloqligi	圆角
+Qatorlar orasi	行距
+Qalin yozuv	粗体
+Yozuv konturi	描边
+Mini grafik	迷你曲线
+Rang mavzusi	配色
+Tanla...	选择...
+Qora	深色
+Oq	浅色
+Yuqori kontrast	高对比度
+Yashil neon	绿色霓虹
+Pushti	粉色
+Fonsiz	无背景
+Yozuv rangi	文字颜色
+Nomlar rangi	名称颜色
+Fon rangi	背景颜色
+Grafik rangi	曲线颜色
+Ekranga moslashish	跟随屏幕
+O'chiq	关闭
+Oq yoki qora (eng aniq)	白或黑（最清晰）
+Rasm rangiga mos	贴合画面颜色
+Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	用鼠标拖动面板，或在下面选择位置。
+Tepa chap	左上
+Tepa o'rta	中上
+Tepa o'ng	右上
+Chap o'rta	左中
+Markaz	居中
+O'ng o'rta	右中
+Past chap	左下
+Past o'rta	中下
+Past o'ng	右下
+Avtomatik (brauzer tugmalarini yopmaydi)	自动（不遮挡浏览器按钮）
+Faqat to'liq ekran o'yin yoki video paytida ko'rinsin	仅在全屏游戏和视频时显示
+Bu oyna ochiq turganda panel baribir ko'rinadi.	此窗口打开时，面板始终显示。
+Panel	面板
+Yashirish	隐藏
+Ko'rsatish	显示
+Kichraytirish	缩小
+Kattalashtirish	展开
+Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.	缩小后保留列表的前 3 项。
+Tayyor ko'rinishlar (joyi o'zgarmaydi)	现成外观（位置不变）
+Oddiy	简单
+Minimal	极简
+Geymer	玩家
+To'liq	完整
+O'z profillaring	你的配置
+Profil 1 ga saqlash	保存到配置 1
+Profil 2 ga saqlash	保存到配置 2
+Profil 3 ga saqlash	保存到配置 3
+Profil 1 ni yoqish	载入配置 1
+Profil 2 ni yoqish	载入配置 2
+Profil 3 ni yoqish	载入配置 3
+Yangilanish (soniya)	刷新（秒）
+Sariq rang, harorat	黄色起点
+Qizil rang, harorat	红色起点
+Tezkor tugmalar	快捷键
+Kompyuter yonganda o'zi ishga tushsin	随 Windows 启动
+O'yin ochilib-yopilganini o'zi sezsin	自动识别游戏的开始和结束
+O'yin yopilganda hisobot chiqarsin	关闭游戏时显示报告
+O'yinlar tarixi	游戏记录
+Alohida o'yin sozlamasi	单个游戏的设置
+Bu dastur	此程序
+O'zi aniqlasin	自动判断
+O'yin emas	不是游戏
+Ko'rinishi	对应外观
+O'zgarmasin	不改变
+Profil 1	配置 1
+Profil 2	配置 2
+Profil 3	配置 3
+Ro'yxatga o'yin qo'shish (.exe)	添加游戏到列表 (.exe)
+O'yin yopilsa eski ko'rinish qaytadi.	游戏关闭后恢复原来的外观。
+Dastur	程序
+Videokarta	显卡
+O'zi tanlasin	自动
+Ping manzili	Ping 地址
+1 kVt·soat narxi (so'm)	每千瓦时电价
+Narx 0 bo'lsa, tok kVt·soatda ko'rinadi.	电价为 0 时显示千瓦时。
+Asosiy monitor	主显示器
+Oldingi oyna turgan monitor	当前窗口所在显示器
+Panel monitori	面板显示器
+Yashirish tugmasi	隐藏键
+Kichraytirish tugmasi	缩小键
+Sozlamalar tugmasi	设置键
+Qizil haroratdan oshsa ovoz bersin	超过红色温度时发声
+CSV faylga yozish	写入 CSV 文件
+Yozilmasin	关闭
+Doim	始终
+Faqat o'yinda	仅在游戏中
+Fayllar: Hujjatlar\PC Monitor	文件：文档\PC Monitor
+Ko'rinishni faylga saqlash	保存外观到文件
+Fayldan yuklash	从文件载入
+Yangi versiya chiqsa xabar bersin	有新版本时提醒我
+Versiya {0}, yuklab olish sahifasi	版本 {0}，下载页面
+Yangi versiya {0} chiqdi, yuklab olish	新版本 {0} 已发布，下载
+ko'rinish	外观
+Bu fayl PC Monitor ko'rinishi emas.	此文件不是 PC Monitor 外观。
+Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	有快捷键被其他程序占用，请在“设备”中更改
+{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}：隐藏，{1}：缩小，{2}：设置
+yo'q	无
+Til	语言
+Windows tiliga qarab	跟随 Windows
+O'zbekcha	O'zbekcha
+English	English
+Oyna rangi	窗口颜色
+Windows'ga qarab	跟随 Windows
+Sozlamalar	设置
+Panelni yashirish	隐藏面板
+Panelni ko'rsatish	显示面板
+Panelni kichraytirish	缩小面板
+Panelni kattalashtirish	展开面板
+Dasturdan chiqish	退出
+Yangi versiya {0} chiqdi. Yuklab olish uchun bosing.	版本 {0} 已发布，点击下载。
+{0} soat {1} daqiqa	{0} 小时 {1} 分
+{0} daqiqa {1} soniya	{0} 分 {1} 秒
+{0} soniya	{0} 秒
+  (eng yuqori {0})	  （最高 {0}）
+O'yin hisoboti	游戏报告
+O'yin ochiq turgan vaqt	打开时长
+Shundan o'ynalgani	实际游玩
+O'rtacha FPS	平均 FPS
+1% low FPS	1% low FPS
+0.1% low FPS	0.1% low FPS
+GPU harorati	GPU 温度
+CPU harorati	CPU 温度
+Eng ko'p RAM	内存峰值
+Eng ko'p VRAM	显存峰值
+CPU va GPU quvvati	CPU 和 GPU 功耗
+Sarflangan tok	耗电量
+ kVt·soat	 千瓦时
+Yopish	关闭
+Nusxa olish	复制
+Tarix	记录
+Hali o'yin yo'q. O'yin yopilgach shu yerda ko'rinadi.	还没有游戏。关闭游戏后会显示在这里。
+{0} ta o'yin, jami {1}. To'liq ko'rish uchun ikki marta bosing.	共 {0} 个游戏，合计 {1}。双击查看详情。
+Qachon	时间
+O'ynalgan	游玩
+1% low	1% low
+Azizx PC Monitor tayyor	Azizx PC Monitor 已就绪
+Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?	面板位于屏幕右上角。想要什么外观？
+Oddiy: FPS, GPU, CPU, RAM, disk	简单：FPS、GPU、CPU、内存、磁盘
+Minimal: bitta kichik qator, FPS, GPU, CPU	极简：一小行，FPS、GPU、CPU
+Geymer: FPS, kadr grafigi, harorat, vatt	玩家：FPS、帧曲线、温度、功耗
+To'liq: jadval, ko'proq ma'lumot	完整：显示更多数据的表格
+Sozlamalar: {0} yoki soat yonidagi belgi.	设置：{0} 或时钟旁的图标。
+Boshlash	开始
+issiqlik	过热
+vatt	功耗
+drayver	驱动
+Azizx PC Monitor'ni o'chirish	卸载 Azizx PC Monitor
+Azizx PC Monitor o'rnatish	安装 Azizx PC Monitor
+Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi.	将删除程序及其自动启动。你的设置和游戏记录会保留。
+GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.	在屏幕角落显示 GPU、CPU、内存、温度和 FPS，关闭游戏时给出报告。
+PawnIO drayveri bor	PawnIO 驱动已安装
+PawnIO drayverini ham o'rnatish (tavsiya qilinadi)	同时安装 PawnIO 驱动（推荐）
+CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.	读取 CPU 温度、功耗和风扇时需要。这是独立的开源程序 (pawnio.eu)，从官方页面下载。没有它，其他功能照常工作。
+Joyi: {0}	文件夹：{0}
+O'chirish	卸载
+O'rnatish	安装
+O'chirildi.	已卸载。
+Tayyor. Panel ekranning o'ng tepasida.	完成。面板在右上角。
+O'rnatildi. {0}	已安装。{0}
+Bo'lmadi: {0}	失败：{0}
+.NET Framework 4.7.2 yoki yangirog'i kerak. Windows'ni yangilang.	需要 .NET Framework 4.7.2 或更高版本，请更新 Windows。
+Eski nusxa to'xtatilmoqda...	正在停止旧版本...
+Fayllar yozilmoqda...	正在写入文件...
+PawnIO yuklanmoqda...	正在下载 PawnIO...
+PawnIO o'rnatilmadi, CPU harorati ko'rinmaydi: {0}	PawnIO 未安装，无法显示 CPU 温度：{0}
+Sozlanmoqda...	正在设置...
+yuklangan fayl kutilganidek emas	下载的文件与预期不符
+PC Monitor ko'rinishi	PC Monitor 外观
+Tavsiya etilgan holatga qaytarish	恢复推荐设置
+Tavsiya etilgan	推荐
+Tavsiya etilgan sozlamalarni qo'yaymi?	使用推荐设置吗？
+O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	右上角一行：内存、FPS、显存、功耗和网速。随时可以更改。
+Ha, qo'y	好，使用
+Yo'q, o'zim tanlayman	不，我自己选

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 - 2026-12-30
+- 16 languages. The program and the setup take the language of Windows; you can pick another one under General
+- The first start asks whether to use the recommended settings; "No" shows the other looks
+- New "Recommended" look: RAM, FPS, video memory, GPU and CPU watts and internet speed in one line. The reset button goes back to it
+- A text that needs more room in some language gets smaller instead of being cut off
+- Fixed: windows were too small for their texts after the screen scale was changed without signing out
+
 ## 1.2.0 - 2026-12-30
 - The program is now called Azizx PC Monitor. Settings and game history from 1.1 are kept
 - The panel can be hidden or shrunk to its first three rows: from the settings window, the tray icon or a hotkey (Ctrl+Shift+F9)
