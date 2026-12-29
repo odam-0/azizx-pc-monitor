@@ -56,7 +56,7 @@ class CsvLog
 // Asks GitHub once a day which version is the newest. Nothing is downloaded or installed, the user only gets told.
 static class Updates
 {
-    public const string Page = "https://github.com/odam-0/pc-monitor/releases/latest";
+    public const string Page = "https://github.com/odam-0/azizx-pc-monitor/releases/latest";
     public static string Newer = "";
     public static Version Mine { get { return Assembly.GetExecutingAssembly().GetName().Version; } }
     public static string Parse(string json, Version mine)
@@ -78,7 +78,7 @@ static class Updates
                         using (var w = new WebClient())
                         {
                             w.Headers[HttpRequestHeader.UserAgent] = "PC-Monitor";
-                            string v = Parse(w.DownloadString("https://api.github.com/repos/odam-0/pc-monitor/releases/latest"), Mine);
+                            string v = Parse(w.DownloadString("https://api.github.com/repos/odam-0/azizx-pc-monitor/releases/latest"), Mine);
                             if (v != "" && v != Newer) { Newer = v; found(); }
                         }
                     }

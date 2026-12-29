@@ -111,7 +111,7 @@ static class Work
         using (var k = Registry.LocalMachine.CreateSubKey(UninstallKey))
         {
             k.SetValue("DisplayName", "PC Monitor"); k.SetValue("DisplayVersion", Assembly.GetExecutingAssembly().GetName().Version.ToString(3)); k.SetValue("Publisher", "Aziz Works");
-            k.SetValue("DisplayIcon", Path.Combine(Dir, "PCMonitor.exe")); k.SetValue("InstallLocation", Dir); k.SetValue("URLInfoAbout", "https://github.com/odam-0/pc-monitor");
+            k.SetValue("DisplayIcon", Path.Combine(Dir, "PCMonitor.exe")); k.SetValue("InstallLocation", Dir); k.SetValue("URLInfoAbout", "https://github.com/odam-0/azizx-pc-monitor");
             k.SetValue("UninstallString", "\"" + un + "\" /uninstall"); k.SetValue("QuietUninstallString", "\"" + un + "\" /uninstall /silent"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
         }
         try { Exec(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "ngen.exe"), "install \"" + Path.Combine(Dir, "PCMonitor.exe") + "\" /silent"); } catch (Exception) { } // only makes the start faster

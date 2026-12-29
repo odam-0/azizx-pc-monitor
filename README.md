@@ -1,4 +1,4 @@
-# PC Monitor
+# Azizx PC Monitor
 
 A small, always-on-top overlay for Windows that shows how your PC is doing: GPU, CPU, RAM, VRAM, temperatures,
 power in watts, disk space, network speed and in-game FPS. It reads the values straight from the NVIDIA driver
@@ -68,7 +68,7 @@ No other data leaves your PC.
 
 ## Install
 
-1. Download **`PCMonitor-Setup.exe`** from the [Releases page](https://github.com/odam-0/pc-monitor/releases/latest) and run it.
+1. Download **`PCMonitor-Setup.exe`** from the [Releases page](https://github.com/odam-0/azizx-pc-monitor/releases/latest) and run it.
 2. Press **O'rnatish** (Install). The overlay appears in the top-right corner.
 
 The setup asks for administrator rights once, installs to `C:\Program Files\PC Monitor` and adds a scheduled task, because the
