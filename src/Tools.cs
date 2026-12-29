@@ -11,10 +11,10 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("PC Monitor")]
-[assembly: AssemblyProduct("PC Monitor")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyTitle("Azizx PC Monitor")]
+[assembly: AssemblyProduct("Azizx PC Monitor")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 // Beeps when a chip stays too hot: after 10 seconds, then once a minute.
 class HeatAlarm
@@ -39,7 +39,7 @@ class CsvLog
     {
         try
         {
-            string head = "Vaqt," + string.Join(",", names.Select(Quote));
+            string head = L.T("Vaqt") + "," + string.Join(",", names.Select(Quote));
             if (file == null || head != columns)
             {
                 Close(); Directory.CreateDirectory(Folder); columns = head;
@@ -96,7 +96,7 @@ static class HotKey
 {
     public static string Name(int k)
     {
-        var key = (Keys)k; if (k == 0) return "yo'q";
+        var key = (Keys)k; if (k == 0) return L.T("yo'q");
         return ((key & Keys.Control) != 0 ? "Ctrl+" : "") + ((key & Keys.Shift) != 0 ? "Shift+" : "") + ((key & Keys.Alt) != 0 ? "Alt+" : "") + (key & Keys.KeyCode);
     }
     public static bool Register(IntPtr h, int id, int k)
@@ -130,21 +130,19 @@ class WelcomeWindow : Form
 {
     public WelcomeWindow(Overlay panel, bool startsWithWindows)
     {
-        AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
-        Text = "PC Monitor"; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; ShowIcon = false; StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Ui.Bg; ForeColor = Ui.Fg; Font = new Font("Segoe UI", 10); ClientSize = new Size(440, 400); TopMost = true;
+        Ui.Frame(this); Text = "Azizx PC Monitor"; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(440, 400); TopMost = true;
         Action<Control, int, int, int, int> put = (c, x, y, w, h) => { c.SetBounds(x, y, w, h); Controls.Add(c); };
-        put(new Label { Text = "PC Monitor tayyor", Font = new Font("Segoe UI Semibold", 15) }, 17, 14, 406, 32);
-        put(new Label { Text = "Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?", ForeColor = Ui.Muted }, 20, 50, 400, 24);
+        put(new Label { Text = L.T("Azizx PC Monitor tayyor"), Font = new Font("Segoe UI Semibold", 15) }, 17, 14, 406, 32);
+        put(new Label { Text = L.T("Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?"), ForeColor = Ui.Muted }, 20, 50, 400, 24);
         var names = new[] { "Oddiy: FPS, GPU, CPU, RAM, disk", "Minimal: bitta kichik qator, FPS, GPU, CPU", "Geymer: FPS, kadr grafigi, harorat, vatt", "To'liq: jadval, ko'proq ma'lumot" };
         for (int i = 0; i < names.Length; i++)
         {
-            int n = i; var r = new RadioButton { Text = names[i], Checked = i == 0 }; put(r, 20, 84 + i * 32, 400, 28);
+            int n = i; var r = new RadioButton { Text = L.T(names[i]), Checked = i == 0 }; put(r, 20, 84 + i * 32, 400, 28);
             r.CheckedChanged += (s, e) => { if (!r.Checked) return; panel.Cfg = Settings.Preset(n, panel.Cfg); panel.Apply(); }; // shown at once behind this window
         }
-        var report = new CheckBox { Text = "O'yin yopilganda hisobot chiqarsin", Checked = App.Cfg.Report }; put(report, 20, 226, 400, 26);
-        var start = new CheckBox { Text = "Kompyuter yonganda o'zi ishga tushsin", Checked = startsWithWindows }; put(start, 20, 256, 400, 26);
-        put(new Label { Text = "Sozlamalar: " + HotKey.Name(App.Cfg.KeySettings) + " yoki soat yonidagi belgi.", ForeColor = Ui.Muted }, 20, 294, 400, 24);
+        var report = new Switch { Text = L.T("O'yin yopilganda hisobot chiqarsin"), Checked = App.Cfg.Report }; put(report, 20, 226, 400, 26);
+        var start = new Switch { Text = L.T("Kompyuter yonganda o'zi ishga tushsin"), Checked = startsWithWindows }; put(start, 20, 256, 400, 26);
+        put(new Label { Text = L.F("Sozlamalar: {0} yoki soat yonidagi belgi.", HotKey.Name(App.Cfg.KeySettings)), ForeColor = Ui.Muted }, 20, 294, 400, 24);
         var go = Ui.Button("Boshlash", Close); go.BackColor = Ui.On; put(go, 20, 342, 400, 38); AcceptButton = go;
         FormClosed += (s, e) => { App.Cfg.Report = report.Checked; App.Save(); panel.Cfg.Save(0); if (start.Checked != startsWithWindows) AutoStart.Set(start.Checked); };
     }

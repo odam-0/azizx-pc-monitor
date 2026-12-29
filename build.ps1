@@ -1,4 +1,4 @@
-# Builds PC Monitor into .\build: downloads LibreHardwareMonitorLib (NuGet) and PresentMon, then compiles with the
+# Builds Azizx PC Monitor into .\build: downloads LibreHardwareMonitorLib (NuGet) and PresentMon, then compiles with the
 # C# compiler that ships with Windows (.NET Framework 4.x). No Visual Studio needed.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -42,7 +42,7 @@ $fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $refs = @('System.Windows.Forms.dll', 'System.Drawing.dll', 'System.Core.dll') + (Get-ChildItem $build -Filter *.dll | ForEach-Object { $_.FullName })
 $refs += Join-Path $fw 'Facades\netstandard.dll' | Where-Object { Test-Path $_ }
 Write-Host 'Compiling...'
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /out:"$build\PCMonitor.exe" ($refs | ForEach-Object { "/r:$_" }) (Get-ChildItem "$root\src" -Filter *.cs | ForEach-Object { $_.FullName })
+& $csc /nologo /target:winexe /platform:x64 /optimize+ /out:"$build\PCMonitor.exe" "/win32icon:$root\src\app.ico" "/resource:$root\src\app.ico,app.ico" ($refs | ForEach-Object { "/r:$_" }) (Get-ChildItem "$root\src" -Filter *.cs | ForEach-Object { $_.FullName })
 if ($LASTEXITCODE) { throw 'compile failed' }
 Copy-Item "$root\src\App.config" "$build\PCMonitor.exe.config" -Force
 Write-Host "Done: $build\PCMonitor.exe"
@@ -55,7 +55,7 @@ Copy-Item "$build\*.dll", "$build\PCMonitor.exe", "$build\PCMonitor.exe.config",
 Copy-Item "$root\licenses" $stage -Recurse
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
-& $csc /nologo /target:winexe /platform:x64 /optimize+ "/win32manifest:$root\setup\setup.manifest" "/resource:$zip,payload.zip" /r:System.IO.Compression.dll "/out:$dist\PCMonitor-Setup.exe" "$root\setup\Setup.cs"
+& $csc /nologo /target:winexe /platform:x64 /optimize+ "/win32manifest:$root\setup\setup.manifest" "/resource:$zip,payload.zip" /r:System.IO.Compression.dll "/out:$dist\PCMonitor-Setup.exe" "/win32icon:$root\src\app.ico" "$root\setup\Setup.cs" "$root\src\Lang.cs"
 if ($LASTEXITCODE) { throw 'setup compile failed' }
 Remove-Item $stage, $zip -Recurse -Force
 Write-Host "Done: $dist\PCMonitor-Setup.exe"

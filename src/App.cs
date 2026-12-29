@@ -60,6 +60,10 @@ class AppSettings
     public string PingHost = "1.1.1.1";
     public float KwhPrice = 0;                          // so'm for one kWh, 0 = show kWh
     public string Gpu = "";                             // video card to show, empty = automatic
+    public int Language, Theme;                         // 0 like Windows; 1 Uzbek, 2 English; 1 dark, 2 light
+    public int KeyMini = 0x30078;                       // Ctrl+Shift+F9
+    public bool Mini, MiniRight;                        // the panel is shrunk; it shrinks towards its right edge
+    public int PanelW;                                  // how wide the panel was before that
 }
 
 class GameRule { public string Exe; public int Kind, Profile; } // Kind: 0 decide by itself, 1 a game, 2 not a game; Profile: 0 none, 1..3
@@ -67,7 +71,12 @@ class GameRule { public string Exe; public int Kind, Profile; } // Kind: 0 decid
 static class App
 {
     public static AppSettings Cfg = new AppSettings();
-    public static void Load() { try { Store.Load(Cfg, Store.At("app.ini")); } catch (Exception e) { Log.Once("app-load", e); } }
+    public static void Load()
+    {
+        int lang = L.Saved(Store.Dir);
+        try { Store.Load(Cfg, Store.At("app.ini")); } catch (Exception e) { Log.Once("app-load", e); }
+        Cfg.Language = lang; L.Use(lang); Ui.Look(Cfg.Theme);
+    }
     public static void Save() { try { Store.Save(Cfg, Store.At("app.ini")); } catch (Exception e) { Log.Once("app-save", e); } }
 
     public static List<GameRule> Rules()

@@ -33,10 +33,10 @@ Each value turns yellow, then red, when it gets risky (high temperature, low dis
 
 PC Monitor notices by itself when you start a game and when you close it. After you close it, a small window shows how long
 it ran, how long you really played, the average FPS, 1% and 0.1% low, average and highest temperatures, load, memory and
-power. Every report is kept in `%APPDATA%\PC Monitor\sessions.csv` and in the "O'yinlar tarixi" window.
+power. Every report is kept in `%APPDATA%\PC Monitor\sessions.csv` and in the "Game history" window.
 
 Known games are found by their folder (Steam, Epic, GOG, Xbox, Riot and others), by the list Windows keeps for Game Bar, or
-because an unknown program fills the screen and draws frames. If it guesses wrong, one click on "O'yin emas" fixes it. Each
+because an unknown program fills the screen and draws frames. If it guesses wrong, one click on "Not a game" fixes it. Each
 game can also have its own look of the panel.
 
 ## Settings
@@ -50,14 +50,15 @@ Click the tray icon or press **Ctrl+Shift+F11** to open the settings window. The
 - save and load profiles, or share your look as a file
 - start from a ready-made look: simple, minimal, gamer or full
 - choose the monitor, the hotkeys and the video card
+- hide the panel, or shrink it to its first three rows
+- switch between English and Uzbek, and between dark and light windows
 - get a sound when a chip stays too hot, and log the rows on the panel to a CSV file
 
 Once a day the program asks GitHub whether there is a newer version and only tells you about it. You can switch this off.
 No other data leaves your PC.
 
-**Ctrl+Shift+F10** shows or hides the overlay (both hotkeys can be changed). Settings are saved to `%APPDATA%\PC Monitor\settings.ini`.
-
-> The settings window is in Uzbek for now. An English version is on the [roadmap](ROADMAP.md).
+**Ctrl+Shift+F10** hides or shows the overlay and **Ctrl+Shift+F9** shrinks or expands it (all hotkeys can be changed). The
+same choices are in the menu of the tray icon. Settings are saved to `%APPDATA%\PC Monitor\settings.ini`.
 
 ## Requirements
 
@@ -69,7 +70,7 @@ No other data leaves your PC.
 ## Install
 
 1. Download **`PCMonitor-Setup.exe`** from the [Releases page](https://github.com/odam-0/azizx-pc-monitor/releases/latest) and run it.
-2. Press **O'rnatish** (Install). The overlay appears in the top-right corner.
+2. Press **Install**. The overlay appears in the top-right corner.
 
 The setup asks for administrator rights once, installs to `C:\Program Files\PC Monitor` and adds a scheduled task, because the
 sensors need those rights at every start. It is not signed with a paid certificate, so Windows may say the publisher is unknown.

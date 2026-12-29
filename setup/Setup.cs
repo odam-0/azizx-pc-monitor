@@ -13,10 +13,10 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("PC Monitor Setup")]
-[assembly: AssemblyProduct("PC Monitor")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyTitle("Azizx PC Monitor Setup")]
+[assembly: AssemblyProduct("Azizx PC Monitor")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 // One file that installs, updates and removes PC Monitor. The program itself is inside as payload.zip.
 //   PCMonitor-Setup.exe                 window
@@ -27,7 +27,8 @@ static class Work
     public const string Task = "PC Monitor", PawnUrl = "https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe",
         PawnHash = "1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032", UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PC Monitor";
     public static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "PC Monitor");
-    static string Shortcut { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "PC Monitor.lnk"); } }
+    static string Shortcut { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "Azizx PC Monitor.lnk"); } }
+    static string OldShortcut { get { return Path.Combine(Path.GetDirectoryName(Shortcut), "PC Monitor.lnk"); } } // its name up to 1.1
 
     [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode)] static extern bool WTSQuerySessionInformation(IntPtr server, int session, int what, out IntPtr buf, out int n);
     [DllImport("wtsapi32.dll")] static extern void WTSFreeMemory(IntPtr p);
@@ -93,7 +94,7 @@ static class Work
     // Returns a remark for the user, or "" when everything went well.
     public static string Install(bool auto, bool pawn, Action<string> say)
     {
-        if (!NetReady()) throw new InvalidOperationException(".NET Framework 4.7.2 yoki yangirog'i kerak. Windows'ni yangilang.");
+        if (!NetReady()) throw new InvalidOperationException(L.T(".NET Framework 4.7.2 yoki yangirog'i kerak. Windows'ni yangilang."));
         string note = "";
         say("Eski nusxa to'xtatilmoqda..."); StopRunning();
         say("Fayllar yozilmoqda..."); using (var z = Payload()) Unpack(z, Dir);
@@ -102,15 +103,15 @@ static class Work
         if (pawn && !HasPawn())
         {
             say("PawnIO yuklanmoqda...");
-            try { InstallPawn(); } catch (Exception e) { note = "PawnIO o'rnatilmadi, CPU harorati ko'rinmaydi: " + e.Message; }
+            try { InstallPawn(); } catch (Exception e) { note = L.F("PawnIO o'rnatilmadi, CPU harorati ko'rinmaydi: {0}", e.Message); }
         }
         say("Sozlanmoqda...");
         MakeTask(auto);
         dynamic link = ((dynamic)Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"))).CreateShortcut(Shortcut);
-        link.TargetPath = Path.Combine(Dir, "PCMonitor.exe"); link.WorkingDirectory = Dir; link.Save();
+        link.TargetPath = Path.Combine(Dir, "PCMonitor.exe"); link.WorkingDirectory = Dir; link.Save(); File.Delete(OldShortcut);
         using (var k = Registry.LocalMachine.CreateSubKey(UninstallKey))
         {
-            k.SetValue("DisplayName", "PC Monitor"); k.SetValue("DisplayVersion", Assembly.GetExecutingAssembly().GetName().Version.ToString(3)); k.SetValue("Publisher", "Aziz Works");
+            k.SetValue("DisplayName", "Azizx PC Monitor"); k.SetValue("DisplayVersion", Assembly.GetExecutingAssembly().GetName().Version.ToString(3)); k.SetValue("Publisher", "Aziz Works");
             k.SetValue("DisplayIcon", Path.Combine(Dir, "PCMonitor.exe")); k.SetValue("InstallLocation", Dir); k.SetValue("URLInfoAbout", "https://github.com/odam-0/azizx-pc-monitor");
             k.SetValue("UninstallString", "\"" + un + "\" /uninstall"); k.SetValue("QuietUninstallString", "\"" + un + "\" /uninstall /silent"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
         }
@@ -129,7 +130,7 @@ static class Work
         try
         {
             using (var w = new WebClient()) w.DownloadFile(PawnUrl, file);
-            if (!HashIs(file, PawnHash)) throw new InvalidDataException("yuklangan fayl kutilganidek emas");
+            if (!HashIs(file, PawnHash)) throw new InvalidDataException(L.T("yuklangan fayl kutilganidek emas"));
             int code = Exec(file, "-install -silent"); if (code != 0 && code != 3010) throw new InvalidOperationException("kod " + code);
         }
         finally { File.Delete(file); }
@@ -140,7 +141,7 @@ static class Work
         StopRunning();
         try { dynamic root; Scheduler(out root); root.DeleteTask(Task, 0); } catch (Exception) { }
         try { Exec(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "ngen.exe"), "uninstall \"" + Path.Combine(Dir, "PCMonitor.exe") + "\" /silent"); } catch (Exception) { }
-        File.Delete(Shortcut); Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, false);
+        File.Delete(Shortcut); File.Delete(OldShortcut); Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, false);
         // this very file is in the folder, so the folder goes a moment after it has closed
         Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c ping -n 4 127.0.0.1 >nul & rmdir /s /q \"" + Dir + "\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory });
     }
@@ -156,32 +157,32 @@ class SetupWindow : Form
     public SetupWindow(bool remove)
     {
         AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
-        Text = remove ? "PC Monitor'ni o'chirish" : "PC Monitor o'rnatish"; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; ShowIcon = false; StartPosition = FormStartPosition.CenterScreen;
+        Text = L.T(remove ? "Azizx PC Monitor'ni o'chirish" : "Azizx PC Monitor o'rnatish"); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); StartPosition = FormStartPosition.CenterScreen;
         BackColor = Bg; ForeColor = Fg; Font = new Font("Segoe UI", 10); ClientSize = new Size(460, remove ? 210 : 370);
-        Put(new Label { Text = "PC Monitor " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3), Font = new Font("Segoe UI Semibold", 15) }, 17, 14, 426, 32);
-        Put(new Label { ForeColor = Muted, Text = remove ? "Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi." : "GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi." }, 20, 50, 420, 44);
+        Put(new Label { Text = "Azizx PC Monitor " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3), Font = new Font("Segoe UI Semibold", 15) }, 17, 14, 426, 32);
+        Put(new Label { ForeColor = Muted, Text = L.T(remove ? "Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi." : "GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.") }, 20, 50, 420, 44);
         int y = 106; CheckBox auto = null, pawn = null;
         if (!remove)
         {
-            auto = new CheckBox { Text = "Kompyuter yonganda o'zi ishga tushsin", Checked = Work.AutoStart() }; Put(auto, 20, y, 420, 26);
+            auto = new CheckBox { Text = L.T("Kompyuter yonganda o'zi ishga tushsin"), Checked = Work.AutoStart() }; Put(auto, 20, y, 420, 26);
             bool has = Work.HasPawn();
-            pawn = new CheckBox { Text = has ? "PawnIO drayveri bor" : "PawnIO drayverini ham o'rnatish (tavsiya qilinadi)", Checked = true, Enabled = !has }; Put(pawn, 20, y + 34, 420, 26);
-            Put(new Label { ForeColor = Muted, Font = new Font("Segoe UI", 9), Text = "CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi." }, 38, y + 62, 402, 56);
+            pawn = new CheckBox { Text = L.T(has ? "PawnIO drayveri bor" : "PawnIO drayverini ham o'rnatish (tavsiya qilinadi)"), Checked = true, Enabled = !has }; Put(pawn, 20, y + 34, 420, 26);
+            Put(new Label { ForeColor = Muted, Font = new Font("Segoe UI", 9), Text = L.T("CPU harorati, vatti va ventilyatorlarni o'qish uchun kerak. Bu ochiq kodli alohida dastur (pawnio.eu), rasmiy sahifasidan yuklanadi (internet kerak). Usiz qolgan hamma narsa ishlaydi.") }, 38, y + 62, 402, 56);
             y += 134;
         }
-        state = new Label { ForeColor = Muted, Text = remove ? "" : "Joyi: " + Work.Dir }; Put(state, 20, y, 420, 46);
-        go = Make(remove ? "O'chirish" : "O'rnatish", On); Put(go, 20, y + 52, 280, 38); AcceptButton = go;
-        close = Make("Yopish", Btn); Put(close, 310, y + 52, 130, 38); close.Click += (s, e) => Close();
+        state = new Label { ForeColor = Muted, Text = remove ? "" : L.F("Joyi: {0}", Work.Dir) }; Put(state, 20, y, 420, 46);
+        go = Make(L.T(remove ? "O'chirish" : "O'rnatish"), On); Put(go, 20, y + 52, 280, 38); AcceptButton = go;
+        close = Make(L.T("Yopish"), Btn); Put(close, 310, y + 52, 130, 38); close.Click += (s, e) => Close();
         bool busy = false; FormClosing += (s, e) => e.Cancel = busy;
         go.Click += (s, e) =>
         {
             bool a = auto != null && auto.Checked, p = pawn != null && pawn.Checked && pawn.Enabled;
-            busy = true; go.Enabled = close.Enabled = false; Action<string> say = t => BeginInvoke(new Action(() => state.Text = t));
+            busy = true; go.Enabled = close.Enabled = false; Action<string> say = t => BeginInvoke(new Action(() => state.Text = L.T(t)));
             var th = new Thread(() =>
             {
                 string end;
-                try { if (remove) { Work.Uninstall(); end = "O'chirildi."; } else { string note = Work.Install(a, p, say); end = note == "" ? "Tayyor. Panel ekranning o'ng tepasida." : "O'rnatildi. " + note; } }
-                catch (Exception x) { end = "Bo'lmadi: " + x.Message; BeginInvoke(new Action(() => go.Enabled = true)); }
+                try { if (remove) { Work.Uninstall(); end = L.T("O'chirildi."); } else { string note = Work.Install(a, p, say); end = note == "" ? L.T("Tayyor. Panel ekranning o'ng tepasida.") : L.F("O'rnatildi. {0}", note); } }
+                catch (Exception x) { end = L.F("Bo'lmadi: {0}", x.Message); BeginInvoke(new Action(() => go.Enabled = true)); }
                 BeginInvoke(new Action(() => { busy = false; state.Text = end; state.ForeColor = Fg; close.Enabled = true; close.Focus(); }));
             }) { IsBackground = true };
             th.SetApartmentState(ApartmentState.STA); th.Start();
@@ -194,6 +195,7 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        L.Use(L.Saved(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PC Monitor")));
         Func<string, bool> has = a => args.Any(x => x.Equals(a, StringComparison.OrdinalIgnoreCase));
         if (has("/silent"))
             try { if (has("/uninstall")) Work.Uninstall(); else if (Work.Install(Work.AutoStart(), has("/pawnio"), t => { }) != "") return 2; return 0; }

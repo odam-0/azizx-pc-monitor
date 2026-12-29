@@ -12,6 +12,6 @@ if (Get-ScheduledTask -TaskName 'PC Monitor' -ErrorAction SilentlyContinue) {
 Get-Process PCMonitor, PresentMon -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$to\*" } | Stop-Process -Force
 Start-Sleep 1
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\ngen.exe" uninstall "$to\PCMonitor.exe" /silent 2>$null | Out-Null
-Remove-Item "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\PC Monitor.lnk" -ErrorAction SilentlyContinue
+Remove-Item "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Azizx PC Monitor.lnk", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\PC Monitor.lnk" -ErrorAction SilentlyContinue
 Remove-Item $to -Recurse -Force -ErrorAction SilentlyContinue
-Write-Host 'PC Monitor removed.'
+Write-Host 'Azizx PC Monitor removed.'

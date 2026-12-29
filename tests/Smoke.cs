@@ -98,23 +98,36 @@ static class Smoke
         alive = true; ended = 0; got = null; for (int i = 0; i < 20; i++) step(9, game); alive = false; step(8, other);
         Is("a few seconds make no report", ended == 1 && got == null);
     }
-    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(4700, 700); static int sheetX; // all windows side by side
+    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(5600, 1300); static int sheetX, sheetY; // all windows side by side
     static void Shot(System.Windows.Forms.Form f, string name)
     {
         // drawn off every screen, so nothing appears in front of whoever runs this
         f.StartPosition = System.Windows.Forms.FormStartPosition.Manual; f.ShowInTaskbar = false; f.Location = new System.Drawing.Point(-5000, -5000); f.Show(); f.Location = new System.Drawing.Point(-5000, -5000); System.Windows.Forms.Application.DoEvents();
-        using (var b = new System.Drawing.Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new System.Drawing.Rectangle(0, 0, b.Width, b.Height)); b.Save(name + ".png"); if (Sheet != null) { using (var g = System.Drawing.Graphics.FromImage(Sheet)) g.DrawImageUnscaled(b, sheetX, 0); sheetX += b.Width + 6; } }
+        using (var b = new System.Drawing.Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new System.Drawing.Rectangle(0, 0, b.Width, b.Height)); b.Save(name + ".png"); if (Sheet != null) { using (var g = System.Drawing.Graphics.FromImage(Sheet)) g.DrawImageUnscaled(b, sheetX, sheetY); sheetX += b.Width + 6; } }
         f.Close();
     }
     static void Windows()
     {
         System.Windows.Forms.Application.EnableVisualStyles();
         var r = new GameReport { Game = "Dota 2", Exe = "dota2.exe", Start = "2026-12-29 20:00", Seconds = 5025, Played = 4710, Fps = 143.6f, Low1 = 98, Low01 = 71, Cpu = 34, CpuTemp = 66, CpuTempMax = 79, Gpu = 91, GpuTemp = 68, GpuTempMax = 74, Ram = 17.4f, Vram = 5.9f, Watts = 176, Kwh = 0.23f };
-        Shot(new ReportWindow(r, false, s => { }, () => { }), "report"); Shot(new HistoryWindow(), "history");
-        int draws = 0; Overlay.Tap = b => { draws++; b.Save("overlay.png"); };
-        var panel = new Overlay(); panel.Cfg = new Settings(); panel.Apply(); Is("panel draws", draws == 1);
-        for (int i = 0; i < 6; i++) { int n = i; var w = new SettingsWindow(panel); w.OpenPage(n); w.TopMost = false; Shot(w, "settings" + n); }
-        Shot(new WelcomeWindow(panel, true), "welcome"); Sheet.Save("sheet.png"); panel.StopSensors();
+        Shot(new HistoryWindow(), "history");
+        int draws = 0, wide = 0; Overlay.Tap = b => { draws++; wide = b.Width; b.Save("overlay.png"); };
+        var panel = new Overlay(); panel.Cfg = new Settings { Layout = 1 }; panel.Apply(); Is("panel draws", draws == 1);
+        int before = wide; panel.ToggleMini(); Is("a shrunk panel is narrower and expands again", wide < before && App.Cfg.Mini); panel.ToggleMini(); Is("expanded", wide == before && !App.Cfg.Mini);
+        draws = 0; panel.Toggle(); panel.SetEditing(true); Is("a hidden panel stays hidden while the settings are open", draws == 0); panel.Toggle(); Is("shown again", draws > 0); panel.SetEditing(false);
+        for (int lang = 1; lang <= 2; lang++)
+        {
+            L.Use(lang); App.Cfg.Theme = lang; string to = lang == 1 ? "" : "-en-light"; sheetX = 0; sheetY = (lang - 1) * 650; // Uzbek on dark, English on light
+            for (int i = 0; i < 7; i++) { int n = i; var w = new SettingsWindow(panel); w.OpenPage(n); Shot(w, "settings" + n + to); }
+            Shot(new ReportWindow(r, false, s => { }, () => { }), "report" + to); Shot(new WelcomeWindow(panel, true), "welcome" + to);
+        }
+        new HistoryWindow().Dispose(); foreach (var m in Metric.All) { m.Title.ToString(); m.Short.ToString(); }
+        foreach (var t in new[] { "issiqlik", "vatt", "drayver" }) L.T(t);
+        var fine = panel.Sensors.GpuNames.Concat(new[] { "Segoe UI", "Consolas", "Arial", "Verdana", "Tahoma", "Calibri", "Cascadia Mono", "Bahnschrift", "Georgia", "Impact" }).ToArray();
+        var missed = L.Missed.Where(t => !fine.Contains(t) && !t.StartsWith("Monitor ")).ToArray(); Is("everything has an English text: " + string.Join(" / ", missed), missed.Length == 0);
+        L.Use(1); App.Cfg.Theme = 0; Sheet.Save("sheet.png"); panel.StopSensors();
+        string old = Path.Combine(Store.Dir, "old"); Directory.CreateDirectory(old); Is("new user: language of Windows", L.Saved(old) == 0);
+        File.WriteAllText(Path.Combine(old, "settings.ini"), "Scale=100"); Is("user from 1.1 keeps Uzbek", L.Saved(old) == 1); File.WriteAllText(Path.Combine(old, "app.ini"), "Language=2"); Is("the chosen language wins", L.Saved(old) == 2);
         Is("windows open", File.Exists("report.png") && File.Exists("history.png"));
     }
 

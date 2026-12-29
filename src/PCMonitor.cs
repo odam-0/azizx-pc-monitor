@@ -359,6 +359,8 @@ class Metric
     public int Draw;                                    // 0 text, 1 a small line, 2 bars
     public float Full;                                  // graph scale, 0 = automatic
 
+    public string Title { get { return Id.StartsWith("DISK") ? L.F("{0}: disk, bo'sh joy", Id.Substring(4)) : L.T(Name); } }
+    public string Short { get { return Id.StartsWith("DISK") ? Label : L.T(Label); } }
     static string N(float v, string f) { return v.ToString(f, CultureInfo.InvariantCulture); }
     static int Low(float v, float warn, float hot) { return v <= hot ? 2 : v <= warn ? 1 : 0; }
     static string Net(float v) { return v < 1 ? N(v * 1024, "0' KB/s'") : N(v, v < 100 ? "0.0' MB/s'" : "0' MB/s'"); }
@@ -417,7 +419,7 @@ class Metric
             Plain("HOT", "Hot", "GPU eng issiq nuqtasi (hot spot)", "188\u00B0", Deg, true, r => High(r["HOT"], 95, 105)),
             Plain("VTMP", "VRAM", "Video xotira harorati", "188\u00B0", Deg, true, r => High(r["VTMP"], 95, 105)),
             Plain("VCLK", "VRAM Hz", "Video xotira chastotasi", "88888 MHz", mhz, true),
-            Plain("GLIM", "Limit", "GPU nega sekinlashgan (NVIDIA)", "issiqlik", (v, s) => Word("GLIM"), true)
+            Plain("GLIM", "Limit", "GPU nega sekinlashgan (NVIDIA)", "issiqlik", (v, s) => L.T(Word("GLIM")), true)
         });
         l.InsertRange(l.FindIndex(m => m.Id == "RAM"), new[]
         {
@@ -451,7 +453,7 @@ class Metric
             Plain("BATW", "Bat W", "Batareya: quvvati (minus = sarflanyapti)", "-88.8 W", (v, s) => N(v, "0.0' W'"), true),
             Plain("BATT", "Qoldi", "Batareya: qolgan vaqt", "88:88", (v, s) => Clock(v), true, r => Low(r["BATT"], 30, 10)),
             Plain("WALL", "~W", "Butun kompyuter vatti (taxminan)", "888 W", watt, true),
-            Plain("KWH", "Tok", "Bugungi tok (taxminan)", "88.88 kVt\u00B7s", (v, s) => App.Cfg.KwhPrice > 0 ? N(v * App.Cfg.KwhPrice, "#,0") + " so'm" : N(v, "0.00' kVt\u00B7s'"), true),
+            Plain("KWH", "Tok", "Bugungi tok (taxminan)", "88.88 kVt\u00B7s", (v, s) => App.Cfg.KwhPrice > 0 ? N(v * App.Cfg.KwhPrice, "#,0") + L.T(" so'm") : N(v, "0.00") + L.T(" kVt\u00B7s"), true),
             Plain("HZ", "Monitor", "Monitor chastotasi", "888 Hz", (v, s) => N(v, "0' Hz'"), true),
             Plain("VOL", "Ovoz", "Ovoz balandligi", "100%", pct, true, null, 100),
             new Metric { Id = "DATE", Label = "Sana", Name = "Sana", Widest = "88.88.8888", Value = (r, s) => 0, Text = (v, s) => DateTime.Now.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) }
@@ -571,7 +573,7 @@ class Overlay : Form
     readonly System.Windows.Forms.Timer look = new System.Windows.Forms.Timer { Interval = 250 };
     readonly Dictionary<string, Tone> tones = new Dictionary<string, Tone>();
     readonly Dictionary<string, Rectangle> areas = new Dictionary<string, Rectangle>(); // where each row was drawn last, in panel pixels
-    int[] drawnPx = new int[0], screenPx = new int[0]; int drawnW, drawnH, drawnAlpha;
+    int panelW; int[] drawnPx = new int[0], screenPx = new int[0]; int drawnW, drawnH, drawnAlpha;
     public Settings Cfg = Settings.Load(0);
     public bool UserHidden, HotkeysFailed;
     public Action OpenSettings = () => { };
@@ -598,7 +600,7 @@ class Overlay : Form
     public Overlay(Sensors ready = null)
     {
         sensors = ready ?? new Sensors();
-        Text = "PC Monitor"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Size = new Size(160, 110);
+        Text = "Azizx PC Monitor"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Size = new Size(160, 110);
         ruler.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         sensors.SetWant(Cfg.Shown().Select(m => m.Id));
         Metric.Use(sensors.R); sensors.GpuWish = App.Cfg.Gpu; if (ready == null) sensors.Start();
@@ -645,12 +647,12 @@ class Overlay : Form
     {
         sensors.SetWant(Cfg.Shown().Select(m => m.Id));
         if (timer.Interval != Cfg.Interval * 1000) timer.Interval = Cfg.Interval * 1000;
-        string keys = Cfg.Hotkeys ? App.Cfg.KeyToggle + "," + App.Cfg.KeySettings : "off";
+        string keys = Cfg.Hotkeys ? App.Cfg.KeyToggle + "," + App.Cfg.KeySettings + "," + App.Cfg.KeyMini : "off";
         if (Tap == null && keys != keysOn)
         {
             keysOn = keys; HotkeysFailed = false;
-            Native.UnregisterHotKey(Handle, 1); Native.UnregisterHotKey(Handle, 2);
-            if (Cfg.Hotkeys) HotkeysFailed = !HotKey.Register(Handle, 1, App.Cfg.KeyToggle) | !HotKey.Register(Handle, 2, App.Cfg.KeySettings);
+            Native.UnregisterHotKey(Handle, 1); Native.UnregisterHotKey(Handle, 2); Native.UnregisterHotKey(Handle, 3);
+            if (Cfg.Hotkeys) HotkeysFailed = !HotKey.Register(Handle, 1, App.Cfg.KeyToggle) | !HotKey.Register(Handle, 2, App.Cfg.KeySettings) | !HotKey.Register(Handle, 3, App.Cfg.KeyMini);
         }
         if (Cfg.Adapt == 0) tones.Clear();
         look.Enabled = Cfg.Adapt != 0;
@@ -701,7 +703,16 @@ class Overlay : Form
         }
         if (moved) { drawn = ""; Tick(false); }
     }
-    public void Toggle() { UserHidden = !UserHidden; Apply(); }
+    public Action StateChanged = () => { };             // hidden or shrunk, for the texts of the buttons
+    public void Toggle() { UserHidden = !UserHidden; Apply(); StateChanged(); }
+    // Shrunk: one short line with the first rows of the list, at the same edge of the screen.
+    public const int MiniRows = 3;
+    bool Graph { get { return Cfg.Graph && !App.Cfg.Mini; } }
+    public void ToggleMini()
+    {
+        var a = App.Cfg; if (!a.Mini) { a.PanelW = panelW; var b = Screen.FromPoint(new Point(lastX + panelW / 2, lastY)).Bounds; a.MiniRight = lastX + panelW / 2 > b.Left + b.Width / 2; }
+        a.Mini = !a.Mini; UserHidden = false; App.Save(); Apply(); StateChanged();
+    }
 
     // While the settings window is open the panel takes the mouse and can be dragged; otherwise clicks go through it.
     public void SetEditing(bool on)
@@ -715,13 +726,22 @@ class Overlay : Form
     {
         if (m.Msg == 0x84 && editing) { m.Result = new IntPtr(2); return; }   // WM_NCHITTEST: whole panel acts as a title bar
         if (m.Msg == 0xA3) return;                                             // a double click must not maximise it
-        if (m.Msg == 0x312) { if (m.WParam.ToInt32() == 1) Toggle(); else OpenSettings(); return; } // WM_HOTKEY
+        if (m.Msg == 0x312) { int key = m.WParam.ToInt32(); if (key == 1) Toggle(); else if (key == 3) ToggleMini(); else OpenSettings(); return; } // WM_HOTKEY
         if (m.Msg == 0x231) moving = true;
         base.WndProc(ref m);
         if (m.Msg == 0x232)
         {
             moving = false; Native.Rect r; Native.GetWindowRect(Handle, out r);
-            if (r.L != lastX || r.T != lastY) { Cfg.Custom = true; Cfg.X = r.L; Cfg.Y = r.T; Cfg.Save(Slot); }
+            if (r.L != lastX || r.T != lastY) 
+            {
+                Cfg.Custom = true; Cfg.X = r.L; Cfg.Y = r.T;
+                if (App.Cfg.Mini && App.Cfg.PanelW > r.R - r.L)
+                {
+                    var b = Screen.FromPoint(new Point((r.L + r.R) / 2, r.T)).Bounds; App.Cfg.MiniRight = (r.L + r.R) / 2 > b.Left + b.Width / 2 && r.R - App.Cfg.PanelW >= b.Left;
+                    if (App.Cfg.MiniRight) Cfg.X = r.R - App.Cfg.PanelW; App.Save();
+                }
+                Cfg.Save(Slot);
+            }
             Apply();
         }
     }
@@ -744,11 +764,12 @@ class Overlay : Form
     void Tick(bool sample)
     {
         var front = FrontScreen(); var scr = MyScreen(front); bool full = FullScreenInFront(front.Bounds);
-        bool show = editing || (!UserHidden && (!Cfg.OnlyGames || full));
+        bool show = !UserHidden && (editing || !Cfg.OnlyGames || full);
         if (Tap == null && Visible != show) { Visible = show; drawn = ""; }
 
         var cells = new List<Cell>(); var r = sensors.R;
         var rows = Cfg.Shown(); if (!rows.All(Missing)) rows.RemoveAll(Missing);
+        if (App.Cfg.Mini) rows = rows.Take(MiniRows).ToList();
         foreach (var m in rows)
         {
             float v = m.Value(r, Cfg), t = m.Temp == null ? float.NaN : m.Temp(r);
@@ -775,8 +796,8 @@ class Overlay : Form
             foreach (var m in logged)
             {
                 float v = m.Value(r, Cfg), t = m.Temp == null ? float.NaN : m.Temp(r);
-                names.Add(m.Name); values.Add(float.IsNaN(v) ? "" : m.Text(v, Cfg));
-                if (m.Temp != null) { names.Add(m.Name + " (\u00B0C)"); values.Add(float.IsNaN(t) ? "" : t.ToString("0", CultureInfo.InvariantCulture)); }
+                names.Add(m.Title); values.Add(float.IsNaN(v) ? "" : m.Text(v, Cfg));
+                if (m.Temp != null) { names.Add(m.Title + " (\u00B0C)"); values.Add(float.IsNaN(t) ? "" : t.ToString("0", CultureInfo.InvariantCulture)); }
             }
             csv.Write(names, values, DateTime.Now);
         }
@@ -798,23 +819,24 @@ class Overlay : Form
             fontKey = Cfg.FontName + Cfg.Bold;
         }
         // Every column is as wide as its widest label, value and temperature.
-        int cols = Cfg.Layout == 0 ? 1 : Cfg.Layout == 1 ? cells.Count : Math.Min(Cfg.Columns, cells.Count), rows = (cells.Count + cols - 1) / cols;
+        int cols = App.Cfg.Mini ? cells.Count : Cfg.Layout == 0 ? 1 : Cfg.Layout == 1 ? cells.Count : Math.Min(Cfg.Columns, cells.Count), rows = (cells.Count + cols - 1) / cols;
         float[] lab = new float[cols], val = new float[cols], tmp = new float[cols];
         for (int i = 0; i < cells.Count; i++)
         {
             int c = i % cols; var m = cells[i].M;
-            if (Cfg.Labels) lab[c] = Math.Max(lab[c], Wide(m.Label, font) + 9);
+            if (Cfg.Labels) lab[c] = Math.Max(lab[c], Wide(m.Short, font) + 9);
             val[c] = Math.Max(val[c], Math.Max(Wide(m.Widest, bold), Wide(cells[i].Text, bold)));
             if (cells[i].Temp != null) tmp[c] = Math.Max(tmp[c], Wide(Cfg.Fahrenheit ? "188\u00B0" : "88\u00B0", font) + 10);
         }
         const float PadX = 11, PadY = 6, Gap = 18;
-        float line = 15 + Cfg.Spacing, rowH = line + (Cfg.Graph ? 15 : 0), k = Cfg.Scale / 100f * Dpi;
+        float line = 15 + Cfg.Spacing, rowH = line + (Graph ? 15 : 0), k = Cfg.Scale / 100f * Dpi;
         int w = (int)Math.Ceiling((PadX * 2 + lab.Sum() + val.Sum() + tmp.Sum() + Gap * (cols - 1)) * k), h = (int)Math.Ceiling((PadY * 2 + rowH * rows) * k), x, y;
 
         if (Cfg.Custom)
         {
-            var a = Screen.FromPoint(new Point(Cfg.X + w / 2, Cfg.Y + h / 2)).Bounds; // keep it on a screen even if a monitor was removed
-            x = Math.Max(a.Left, Math.Min(Cfg.X, a.Right - w)); y = Math.Max(a.Top, Math.Min(Cfg.Y, a.Bottom - h));
+            int whole = App.Cfg.Mini ? Math.Max(w, App.Cfg.PanelW) : w; // Cfg.X stays the place of the whole panel
+            var a = Screen.FromPoint(new Point(Cfg.X + whole / 2, Cfg.Y + h / 2)).Bounds; // keep it on a screen even if a monitor was removed
+            x = Math.Max(a.Left, Math.Min(Cfg.X, a.Right - whole)) + (App.Cfg.MiniRight ? whole - w : 0); y = Math.Max(a.Top, Math.Min(Cfg.Y, a.Bottom - h));
         }
         else if (Cfg.Anchor > 0)
         {
@@ -829,8 +851,8 @@ class Overlay : Form
 
         string state = x + "," + y; // redraw only when something visible changed
         foreach (var c in cells) state += "|" + c.Text + "|" + c.Temp + (c.Spark != null ? "" + ++beat : "");
-        if (state != drawn || (Cfg.Graph && sample))
-            if (Draw(cells, x, y, w, h, k, cols, lab, val, tmp, line, rowH, PadX, PadY, Gap)) { drawn = state; lastX = x; lastY = y; }
+        if (state != drawn || (Graph && sample))
+            if (Draw(cells, x, y, w, h, k, cols, lab, val, tmp, line, rowH, PadX, PadY, Gap)) { drawn = state; lastX = x; lastY = y; if (!App.Cfg.Mini) panelW = w; }
         Native.SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
     }
 
@@ -892,12 +914,12 @@ class Overlay : Form
                         Func<Color, Color> fit = o => o == Warn || o == Hot ? tone.Fit(o, 4.5f) : o == Cfg.Label ? tone.Label : tone.Value;
                         cl = cg = tone.Label; cv = fit(cv); ct = fit(ct); ol |= tone.Busy;
                     }
-                    if (Cfg.Labels) Str(g, cell.M.Label, font, cl, left, ty, ol);
+                    if (Cfg.Labels) Str(g, cell.M.Short, font, cl, left, ty, ol);
                     Str(g, cell.Text, bold, cv, end - Wide(cell.Text, bold), ty, ol);
                     if (cell.Spark != null) Inline(g, cell, new RectangleF(left + lab[c], ty + 3, val[c], 12), cg);
                     if (cell.Temp != null) Str(g, cell.Temp, font, ct, end + tmp[c] - Wide(cell.Temp, font), ty, ol);
                     Queue<float> q;
-                    if (!Cfg.Graph || !history.TryGetValue(cell.M.Id, out q) || q.Count < 2 || cell.M.Draw != 0 || NoGraph.Contains(cell.M.Id)) continue;
+                    if (!Graph || !history.TryGetValue(cell.M.Id, out q) || q.Count < 2 || cell.M.Draw != 0 || NoGraph.Contains(cell.M.Id)) continue;
                     float gw = end + tmp[c] - left, gh = 11, gy = top + line + gh, max = cell.M.Full > 0 ? cell.M.Full : Math.Max(q.Max() * 1.1f, 0.001f);
                     var pts = q.Select((v, n) => new PointF(left + gw - (q.Count - 1 - n) * gw / 59, gy - Math.Min(v / max, 1) * gh)).ToList();
                     using (var pen = new Pen(cg, 1.3f)) g.DrawLines(pen, pts.ToArray());
@@ -938,8 +960,10 @@ static class AutoStart
 class SettingsWindow : Form
 {
     readonly Overlay panel;
-    static readonly Color Bg = Ui.Bg, Fg = Ui.Fg, Muted = Ui.Muted, Btn = Ui.Btn, On = Ui.On;
-    const int PageW = 440;
+    static Color Fg { get { return Ui.Fg; } } static Color Muted { get { return Ui.Muted; } } static Color Btn { get { return Ui.Btn; } }
+    const int PageW = 440, SideW = 178;
+    public Action Again = () => { };                    // opens a fresh window, after the language or the colours changed
+    readonly Panel side; readonly Label title; public int Page;
     bool loading;
     Panel page; CheckedListBox list;
     readonly List<Action> refresh = new List<Action>();
@@ -949,42 +973,52 @@ class SettingsWindow : Form
     public SettingsWindow(Overlay o)
     {
         panel = o;
-        Text = "PC Monitor sozlamalari"; ShowIcon = false; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterScreen;
-        AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(PageW, 636); BackColor = Bg; ForeColor = Fg; Font = new Font("Segoe UI", 10); TopMost = true;
+        Ui.Frame(this); Text = L.T("Azizx PC Monitor sozlamalari"); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(SideW + PageW, 604); TopMost = true;
+        side = new Panel { BackColor = Ui.Side }; side.SetBounds(0, 0, SideW, 604); Controls.Add(side);
+        var logo = new PictureBox { Image = Ui.Icon(24).ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom }; logo.SetBounds(14, 17, 24, 24); side.Controls.Add(logo);
+        var name = new Label { Text = "Azizx PC Monitor", Font = new Font("Segoe UI Semibold", 9.5f), TextAlign = ContentAlignment.MiddleLeft }; name.SetBounds(42, 16, SideW - 44, 26); side.Controls.Add(name);
+        title = new Label { Font = new Font("Segoe UI Semibold", 15) }; title.SetBounds(SideW + 17, 14, PageW - 30, 32); Controls.Add(title);
 
         AddPage("Ko'rsatkichlar"); Rows();
         AddPage("Ko'rinish"); Look();
         AddPage("Joyi"); Place();
         AddPage("O'yinlar"); GamesPage();
-        AddPage("Boshqa"); Other();
+        AddPage("Tayyor va profil"); Other();
         AddPage("Qurilma"); Device();
+        AddPage("Umumiy"); General();
 
-        var done = MakeButton("Tayyor", Close); done.SetBounds(20, 588, PageW - 40, 34); Controls.Add(done);
+        var cap = new Label { Text = L.T("Panel"), ForeColor = Muted, Font = new Font("Segoe UI", 9) }; cap.SetBounds(14, 466, 150, 20); side.Controls.Add(cap);
+        var hide = MakeButton("Yashirish", panel.Toggle); hide.SetBounds(12, 488, SideW - 24, 34); side.Controls.Add(hide);
+        var mini = MakeButton("Kichraytirish", panel.ToggleMini); mini.SetBounds(12, 528, SideW - 24, 34); side.Controls.Add(mini);
+        Action state = () => { hide.Text = L.T(panel.UserHidden ? "Ko'rsatish" : "Yashirish"); mini.Text = L.T(App.Cfg.Mini ? "Kattalashtirish" : "Kichraytirish"); };
+        panel.StateChanged = state; state();
+        var done = MakeButton("Tayyor", Close); done.BackColor = Ui.On; done.SetBounds(SideW + PageW - 150, 556, 130, 34); Controls.Add(done);
         Reload(); OpenPage(0);
-        Shown += (s, e) => { panel.SetEditing(true); Activate(); };
+        Shown += (s, e) => { panel.SetEditing(true); Activate(); TopMost = false; };
+        Resize += (s, e) => { if (IsHandleCreated && Visible) panel.SetEditing(WindowState != FormWindowState.Minimized); }; // minimised: clicks go through the panel again
         Action other = () => Reload(); panel.ProfileChanged = other;
-        FormClosed += (s, e) => { panel.ProfileChanged = () => { }; Cfg.Save(panel.Slot); panel.SetEditing(false); };
+        FormClosed += (s, e) => { panel.ProfileChanged = panel.StateChanged = () => { }; Cfg.Save(panel.Slot); panel.SetEditing(false); };
     }
 
     void Rows()
     {
         Hint("Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.", 8);
-        list = new CheckedListBox { BackColor = Btn, ForeColor = Fg, BorderStyle = BorderStyle.None, CheckOnClick = true, IntegralHeight = false, AccessibleName = "Ko'rsatkichlar ro'yxati" };
+        list = new CheckedListBox { BackColor = Btn, ForeColor = Fg, BorderStyle = BorderStyle.None, CheckOnClick = true, IntegralHeight = false, AccessibleName = L.T("Ko'rsatkichlar ro'yxati") }; Ui.DarkScroll(list);
         Put(list, 20, 36, 340, 290);
         list.ItemCheck += (s, e) => { if (!loading) BeginInvoke(new Action(ReadList)); }; // the new state is only visible after the event
         AddButton("\u25B2", 370, 36, 50, () => MoveRow(-1), "Yuqoriga"); AddButton("\u25BC", 370, 76, 50, () => MoveRow(1), "Pastga");
         refresh.Add(FillList);
-        Check("Harorat", 20, 336, 110, () => Cfg.Temps, v => Cfg.Temps = v);
-        Check("\u00B0F da", 140, 336, 90, () => Cfg.Fahrenheit, v => Cfg.Fahrenheit = v);
+        Check("Harorat", 20, 336, 128, () => Cfg.Temps, v => Cfg.Temps = v);
+        Check("\u00B0F da", 152, 336, 84, () => Cfg.Fahrenheit, v => Cfg.Fahrenheit = v);
         Check("Nomlari (GPU, CPU...)", 240, 336, 190, () => Cfg.Labels, v => Cfg.Labels = v);
         Combo("RAM va VRAM", 372, new[] { "Bo'sh qolgani (GB)", "Band bo'lgani (GB)", "Band bo'lgani (%)" }, () => Cfg.MemMode, v => Cfg.MemMode = v);
         Check("Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)", 20, 406, 400, () => Cfg.Alerts, v => Cfg.Alerts = v);
     }
-    class Entry { public Metric M; public string Note = ""; public override string ToString() { return M.Name + Note; } }
+    class Entry { public Metric M; public string Note = ""; public override string ToString() { return M.Title + Note; } }
     void FillList()
     {
         var shown = Cfg.Shown(); list.Items.Clear();
-        foreach (var m in shown) list.Items.Add(new Entry { M = m, Note = panel.Missing(m) ? " (bu kompyuterda yo'q)" : "" }, true);
+        foreach (var m in shown) list.Items.Add(new Entry { M = m, Note = panel.Missing(m) ? L.T(" (bu kompyuterda yo'q)") : "" }, true);
         foreach (var m in Metric.All.Except(shown)) list.Items.Add(new Entry { M = m }, false);
         list.TopIndex = 0;
     }
@@ -1013,9 +1047,9 @@ class SettingsWindow : Form
         Slider("Yozuv shaffofligi", 186, 0, 80, "%", () => 100 - Cfg.TextOpacity, v => Cfg.TextOpacity = 100 - v);
         Slider("Burchak yumaloqligi", 222, 0, 24, "", () => Cfg.Radius, v => Cfg.Radius = v);
         Slider("Qatorlar orasi", 258, 0, 20, "", () => Cfg.Spacing, v => Cfg.Spacing = v);
-        Check("Qalin yozuv", 20, 294, 120, () => Cfg.Bold, v => Cfg.Bold = v);
-        Check("Yozuv konturi", 150, 294, 130, () => Cfg.Outline, v => Cfg.Outline = v);
-        Check("Mini grafik", 290, 294, 120, () => Cfg.Graph, v => Cfg.Graph = v);
+        Check("Qalin yozuv", 20, 294, 128, () => Cfg.Bold, v => Cfg.Bold = v);
+        Check("Yozuv konturi", 150, 294, 142, () => Cfg.Outline, v => Cfg.Outline = v);
+        Check("Mini grafik", 298, 294, 128, () => Cfg.Graph, v => Cfg.Graph = v);
         Combo("Rang mavzusi", 330, new[] { "Tanla...", "Qora", "Oq", "Yuqori kontrast", "Yashil neon", "Pushti", "Fonsiz" }, () => 0, v =>
         {
             if (v == 0) return;
@@ -1044,7 +1078,8 @@ class SettingsWindow : Form
         for (int i = 0; i < 9; i++) { int n = i + 1; AddButton(names[i], 20 + i % 3 * 135, 44 + i / 3 * 48, 130, () => { Cfg.Custom = false; Cfg.Anchor = n; Changed(); }, hints[i]); }
         AddButton("Avtomatik (brauzer tugmalarini yopmaydi)", 20, 196, 400, () => { Cfg.Custom = false; Cfg.Anchor = 0; Changed(); });
         Check("Faqat to'liq ekran o'yin yoki video paytida ko'rinsin", 20, 244, 400, () => Cfg.OnlyGames, v => Cfg.OnlyGames = v);
-        Hint("Bu oyna ochiq turganda panel doim ko'rinadi.", 272);
+        Hint("Bu oyna ochiq turganda panel baribir ko'rinadi.", 272);
+        Hint("Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.", 302);
     }
 
     void Other()
@@ -1064,20 +1099,28 @@ class SettingsWindow : Form
         Slider("Qizil rang, harorat", 316, 40, 110, "\u00B0", () => Cfg.HotTemp, v => Cfg.HotTemp = v);
         Label keys = null;
         Check("Tezkor tugmalar", 20, 356, 400, () => Cfg.Hotkeys, v => { Cfg.Hotkeys = v; panel.Apply(); keys.Text = KeysText(); });
-        keys = Hint("", 382); refresh.Add(() => keys.Text = KeysText());
-        var auto = new CheckBox { Text = "Kompyuter yonganda o'zi ishga tushsin" }; Put(auto, 20, 412, 400, 26);
+        keys = Hint("", 384); keys.Height = 40; refresh.Add(() => keys.Text = KeysText());
+    }
+    void General()
+    {
+        Combo("Til", 8, new[] { "Windows tiliga qarab", "O'zbekcha", "English" }, () => App.Cfg.Language, v => { App.Cfg.Language = v; App.Save(); L.Use(v); BeginInvoke(Again); });
+        Combo("Oyna rangi", 44, new[] { "Windows'ga qarab", "Qora", "Oq" }, () => App.Cfg.Theme, v => { App.Cfg.Theme = v; App.Save(); BeginInvoke(Again); });
+        var auto = new Switch { Text = L.T("Kompyuter yonganda o'zi ishga tushsin") }; Put(auto, 20, 88, 400, 26);
         bool ready = false; var mine = page;
         mine.VisibleChanged += (s, e) => { if (mine.Visible && !ready) { auto.Checked = AutoStart.Get(); ready = true; } }; // asked only when this page is opened
         auto.CheckedChanged += (s, e) => { if (ready) AutoStart.Set(auto.Checked); };
-        AddButton("Hammasini boshlang'ich holatga qaytarish", 20, 446, 400, () => { panel.Cfg = new Settings(); Reload(); Changed(); });
+        AddButton("Hammasini boshlang'ich holatga qaytarish", 20, 222, 400, () => { panel.Cfg = new Settings(); Reload(); Changed(); });
+        Check("Yangi versiya chiqsa xabar bersin", 20, 122, 400, () => App.Cfg.Updates, v => { App.Cfg.Updates = v; App.Save(); });
+        var news = AddButton("", 20, 160, 400, Updates.Open);
+        refresh.Add(() => news.Text = Updates.Newer == "" ? L.F("Versiya {0}, yuklab olish sahifasi", Updates.Mine.ToString(3)) : L.F("Yangi versiya {0} chiqdi, yuklab olish", Updates.Newer));
     }
     void GamesPage()
     {
         Check("O'yin ochilib-yopilganini o'zi sezsin", 20, 8, 400, () => App.Cfg.Watch, v => { App.Cfg.Watch = v; App.Save(); });
-        Check("O'yin yopilganda hisobot chiqarsin (vaqt, FPS, harorat)", 20, 36, 410, () => App.Cfg.Report, v => { App.Cfg.Report = v; App.Save(); });
+        Check("O'yin yopilganda hisobot chiqarsin", 20, 36, 410, () => App.Cfg.Report, v => { App.Cfg.Report = v; App.Save(); });
         AddButton("O'yinlar tarixi", 20, 72, 195, () => new HistoryWindow().Show());
         Hint("Alohida o'yin sozlamasi", 122);
-        var pick = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Btn, ForeColor = Fg, AccessibleName = "O'yin" }; Put(pick, 20, 146, 400, 28);
+        var pick = new Drop { AccessibleName = L.T("O'yin") }; Put(pick, 20, 146, 400, 28);
         ComboBox kind = null, profile = null; bool filling = false;
         Action show = () => { filling = true; bool on = pick.SelectedItem != null; kind.Enabled = profile.Enabled = on; var r = App.Rule((string)pick.SelectedItem ?? ""); kind.SelectedIndex = r.Kind; profile.SelectedIndex = r.Profile; filling = false; };
         Action<string> fill = want =>
@@ -1092,47 +1135,45 @@ class SettingsWindow : Form
         pick.SelectedIndexChanged += (s, e) => { if (!filling) show(); };
         AddButton("Ro'yxatga o'yin qo'shish (.exe)", 20, 258, 400, () =>
         {
-            using (var d = new OpenFileDialog { Filter = "Dastur (*.exe)|*.exe", DereferenceLinks = true })
+            using (var d = new OpenFileDialog { Filter = L.T("Dastur") + " (*.exe)|*.exe", DereferenceLinks = true })
                 if (d.ShowDialog(this) == DialogResult.OK) { string exe = Path.GetFileName(d.FileName).ToLowerInvariant(); var r = App.Rule(exe); r.Kind = 1; App.SetRule(r); panel.Games.Rejudge(); fill(exe); }
         });
-        Hint("Profillar \"Boshqa\" sahifasida saqlanadi. O'yin yopilsa eski ko'rinish qaytadi.", 300);
+        Hint("O'yin yopilsa eski ko'rinish qaytadi.", 300);
         fill(null);
     }
     ComboBox Choice(string name, int y, string[] items, Action changed)
     {
-        var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Btn, ForeColor = Fg, AccessibleName = name };
-        c.Items.AddRange(items); Put(new Label { Text = name }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
+        var c = new Drop { AccessibleName = L.T(name) };
+        c.Items.AddRange(items.Select(L.T).ToArray()); Put(new Label { Text = L.T(name) }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
         c.SelectedIndexChanged += (s, e) => changed();
         return c;
     }
     void Device()
     {
         var cards = panel.Sensors.GpuNames;
-        Combo("Videokarta", 8, new[] { "O'zi tanlasin" }.Concat(cards).ToArray(), () => Array.IndexOf(cards, App.Cfg.Gpu) + 1, v => { App.Cfg.Gpu = v == 0 ? "" : cards[v - 1]; App.Save(); panel.Sensors.GpuWish = App.Cfg.Gpu; });
+        Combo("Videokarta", 8, new[] { L.T("O'zi tanlasin") }.Concat(cards).ToArray(), () => Array.IndexOf(cards, App.Cfg.Gpu) + 1, v => { App.Cfg.Gpu = v == 0 ? "" : cards[v - 1]; App.Save(); panel.Sensors.GpuWish = App.Cfg.Gpu; });
         Field("Ping manzili", 44, () => App.Cfg.PingHost, v => { if (v.Length > 0 && v.IndexOfAny(new[] { ' ', '/', ':' }) < 0) App.Cfg.PingHost = v; });
         Field("1 kVt\u00B7soat narxi (so'm)", 78, () => Store.Text(App.Cfg.KwhPrice), v => { float f; if (float.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out f) && f >= 0) App.Cfg.KwhPrice = f; });
         Hint("Narx 0 bo'lsa, tok kVt\u00B7soatda ko'rinadi.", 110);
-        var screens = new[] { "Asosiy monitor", "Oldingi oyna turgan monitor" }.Concat(Screen.AllScreens.Select((s, i) => "Monitor " + (i + 1) + " (" + s.Bounds.Width + "x" + s.Bounds.Height + ")")).ToArray();
+        var screens = new[] { L.T("Asosiy monitor"), L.T("Oldingi oyna turgan monitor") }.Concat(Screen.AllScreens.Select((s, i) => "Monitor " + (i + 1) + " (" + s.Bounds.Width + "x" + s.Bounds.Height + ")")).ToArray();
         Combo("Panel monitori", 138, screens, () => App.Cfg.Screen < screens.Length ? App.Cfg.Screen : 0, v => { App.Cfg.Screen = v; App.Save(); Cfg.Custom = false; });
         Key("Yashirish tugmasi", 176, () => App.Cfg.KeyToggle, v => App.Cfg.KeyToggle = v);
-        Key("Sozlamalar tugmasi", 210, () => App.Cfg.KeySettings, v => App.Cfg.KeySettings = v);
-        Check("Qizil haroratdan oshsa ovoz bersin", 20, 246, 400, () => App.Cfg.Sound, v => { App.Cfg.Sound = v; App.Save(); });
-        Combo("CSV faylga yozish", 278, new[] { "Yozilmasin", "Doim", "Faqat o'yinda" }, () => App.Cfg.Csv, v => { App.Cfg.Csv = v; App.Save(); });
-        Hint("Fayllar: Hujjatlar\\PC Monitor", 308);
-        AddButton("Ko'rinishni faylga saqlash", 20, 336, 195, Export); AddButton("Fayldan yuklash", 225, 336, 195, Import);
-        Check("Yangi versiya chiqsa xabar bersin", 20, 382, 400, () => App.Cfg.Updates, v => { App.Cfg.Updates = v; App.Save(); });
-        var news = AddButton("", 20, 414, 400, Updates.Open);
-        refresh.Add(() => news.Text = Updates.Newer == "" ? "Versiya " + Updates.Mine.ToString(3) + ", yuklab olish sahifasi" : "Yangi versiya " + Updates.Newer + " chiqdi, yuklab olish");
+        Key("Kichraytirish tugmasi", 210, () => App.Cfg.KeyMini, v => App.Cfg.KeyMini = v);
+        Key("Sozlamalar tugmasi", 244, () => App.Cfg.KeySettings, v => App.Cfg.KeySettings = v);
+        Check("Qizil haroratdan oshsa ovoz bersin", 20, 282, 400, () => App.Cfg.Sound, v => { App.Cfg.Sound = v; App.Save(); });
+        Combo("CSV faylga yozish", 316, new[] { "Yozilmasin", "Doim", "Faqat o'yinda" }, () => App.Cfg.Csv, v => { App.Cfg.Csv = v; App.Save(); });
+        Hint("Fayllar: Hujjatlar\\PC Monitor", 348);
+        AddButton("Ko'rinishni faylga saqlash", 20, 380, 195, Export); AddButton("Fayldan yuklash", 225, 380, 195, Import);
     }
     void Key(string name, int y, Func<int> get, Action<int> set)
     {
-        var b = new KeyBox { AccessibleName = name }; Put(new Label { Text = name }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
+        var b = new KeyBox { AccessibleName = L.T(name) }; Put(new Label { Text = L.T(name) }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
         b.Picked = k => { set(k); App.Save(); Reload(); Changed(); }; refresh.Add(() => b.Text = HotKey.Name(get()));
     }
-    const string LookFile = "PC Monitor ko'rinishi (*.pcmonitor)|*.pcmonitor";
+    static string LookFile { get { return L.T("PC Monitor ko'rinishi (*.pcmonitor)|*.pcmonitor"); } }
     void Export()
     {
-        using (var d = new SaveFileDialog { Filter = LookFile, FileName = "ko'rinish.pcmonitor" })
+        using (var d = new SaveFileDialog { Filter = LookFile, FileName = L.T("ko'rinish") + ".pcmonitor" })
             if (d.ShowDialog(this) == DialogResult.OK) try { Store.Save(Cfg, d.FileName); } catch (Exception e) { MessageBox.Show(this, e.Message, Text); }
     }
     void Import()
@@ -1140,55 +1181,59 @@ class SettingsWindow : Form
         using (var d = new OpenFileDialog { Filter = LookFile })
         {
             if (d.ShowDialog(this) != DialogResult.OK) return;
-            if (new FileInfo(d.FileName).Length > 65536 || !File.ReadAllLines(d.FileName).Any(l => l.StartsWith("Items="))) { MessageBox.Show(this, "Bu fayl PC Monitor ko'rinishi emas.", Text); return; }
+            if (new FileInfo(d.FileName).Length > 65536 || !File.ReadAllLines(d.FileName).Any(l => l.StartsWith("Items="))) { MessageBox.Show(this, L.T("Bu fayl PC Monitor ko'rinishi emas."), Text); return; }
             var s = Settings.Load(d.FileName); s.X = Cfg.X; s.Y = Cfg.Y; s.Custom = Cfg.Custom; // the place on another person's screen means nothing here
             panel.Cfg = s; Reload(); Changed();
         }
     }
     void Field(string name, int y, Func<string> get, Action<string> set)
     {
-        var b = new TextBox { BackColor = Btn, ForeColor = Fg, BorderStyle = BorderStyle.FixedSingle, AccessibleName = name };
-        Put(new Label { Text = name }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
+        var b = new TextBox { BackColor = Btn, ForeColor = Fg, BorderStyle = BorderStyle.FixedSingle, AccessibleName = L.T(name) };
+        Put(new Label { Text = L.T(name) }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
         Action done = () => { set(b.Text.Trim()); App.Save(); b.Text = get(); };
         b.Leave += (s, e) => done(); b.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; done(); } };
         FormClosing += (s, e) => done(); refresh.Add(() => b.Text = get());
     }
-    string KeysText() { return panel.HotkeysFailed ? "Tugmalardan biri boshqa dasturda band, \"Qurilma\" sahifasida o'zgartir" : HotKey.Name(App.Cfg.KeyToggle) + ": yashirish, " + HotKey.Name(App.Cfg.KeySettings) + ": sozlamalar"; }
+    string KeysText() { return panel.HotkeysFailed ? L.T("Tugmalardan biri boshqa dasturda band, \"Qurilma\" sahifasida o'zgartir") : L.F("{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar", HotKey.Name(App.Cfg.KeyToggle), HotKey.Name(App.Cfg.KeyMini), HotKey.Name(App.Cfg.KeySettings)); }
     void Preset(int n) { panel.Cfg = Settings.Preset(n, Cfg); Reload(); Changed(); }
 
     // ---- building blocks
     void AddPage(string name)
     {
-        page = new Panel { Visible = false }; page.SetBounds(0, 92, PageW, 490); Controls.Add(page);
-        int n = pages.Count; var b = MakeButton(name, () => OpenPage(n)); b.SetBounds(20 + n % 3 * 135, 14 + n / 3 * 36, 130, 32); Controls.Add(b);
-        b.Font = new Font("Segoe UI", 9); pages.Add(new KeyValuePair<Button, Panel>(b, page));
+        page = new Panel { Visible = false }; page.SetBounds(SideW, 54, PageW, 496); Controls.Add(page);
+        int n = pages.Count; var b = (RoundButton)MakeButton(name, () => OpenPage(n)); b.Nav = true; b.BackColor = Ui.Side; b.SetBounds(8, 58 + n * 38, SideW - 16, 34); side.Controls.Add(b);
+        pages.Add(new KeyValuePair<Button, Panel>(b, page));
     }
-    public void OpenPage(int n) { for (int i = 0; i < pages.Count; i++) { pages[i].Value.Visible = i == n; pages[i].Key.BackColor = i == n ? On : Btn; } }
+    public void OpenPage(int n)
+    {
+        Page = n; title.Text = pages[n].Key.Text;
+        for (int i = 0; i < pages.Count; i++) { pages[i].Value.Visible = i == n; ((RoundButton)pages[i].Key).Picked = i == n; pages[i].Key.Invalidate(); }
+    }
     void Reload() { loading = true; foreach (var a in refresh) a(); loading = false; }
     void Changed() { if (loading) return; Cfg.Save(panel.Slot); panel.Apply(); }
     void Put(Control c, int x, int y, int w, int h) { c.SetBounds(x, y, w, h); page.Controls.Add(c); }
-    Label Hint(string s, int y) { var l = new Label { Text = s, ForeColor = Muted, Font = new Font("Segoe UI", 9) }; Put(l, 20, y, PageW - 24, 22); return l; }
+    Label Hint(string s, int y) { var l = new Label { Text = L.T(s), ForeColor = Muted, Font = new Font("Segoe UI", 9) }; Put(l, 20, y, PageW - 24, 22); return l; }
 
     void Slider(string name, int y, int min, int max, string unit, Func<int> get, Action<int> set)
     {
         var val = new Label { TextAlign = ContentAlignment.TopRight, ForeColor = Muted };
-        var t = new TrackBar { Minimum = min, Maximum = max, TickStyle = TickStyle.None, SmallChange = 1, LargeChange = Math.Max(1, (max - min) / 10), AutoSize = false, AccessibleName = name };
-        Put(new Label { Text = name }, 20, y + 2, 150, 24); Put(t, 168, y, 204, 30); Put(val, 372, y + 2, 48, 24);
+        var t = new Slide { Minimum = min, Maximum = max, TickStyle = TickStyle.None, SmallChange = 1, LargeChange = Math.Max(1, (max - min) / 10), AutoSize = false, AccessibleName = L.T(name) };
+        Put(new Label { Text = L.T(name) }, 20, y + 2, 150, 24); Put(t, 168, y, 204, 30); Put(val, 372, y + 2, 48, 24);
         t.ValueChanged += (s, e) => { val.Text = t.Value + unit; if (!loading) { set(t.Value); panel.Apply(); } };
         t.MouseUp += (s, e) => Changed(); t.KeyUp += (s, e) => Changed(); // save once per change, not per pixel
         refresh.Add(() => { t.Value = Math.Max(min, Math.Min(max, get())); val.Text = t.Value + unit; });
     }
     void Combo(string name, int y, string[] items, Func<int> get, Action<int> set)
     {
-        var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Btn, ForeColor = Fg, AccessibleName = name };
-        c.Items.AddRange(items);
-        Put(new Label { Text = name }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
+        var c = new Drop { AccessibleName = L.T(name) };
+        c.Items.AddRange(items.Select(L.T).ToArray());
+        Put(new Label { Text = L.T(name) }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
         c.SelectedIndexChanged += (s, e) => { if (!loading) { set(c.SelectedIndex); Changed(); } };
         refresh.Add(() => c.SelectedIndex = get());
     }
     void Check(string name, int x, int y, int w, Func<bool> get, Action<bool> set)
     {
-        var c = new CheckBox { Text = name };
+        var c = new Switch { Text = L.T(name) };
         Put(c, x, y, w, 26);
         c.CheckedChanged += (s, e) => { if (!loading) { set(c.Checked); Changed(); } };
         refresh.Add(() => c.Checked = get());
@@ -1196,7 +1241,7 @@ class SettingsWindow : Form
     static Button MakeButton(string name, Action a) { return Ui.Button(name, a); }
     Button AddButton(string name, int x, int y, int w, Action a, string hint = null)
     {
-        var b = MakeButton(name, a); if (hint != null) b.AccessibleName = hint;
+        var b = MakeButton(name, a); if (hint != null) b.AccessibleName = L.T(hint);
         Put(b, x, y, w, 34); return b;
     }
     void Pick(Color now, Action<Color> set)
@@ -1210,6 +1255,13 @@ static class Program
 {
     const string EventName = "Local\\PCMonitorSettings";
     static SettingsWindow open;
+    static void Show(Overlay win, int page, Point? at)
+    {
+        var w = open = new SettingsWindow(win); w.FormClosed += (s, e) => { if (open == w) open = null; };
+        w.Again = () => { var p = w.Location; int n = w.Page; w.Close(); Show(win, n, p); };
+        w.OpenPage(page); if (at != null) { w.StartPosition = FormStartPosition.Manual; w.Location = at.Value; }
+        w.Show();
+    }
 
     [STAThread]
     static void Main()
@@ -1236,26 +1288,26 @@ static class Program
             var win = new Overlay();
             Action settings = () =>
             {
-                if (open != null) { open.Activate(); return; }
-                open = new SettingsWindow(win); open.FormClosed += (s, e) => open = null; open.Show();
+                if (open != null) { if (open.WindowState == FormWindowState.Minimized) open.WindowState = FormWindowState.Normal; open.Activate(); return; }
+                Show(win, 0, null);
             };
-            Action toggle = win.Toggle; win.OpenSettings = settings;
+            win.OpenSettings = settings;
             var menu = new ContextMenu();
-            menu.MenuItems.Add("Sozlamalar", (s, e) => settings());
-            menu.MenuItems.Add("O'yinlar tarixi", (s, e) => new HistoryWindow().Show());
-            menu.MenuItems.Add("Ko'rsatish / yashirish", (s, e) => toggle());
-            menu.MenuItems.Add("O'chirish", (s, e) => Application.Exit());
-            var bmp = new Bitmap(16, 16);
-            using (var gr = Graphics.FromImage(bmp))
+            Action fill = () =>
             {
-                gr.Clear(Color.FromArgb(16, 19, 24));
-                gr.FillRectangle(Brushes.White, 2, 8, 3, 6); gr.FillRectangle(Brushes.White, 7, 4, 3, 10); gr.FillRectangle(Brushes.White, 12, 6, 2, 8);
-            }
-            var tray = new NotifyIcon { Icon = Icon.FromHandle(bmp.GetHicon()), Text = "PC Monitor", ContextMenu = menu, Visible = true };
+                menu.MenuItems.Clear();
+                menu.MenuItems.Add(L.T("Sozlamalar"), (s, e) => settings());
+                menu.MenuItems.Add(L.T(win.UserHidden ? "Panelni ko'rsatish" : "Panelni yashirish"), (s, e) => win.Toggle());
+                menu.MenuItems.Add(L.T(App.Cfg.Mini ? "Panelni kattalashtirish" : "Panelni kichraytirish"), (s, e) => win.ToggleMini());
+                menu.MenuItems.Add(L.T("O'yinlar tarixi"), (s, e) => new HistoryWindow().Show());
+                menu.MenuItems.Add("-"); menu.MenuItems.Add(L.T("Dasturdan chiqish"), (s, e) => Application.Exit());
+            };
+            fill(); menu.Popup += (s, e) => fill(); // the texts follow the state and the language
+            var tray = new NotifyIcon { Icon = Ui.Icon(16), Text = "Azizx PC Monitor", ContextMenu = menu, Visible = true };
             tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) settings(); };
             tray.BalloonTipClicked += (s, e) => Updates.Open();
             win.Show();
-            Updates.Watch(() => win.BeginInvoke(new Action(() => tray.ShowBalloonTip(10000, "PC Monitor", "Yangi versiya " + Updates.Newer + " chiqdi. Yuklab olish uchun bosing.", ToolTipIcon.Info))));
+            Updates.Watch(() => win.BeginInvoke(new Action(() => tray.ShowBalloonTip(10000, "Azizx PC Monitor", L.F("Yangi versiya {0} chiqdi. Yuklab olish uchun bosing.", Updates.Newer), ToolTipIcon.Info))));
             if (fresh) new WelcomeWindow(win, AutoStart.Get()).Show();
             new Thread(() => { while (true) { ev.WaitOne(); win.BeginInvoke(settings); } }, 262144) { IsBackground = true }.Start();
             Application.Run();

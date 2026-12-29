@@ -21,7 +21,8 @@ $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBat
 Register-ScheduledTask -TaskName 'PC Monitor' -Action $a -Trigger $t -Principal $p -Settings $s -Force | Out-Null
 # precompile to native code: less memory and a faster start; harmless if it fails
 Push-Location $to; & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\ngen.exe" install PCMonitor.exe /silent | Out-Null; Pop-Location
-$l = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:ProgramData\Microsoft\Windows\Start Menu\Programs\PC Monitor.lnk")
+$l = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Azizx PC Monitor.lnk")
 $l.TargetPath = "$to\PCMonitor.exe"; $l.WorkingDirectory = $to; $l.Save()
+Remove-Item "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\PC Monitor.lnk" -ErrorAction SilentlyContinue
 Start-ScheduledTask -TaskName 'PC Monitor'
-Write-Host 'PC Monitor installed and started.'
+Write-Host 'Azizx PC Monitor installed and started.'
