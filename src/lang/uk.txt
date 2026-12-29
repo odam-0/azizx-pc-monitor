@@ -321,3 +321,12 @@ Tavsiya etilgan sozlamalarni qo'yaymi?	Увімкнути рекомендова
 O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	Один рядок вгорі праворуч: RAM, FPS, відеопам'ять, вати й швидкість інтернету. Змінити можна будь-коли.
 Ha, qo'y	Так, увімкнути
 Yo'q, o'zim tanlayman	Ні, виберу самостійно
+Xato bo'lsa, hisobot yuborilsinmi?	Надсилати звіт у разі помилки?
+Yuboriladi: xato matni, dastur va Windows versiyasi.	Надсилається: текст помилки, версія програми та Windows.
+Yuborilmaydi: isming, fayllar, o'yinlar ro'yxati, ekran rasmi.	Не надсилається: ім'я, файли, список ігор, знімки екрана.
+Keyin "Umumiy" sahifasida o'zgartirsa bo'ladi.	Це можна змінити на сторінці «Загальні».
+Shartlar va maxfiylik	Умови та конфіденційність
+Ha, yubor	Так, надсилати
+Yo'q, yuborma	Ні, не надсилати
+Xato hisobotini yuborish	Надсилати звіти про помилки
+O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin "Ha" desangiz yuboriladi.	Встановлюючи програму, ви приймаєте умови використання. Звіти про помилки надсилаються, лише якщо згодом відповісти «Так».

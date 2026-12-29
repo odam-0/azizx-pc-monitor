@@ -115,6 +115,11 @@ The program is written in C# 5 on WinForms, in `src`. The panel is a layered win
 is redrawn about once a second. NVIDIA data comes from `nvml.dll`; other cards, CPU and
 fan sensors come from LibreHardwareMonitorLib. FPS comes from a hidden PresentMon process that follows the window in front.
 
+## Terms and privacy
+
+By downloading or installing you accept the [terms of use](TERMS.md). The program can send the author a report when an error happens. It asks
+first and sends nothing until you say yes. A report has no name, no files and no paths; [PRIVACY.md](PRIVACY.md) lists what is in it.
+
 ## License
 
 [MIT](LICENSE). Third-party parts are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

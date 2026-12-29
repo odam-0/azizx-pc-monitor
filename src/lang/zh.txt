@@ -321,3 +321,12 @@ Tavsiya etilgan sozlamalarni qo'yaymi?	使用推荐设置吗？
 O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	右上角一行：内存、FPS、显存、功耗和网速。随时可以更改。
 Ha, qo'y	好，使用
 Yo'q, o'zim tanlayman	不，我自己选
+Xato bo'lsa, hisobot yuborilsinmi?	出错时发送报告吗？
+Yuboriladi: xato matni, dastur va Windows versiyasi.	会发送：错误内容、程序版本和 Windows 版本。
+Yuborilmaydi: isming, fayllar, o'yinlar ro'yxati, ekran rasmi.	不会发送：姓名、文件、游戏列表、屏幕截图。
+Keyin "Umumiy" sahifasida o'zgartirsa bo'ladi.	以后可在“常规”页面更改。
+Shartlar va maxfiylik	条款与隐私
+Ha, yubor	是，发送
+Yo'q, yuborma	否，不发送
+Xato hisobotini yuborish	发送错误报告
+O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin "Ha" desangiz yuboriladi.	安装即表示您接受使用条款。只有您之后选择“是”，才会发送错误报告。

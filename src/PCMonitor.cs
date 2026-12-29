@@ -98,6 +98,7 @@ static class Log
         {
             if (!seen.Add(key)) return;
             try { File.AppendAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "error.log"), DateTime.Now + " " + key + ": " + msg + Environment.NewLine); } catch { }
+            var e = msg as Exception; if (e != null) Bugs.Error(e);
         }
     }
 }
@@ -1188,13 +1189,15 @@ class SettingsWindow : Form
         mine.VisibleChanged += (s, e) => { if (mine.Visible && !ready) { auto.Checked = AutoStart.Get(); ready = true; } }; // asked only when this page is opened
         auto.CheckedChanged += (s, e) => { if (ready) AutoStart.Set(auto.Checked); };
         Check("Yangi versiya chiqsa xabar bersin", X, 110, W, () => App.Cfg.Updates, v => { App.Cfg.Updates = v; App.Save(); });
-        Check("Tezkor tugmalar", X, 158, W, () => Cfg.Hotkeys, v => Cfg.Hotkeys = v);
-        var keys = new[] { Key("Yashirish tugmasi", 192, () => App.Cfg.KeyToggle, v => App.Cfg.KeyToggle = v), Key("Kichraytirish tugmasi", 226, () => App.Cfg.KeyMini, v => App.Cfg.KeyMini = v), Key("Sozlamalar tugmasi", 260, () => App.Cfg.KeySettings, v => App.Cfg.KeySettings = v) };
-        var how = Hint("", 294); how.Height = 36;
+        Check("Xato hisobotini yuborish", X, 142, W, () => App.Cfg.Bugs == 1, Bugs.Allow);
+        Check("Tezkor tugmalar", X, 182, W, () => Cfg.Hotkeys, v => Cfg.Hotkeys = v);
+        var keys = new[] { Key("Yashirish tugmasi", 214, () => App.Cfg.KeyToggle, v => App.Cfg.KeyToggle = v), Key("Kichraytirish tugmasi", 248, () => App.Cfg.KeyMini, v => App.Cfg.KeyMini = v), Key("Sozlamalar tugmasi", 282, () => App.Cfg.KeySettings, v => App.Cfg.KeySettings = v) };
+        var how = Hint("", 316); how.Height = 36;
         sync.Add(() => { foreach (var k in keys) k.Enabled = Cfg.Hotkeys; how.Text = L.T(panel.HotkeysFailed ? "Tugmalardan biri boshqa dasturda band, boshqasini tanla." : "Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi."); how.ForeColor = panel.HotkeysFailed ? Ui.Bad : Muted; });
-        var news = AddButton("", X, 352, W, Updates.Open);
+        var news = AddButton("", X, 360, W, Updates.Open);
         refresh.Add(() => news.Text = Updates.Newer == "" ? L.F("Versiya {0}, yuklab olish sahifasi", Updates.Mine.ToString(3)) : L.F("Yangi versiya {0} chiqdi, yuklab olish", Updates.Newer));
-        AddButton("Tavsiya etilgan holatga qaytarish", X, 392, W, () => { KeepOwn(); panel.Cfg = Settings.Recommended(); Reload(); Changed(); });
+        AddButton("Shartlar va maxfiylik", X, 440, W, () => Updates.Open(Bugs.Terms));
+        AddButton("Tavsiya etilgan holatga qaytarish", X, 400, W, () => { KeepOwn(); panel.Cfg = Settings.Recommended(); Reload(); Changed(); });
     }
     void GamesPage()
     {
@@ -1363,7 +1366,7 @@ static class Program
         using (ev = new EventWaitHandle(false, EventResetMode.AutoReset, EventName, out first, sec))
         {
             if (!first) return;
-            Application.EnableVisualStyles(); App.Load();
+            Application.EnableVisualStyles(); App.Load(); Bugs.Watch();
             bool fresh = !Settings.Exists(0);
             var win = new Overlay(); if (fresh) win.Cfg = Settings.Recommended(); // shown behind the question
             Action settings = () =>
@@ -1388,7 +1391,8 @@ static class Program
             tray.BalloonTipClicked += (s, e) => Updates.Open();
             win.Show();
             Updates.Watch(() => win.BeginInvoke(new Action(() => tray.ShowBalloonTip(10000, "Azizx PC Monitor", L.F("Yangi versiya {0} chiqdi. Yuklab olish uchun bosing.", Updates.Newer), ToolTipIcon.Info))));
-            if (fresh) new WelcomeWindow(win, AutoStart.Get()).Show();
+            Action ask = () => { if (App.Cfg.Bugs == 0) new ReportQuestion().Show(); };
+            if (fresh) { var hello = new WelcomeWindow(win, AutoStart.Get()); hello.FormClosed += (s, e) => ask(); hello.Show(); } else ask();
             new Thread(() => { while (true) { ev.WaitOne(); win.BeginInvoke(settings); } }, 262144) { IsBackground = true }.Start();
             Application.Run();
             win.StopSensors(); tray.Dispose();

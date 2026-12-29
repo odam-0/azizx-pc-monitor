@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 - 2026-12-30
+- Error reports to the author. The program asks once and sends nothing without a yes; the switch is under General
+- [Terms of use](TERMS.md) and [privacy](PRIVACY.md), linked from the setup and from General
+
 ## 1.4.0 - 2026-12-30
 - Settings have a page for colours: themes drawn in their own colours, the four single colours with their codes, and what "Follow the screen" does to them
 - Colour picker with a saturation and brightness field, a hue strip, a HEX field, preset and recent colours. The panel shows the colour while you pick; Cancel brings the old one back

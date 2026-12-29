@@ -321,3 +321,12 @@ Tavsiya etilgan sozlamalarni qo'yaymi?	おすすめ設定を使いますか？
 O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	右上に 1 行：RAM、FPS、ビデオメモリ、電力、ネット速度。いつでも変更できます。
 Ha, qo'y	はい、使う
 Yo'q, o'zim tanlayman	いいえ、自分で選ぶ
+Xato bo'lsa, hisobot yuborilsinmi?	エラー時にレポートを送信しますか？
+Yuboriladi: xato matni, dastur va Windows versiyasi.	送信する内容：エラー、プログラムと Windows のバージョン。
+Yuborilmaydi: isming, fayllar, o'yinlar ro'yxati, ekran rasmi.	送信しない内容：名前、ファイル、ゲーム一覧、画面の画像。
+Keyin "Umumiy" sahifasida o'zgartirsa bo'ladi.	後から「全般」ページで変更できます。
+Shartlar va maxfiylik	利用条件とプライバシー
+Ha, yubor	はい、送信する
+Yo'q, yuborma	いいえ、送信しない
+Xato hisobotini yuborish	エラーレポートを送信
+O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin "Ha" desangiz yuboriladi.	インストールすると利用条件に同意したことになります。エラーレポートは、後で「はい」を選んだ場合にのみ送信されます。

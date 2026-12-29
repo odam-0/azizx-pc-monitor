@@ -13,8 +13,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Azizx PC Monitor")]
 [assembly: AssemblyProduct("Azizx PC Monitor")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 // Beeps when a chip stays too hot: after 10 seconds, then once a minute.
 class HeatAlarm
@@ -89,7 +89,8 @@ static class Updates
         }, 262144) { IsBackground = true }.Start();
     }
     // Through Explorer, so the browser does not inherit administrator rights.
-    public static void Open() { try { Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + Page + "\""); } catch (Exception e) { Log.Once("open", e); } }
+    public static void Open() { Open(Page); }
+    public static void Open(string page) { try { Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + page + "\""); } catch (Exception e) { Log.Once("open", e); } }
 }
 
 static class HotKey

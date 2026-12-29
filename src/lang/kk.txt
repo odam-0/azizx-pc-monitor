@@ -321,3 +321,12 @@ Tavsiya etilgan sozlamalarni qo'yaymi?	Ұсынылған баптаулар қ�
 O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	Жоғарғы оң жақта бір қатар: RAM, FPS, бейнежад, ватт және интернет жылдамдығы. Кез келген уақытта өзгертуге болады.
 Ha, qo'y	Иә, қойылсын
 Yo'q, o'zim tanlayman	Жоқ, өзім таңдаймын
+Xato bo'lsa, hisobot yuborilsinmi?	Қате болса, есеп жіберілсін бе?
+Yuboriladi: xato matni, dastur va Windows versiyasi.	Жіберіледі: қате мәтіні, бағдарлама мен Windows нұсқасы.
+Yuborilmaydi: isming, fayllar, o'yinlar ro'yxati, ekran rasmi.	Жіберілмейді: атыңыз, файлдар, ойындар тізімі, экран суреті.
+Keyin "Umumiy" sahifasida o'zgartirsa bo'ladi.	Мұны кейін «Жалпы» бетінде өзгертуге болады.
+Shartlar va maxfiylik	Шарттар және құпиялық
+Ha, yubor	Иә, жіберу
+Yo'q, yuborma	Жоқ, жібермеу
+Xato hisobotini yuborish	Қате туралы есеп жіберу
+O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin "Ha" desangiz yuboriladi.	Орнату арқылы пайдалану шарттарын қабылдайсыз. Қате туралы есеп кейін «Иә» десеңіз ғана жіберіледі.

@@ -19,7 +19,7 @@ static class Smoke
     {
         Native.SetProcessDPIAware(); Console.OutputEncoding = System.Text.Encoding.UTF8; // first of all, like the program itself
         Store.Dir = Path.Combine(Path.GetTempPath(), "pcmonitor-test"); if (Directory.Exists(Store.Dir)) Directory.Delete(Store.Dir, true);
-        Names(); Extras(); Tools(); Games(); Colours(); Windows(); Laptop();
+        Names(); Extras(); Tools(); Games(); Colours(); Windows(); Laptop(); Reports();
         if (args.Length == 0) Live(); // "windows": only the checks, for a run at another screen scale
         Console.WriteLine(bad == 0 ? "ALL OK" : bad + " FAILED");
         return bad;
@@ -158,7 +158,7 @@ static class Smoke
             L.Use(lang); App.Cfg.Theme = 1 + (lang + 1) % 2; string to = "-" + L.Codes[lang]; sheetX = 0; sheetY = (lang - 1) * 650; // dark and light by turns
             for (int i = 0; i < 8; i++) { int n = i; var w = new SettingsWindow(panel); w.OpenPage(n); Shot(w, "settings" + n + to); }
             App.Cfg.Recent = "1F6FD0,FF8A3D,C6F06A"; Shot(new ColorPicker(L.T("Fon rangi"), System.Drawing.Color.FromArgb(0x1F, 0x6F, 0xD0), c => { }), "picker" + to);
-            Shot(new ReportWindow(r, false, s => { }, () => { }), "report" + to); Shot(new WelcomeWindow(panel, true), "question" + to); var more = new WelcomeWindow(panel, true); Shot(more, "welcome" + to, more.Choose);
+            Shot(new ReportWindow(r, false, s => { }, () => { }), "report" + to); Shot(new WelcomeWindow(panel, true), "question" + to); Shot(new ReportQuestion(), "consent" + to); App.Cfg.Bugs = 0; var more = new WelcomeWindow(panel, true); Shot(more, "welcome" + to, more.Choose);
         }
         Look(panel);
         Is("every text fits: " + string.Join(" / ", Fit.Clipped), Fit.Clipped.Count == 0);
@@ -171,6 +171,7 @@ static class Smoke
             // the setup window, with the sizes from Setup.cs
             foreach (var t in d.Values.Where(x => x.Contains("pawnio.eu"))) Fit.Choose(t, Fit.F("Segoe UI", 9), Px(402, 56), true);
             foreach (var t in new[] { "Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi.", "GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi." }) Fit.Choose(L.T(t), Fit.F("Segoe UI", 10), Px(420, 44), true);
+            Fit.Choose(L.T("O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin \"Ha\" desangiz yuboriladi."), Fit.F("Segoe UI", 9), Px(420, 40), true);
         }
         Is("all languages have all texts", whole); Is("setup texts fit: " + string.Join(" / ", Fit.Clipped), Fit.Clipped.Count == 0);
         var fine = panel.Sensors.GpuNames.Concat(L.Names).Concat(new[] { "Segoe UI", "Consolas", "Arial", "Verdana", "Tahoma", "Calibri", "Cascadia Mono", "Bahnschrift", "Georgia", "Impact", "Azizx PC Monitor" }).ToArray();
@@ -217,6 +218,20 @@ static class Smoke
         panel.Cfg.Custom = false; panel.Cfg.Anchor = 3; var place = new SettingsWindow(panel); place.OpenPage(3); Shot(place, "place", () => { Click(place, "Bottom left"); Is("a click on a place", panel.Cfg.Anchor == 7 && All(place).OfType<Option>().Count(x => x.Look == Option.Kind.Spot && x.Picked) == 1); });
         shot("look", new Settings { Graph = true }, w => { }); shot("look-grid", Settings.Preset(3, new Settings()), w => { }); shot("look-line", Settings.Recommended(), w => { }); shot("look-big", new Settings { Scale = 300 }, w => { });
         panel.Cfg = new Settings(); panel.Apply();
+    }
+
+    // Error reports: nothing without a yes, nothing about the user, and a crash without internet is sent later.
+    static void Reports()
+    {
+        var got = new List<string>(); bool net = true; var web = Bugs.Post; Bugs.Post = b => { lock (got) got.Add(b); return net; }; Func<int> count = () => { Thread.Sleep(150); lock (got) return got.Count; }; string kept = Store.At("crash.txt");
+        Exception bug = null; try { try { File.ReadAllText(@"C:\Users\Olimjon Karimov\My Games\save.txt"); } catch (Exception e) { throw new InvalidOperationException("dota2.exe of " + Environment.UserName + " on " + Environment.MachineName + " me@mail.com 192.168.1.5 \"secret name\"", e); } } catch (Exception e) { bug = e; }
+        foreach (int no in new[] { 0, 2 }) { App.Cfg.Bugs = no; Log.Once("test-no" + no, bug); Bugs.Crash(bug); Bugs.Start().Join(); } Is("no reports without permission", count() == 0 && !File.Exists(kept));
+        Bugs.Allow(true); Log.Once("test-yes", bug); Is("an error is reported", count() == 1); string text = got[0]; Console.WriteLine(text);
+        Is("a report has nothing personal", !new[] { "Olimjon", "Karimov", "Games", "dota2", "mail.com", "192.168", "secret", Environment.UserName, Environment.MachineName }.Any(x => text.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0) && text.Contains("InvalidOperationException") && text.Contains("\"stack\":\"   "));
+        Log.Once("test-text", "only a remark"); Log.Once("test-web", new System.Net.WebException("offline")); Is("remarks and a missing connection are not reported", count() == 1);
+        net = false; Bugs.Crash(bug); Is("a crash is kept while there is no internet", count() == 2 && File.Exists(kept)); net = true; Bugs.Start().Join(); Is("it is sent at the next start", count() == 3 && got[2].Contains("\"crash\":true") && !File.Exists(kept));
+        net = false; Bugs.Crash(bug); Bugs.Allow(false); Is("switching reports off deletes a kept one", !File.Exists(kept)); net = true; Bugs.Allow(true); for (int i = 0; i < 20; i++) Log.Once("test-many" + i, bug); Is("at most five errors in one run", count() == 8);
+        File.WriteAllText("bug.json", text); App.Cfg.Bugs = 0; Bugs.Post = web;
     }
 
     // A laptop and other video cards cannot be tested on this PC; this feeds the panel what they would report.

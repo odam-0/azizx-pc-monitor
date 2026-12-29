@@ -15,8 +15,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Azizx PC Monitor Setup")]
 [assembly: AssemblyProduct("Azizx PC Monitor")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 // One file that installs, updates and removes PC Monitor. The program itself is inside as payload.zip.
 //   PCMonitor-Setup.exe                 window
@@ -158,7 +158,7 @@ class SetupWindow : Form
     {
         Fit.Grow(this);
         Text = L.T(remove ? "Azizx PC Monitor'ni o'chirish" : "Azizx PC Monitor o'rnatish"); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Bg; ForeColor = Fg; Font = Fit.F("Segoe UI", 10); ClientSize = new Size(460, remove ? 210 : 370);
+        BackColor = Bg; ForeColor = Fg; Font = Fit.F("Segoe UI", 10); ClientSize = new Size(460, remove ? 210 : 420);
         Put(new Label { Text = "Azizx PC Monitor " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3), Font = Fit.F("Segoe UI Semibold", 15) }, 17, 14, 426, 32);
         Put(new Label { ForeColor = Muted, Text = L.T(remove ? "Dastur va uning avtomatik ishga tushishi o'chiriladi. Sozlamalaringiz va o'yinlar tarixi qoladi." : "GPU, CPU, RAM, harorat va FPS ekran burchagida. O'yin yopilganda hisobot chiqaradi.") }, 20, 50, 420, 44);
         int y = 106; CheckBox auto = null, pawn = null;
@@ -173,6 +173,12 @@ class SetupWindow : Form
         state = new Label { ForeColor = Muted, Text = remove ? "" : L.F("Joyi: {0}", Work.Dir) }; Put(state, 20, y, 420, 46);
         go = Make(L.T(remove ? "O'chirish" : "O'rnatish"), On); Put(go, 20, y + 52, 280, 38); AcceptButton = go;
         close = Make(L.T("Yopish"), Btn); Put(close, 310, y + 52, 130, 38); close.Click += (s, e) => Close();
+        if (!remove)
+        {
+            Put(new Label { ForeColor = Muted, Font = Fit.F("Segoe UI", 9), Text = L.T("O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin \"Ha\" desangiz yuboriladi.") }, 20, y + 98, 420, 40);
+            var terms = new LinkLabel { Text = L.T("Shartlar va maxfiylik"), Font = Fit.F("Segoe UI", 9), LinkColor = Color.FromArgb(0x7D, 0xB8, 0xFF), ActiveLinkColor = Fg }; Put(terms, 20, y + 140, 420, 22);
+            terms.LinkClicked += (s, e) => { try { Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"https://github.com/odam-0/azizx-pc-monitor/blob/main/TERMS.md\""); } catch (Exception) { } }; // through Explorer: without administrator rights
+        }
         Load += (o, x) => { foreach (Control c in Controls) if (c.Text != "") c.Font = Fit.Choose(c.Text, c.Font, new Size(c.Width - (c is CheckBox ? 20 : c is Button ? 10 : 0), c.Height), c is Label && c.Height > 34 * Fit.K, false); }; // after the window was scaled for the screen
         bool busy = false; FormClosing += (s, e) => e.Cancel = busy;
         go.Click += (s, e) =>

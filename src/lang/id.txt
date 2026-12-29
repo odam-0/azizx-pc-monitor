@@ -321,3 +321,12 @@ Tavsiya etilgan sozlamalarni qo'yaymi?	Pakai pengaturan yang disarankan?
 O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	Satu baris di kanan atas: RAM, FPS, memori video, watt, dan kecepatan internet. Bisa diubah kapan saja.
 Ha, qo'y	Ya, pakai
 Yo'q, o'zim tanlayman	Tidak, saya pilih sendiri
+Xato bo'lsa, hisobot yuborilsinmi?	Kirim laporan saat terjadi kesalahan?
+Yuboriladi: xato matni, dastur va Windows versiyasi.	Dikirim: teks kesalahan, versi program dan Windows.
+Yuborilmaydi: isming, fayllar, o'yinlar ro'yxati, ekran rasmi.	Tidak dikirim: nama, file, daftar game, tangkapan layar.
+Keyin "Umumiy" sahifasida o'zgartirsa bo'ladi.	Dapat diubah nanti di halaman "Umum".
+Shartlar va maxfiylik	Ketentuan dan privasi
+Ha, yubor	Ya, kirim
+Yo'q, yuborma	Tidak, jangan kirim
+Xato hisobotini yuborish	Kirim laporan kesalahan
+O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin "Ha" desangiz yuboriladi.	Dengan memasang, Anda menyetujui ketentuan penggunaan. Laporan kesalahan hanya dikirim jika nanti Anda menjawab "Ya".

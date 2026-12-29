@@ -321,3 +321,12 @@ Tavsiya etilgan sozlamalarni qo'yaymi?	Önerilen ayarlar kullanılsın mı?
 O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	Sağ üstte tek satır: RAM, FPS, video belleği, watt ve internet hızı. İstediğiniz zaman değiştirebilirsiniz.
 Ha, qo'y	Evet, kullan
 Yo'q, o'zim tanlayman	Hayır, kendim seçeceğim
+Xato bo'lsa, hisobot yuborilsinmi?	Hata olunca rapor gönderilsin mi?
+Yuboriladi: xato matni, dastur va Windows versiyasi.	Gönderilir: hata metni, program ve Windows sürümü.
+Yuborilmaydi: isming, fayllar, o'yinlar ro'yxati, ekran rasmi.	Gönderilmez: adınız, dosyalar, oyun listesi, ekran görüntüsü.
+Keyin "Umumiy" sahifasida o'zgartirsa bo'ladi.	Bunu sonra "Genel" sayfasında değiştirebilirsiniz.
+Shartlar va maxfiylik	Koşullar ve gizlilik
+Ha, yubor	Evet, gönder
+Yo'q, yuborma	Hayır, gönderme
+Xato hisobotini yuborish	Hata raporu gönder
+O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin "Ha" desangiz yuboriladi.	Kurarak kullanım koşullarını kabul edersiniz. Hata raporları yalnızca sonra "Evet" derseniz gönderilir.

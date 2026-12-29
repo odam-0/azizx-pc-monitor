@@ -321,3 +321,12 @@ Tavsiya etilgan sozlamalarni qo'yaymi?	Use the recommended settings?
 O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	One line at the top right: RAM, FPS, video memory, watts and internet speed. You can change it at any time.
 Ha, qo'y	Yes, use them
 Yo'q, o'zim tanlayman	No, I will choose
+Xato bo'lsa, hisobot yuborilsinmi?	Send a report when an error happens?
+Yuboriladi: xato matni, dastur va Windows versiyasi.	Sent: the error, the version of the program and of Windows.
+Yuborilmaydi: isming, fayllar, o'yinlar ro'yxati, ekran rasmi.	Not sent: your name, files, list of games, screenshots.
+Keyin "Umumiy" sahifasida o'zgartirsa bo'ladi.	You can change this later on the page "General".
+Shartlar va maxfiylik	Terms and privacy
+Ha, yubor	Yes, send
+Yo'q, yuborma	No, do not send
+Xato hisobotini yuborish	Send error reports
+O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin "Ha" desangiz yuboriladi.	By installing you accept the terms of use. Error reports are only sent if you say "Yes" later.

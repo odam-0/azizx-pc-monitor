@@ -65,6 +65,7 @@ class AppSettings
     public bool Mini, MiniRight;                        // the panel is shrunk; it shrinks towards its right edge
     public int PanelW;                                  // how wide the panel was before that
     public string Recent = "";                          // colours picked last, newest first: FFFFFF,1F6FD0,...
+    public int Bugs;                                    // error reports: 0 not asked yet, 1 yes, 2 no
     public string Own = "";                             // the user's own colours, kept while a theme is in use; see Theme
 }
 

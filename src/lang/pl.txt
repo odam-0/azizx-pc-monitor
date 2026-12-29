@@ -321,3 +321,12 @@ Tavsiya etilgan sozlamalarni qo'yaymi?	Użyć zalecanych ustawień?
 O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi.	Jeden wiersz w prawym górnym rogu: RAM, FPS, pamięć wideo, waty i prędkość internetu. Można to zmienić w każdej chwili.
 Ha, qo'y	Tak, użyj
 Yo'q, o'zim tanlayman	Nie, wybiorę samodzielnie
+Xato bo'lsa, hisobot yuborilsinmi?	Wysyłać raport, gdy wystąpi błąd?
+Yuboriladi: xato matni, dastur va Windows versiyasi.	Wysyłane: treść błędu, wersja programu i Windows.
+Yuborilmaydi: isming, fayllar, o'yinlar ro'yxati, ekran rasmi.	Niewysyłane: imię, pliki, lista gier, zrzuty ekranu.
+Keyin "Umumiy" sahifasida o'zgartirsa bo'ladi.	Można to później zmienić na stronie „Ogólne”.
+Shartlar va maxfiylik	Warunki i prywatność
+Ha, yubor	Tak, wysyłaj
+Yo'q, yuborma	Nie, nie wysyłaj
+Xato hisobotini yuborish	Wysyłaj raporty o błędach
+O'rnatish bilan foydalanish shartlariga rozi bo'lasiz. Xato hisoboti faqat keyin "Ha" desangiz yuboriladi.	Instalując, akceptujesz warunki użytkowania. Raporty o błędach są wysyłane tylko, jeśli później odpowiesz „Tak”.
