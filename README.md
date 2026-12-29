@@ -45,7 +45,9 @@ Click the tray icon or press **Ctrl+Shift+F11** to open the settings window. The
 
 - pick which metrics to show and in what order
 - choose a layout: one row, one column or a grid
-- set the position (9 presets, or drag the panel), the colours, the transparency, the font and mini graphs
+- set the position (9 presets, or drag the panel), the transparency, the font and mini graphs
+- choose a colour theme or your own colours, or let the text take its colours from the screen; a preview shows the panel over
+  dark and light content
 - show the overlay only during full-screen games and videos
 - save and load profiles, or share your look as a file
 - start from a ready-made look: recommended, simple, minimal, gamer or full

@@ -129,8 +129,32 @@ Qatorlar orasi	줄 간격
 Qalin yozuv	굵게
 Yozuv konturi	윤곽선
 Mini grafik	작은 그래프
-Rang mavzusi	색상
-Tanla...	선택...
+Ranglar	색상
+Mavzu	테마
+Alohida ranglar	개별 색
+Yozuv	글자
+Nomlar	이름
+Fon	배경
+Grafik	그래프
+O'z rangim	내 색상
+Kahrabo	호박색
+Oq yoki qora	흰색 또는 검정
+Yozuv ranglari ekrandan olinadi	글자 색은 화면에서 가져옵니다
+Pastdagi ranglar ishlatiladi	아래 색을 사용합니다
+ekrandan	화면에서
+shaffof	투명
+Namuna: {0}/{1} qator, {2}	미리 보기: {0}/{1}개 항목, {2}
+Rang kodi (HEX)	색 코드 (HEX)
+Eski va yangi rang	이전 색과 새 색
+Tayyor ranglar	준비된 색
+Oxirgi ranglar	최근에 쓴 색
+Bekor qilish	취소
+To'yinganlik va yorqinlik	채도와 밝기
+Rang tusi	색조
+Panel sichqoncha bilan qo'yilgan.	패널을 마우스로 놓았습니다.
+Fayl	파일
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	다른 프로그램이 단축키를 쓰고 있습니다. 다른 키를 고르세요.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	칸을 클릭하고 새 키를 누르세요. Backspace로 지웁니다.
 Qora	어둡게
 Oq	밝게
 Yuqori kontrast	고대비
@@ -143,7 +167,6 @@ Fon rangi	배경 색
 Grafik rangi	그래프 색
 Ekranga moslashish	화면에 맞추기
 O'chiq	끔
-Oq yoki qora (eng aniq)	흰색 또는 검정 (가장 선명)
 Rasm rangiga mos	화면 색에 맞춤
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	패널을 마우스로 끌거나 아래에서 위치를 고르세요.
 Tepa chap	왼쪽 위
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	버전 {0}, 다운로드 페이지
 Yangi versiya {0} chiqdi, yuklab olish	새 버전 {0} 다운로드
 ko'rinish	모양
 Bu fayl PC Monitor ko'rinishi emas.	이 파일은 PC Monitor 모양이 아닙니다.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	다른 프로그램이 단축키를 쓰고 있습니다. "장치"에서 바꾸세요
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: 숨기기, {1}: 작게, {2}: 설정
 yo'q	없음
 Til	언어
 Windows tiliga qarab	Windows와 같게

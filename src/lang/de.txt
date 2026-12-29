@@ -129,8 +129,32 @@ Qatorlar orasi	Zeilenabstand
 Qalin yozuv	Fett
 Yozuv konturi	Kontur
 Mini grafik	Mini-Verlauf
-Rang mavzusi	Farben
-Tanla...	Auswählen...
+Ranglar	Farben
+Mavzu	Farbschema
+Alohida ranglar	Einzelne Farben
+Yozuv	Text
+Nomlar	Namen
+Fon	Hintergrund
+Grafik	Verlauf
+O'z rangim	Eigene Farben
+Kahrabo	Bernstein
+Oq yoki qora	Weiß oder Schwarz
+Yozuv ranglari ekrandan olinadi	Textfarben kommen vom Bildschirm
+Pastdagi ranglar ishlatiladi	Die Farben unten gelten
+ekrandan	vom Bildschirm
+shaffof	transparent
+Namuna: {0}/{1} qator, {2}	Vorschau: {0}/{1} Zeilen, {2}
+Rang kodi (HEX)	Farbcode (HEX)
+Eski va yangi rang	Alte und neue Farbe
+Tayyor ranglar	Farbvorlagen
+Oxirgi ranglar	Zuletzt gewählt
+Bekor qilish	Abbrechen
+To'yinganlik va yorqinlik	Sättigung und Helligkeit
+Rang tusi	Farbton
+Panel sichqoncha bilan qo'yilgan.	Das Panel wurde mit der Maus platziert.
+Fayl	Datei
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Ein anderes Programm nutzt eine der Tasten, bitte eine andere wählen.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Feld anklicken und neue Tasten drücken. Backspace leert es.
 Qora	Dunkel
 Oq	Hell
 Yuqori kontrast	Hoher Kontrast
@@ -143,7 +167,6 @@ Fon rangi	Hintergrundfarbe
 Grafik rangi	Verlaufsfarbe
 Ekranga moslashish	An Bildschirm anpassen
 O'chiq	Aus
-Oq yoki qora (eng aniq)	Weiß oder Schwarz (am klarsten)
 Rasm rangiga mos	Im Farbton des Bildes
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Panel mit der Maus ziehen oder unten einen Platz wählen.
 Tepa chap	Oben links
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Version {0}, Download-Seite
 Yangi versiya {0} chiqdi, yuklab olish	Neue Version {0} ist da, herunterladen
 ko'rinish	aussehen
 Bu fayl PC Monitor ko'rinishi emas.	Diese Datei ist kein PC Monitor-Aussehen.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Ein anderes Programm nutzt eine der Tasten, unter „Geräte“ ändern
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: ausblenden, {1}: verkleinern, {2}: Einstellungen
 yo'q	keine
 Til	Sprache
 Windows tiliga qarab	Wie Windows

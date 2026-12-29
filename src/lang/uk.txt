@@ -129,8 +129,32 @@ Qatorlar orasi	Між рядками
 Qalin yozuv	Жирний
 Yozuv konturi	Контур
 Mini grafik	Міні-графік
-Rang mavzusi	Кольори
-Tanla...	Вибрати...
+Ranglar	Кольори
+Mavzu	Тема
+Alohida ranglar	Окремі кольори
+Yozuv	Текст
+Nomlar	Назви
+Fon	Фон
+Grafik	Графік
+O'z rangim	Власні кольори
+Kahrabo	Бурштинова
+Oq yoki qora	Білий або чорний
+Yozuv ranglari ekrandan olinadi	Кольори тексту беруться з екрана
+Pastdagi ranglar ishlatiladi	Використовуються кольори нижче
+ekrandan	з екрана
+shaffof	прозорий
+Namuna: {0}/{1} qator, {2}	Приклад: рядків {0}/{1}, {2}
+Rang kodi (HEX)	Код кольору (HEX)
+Eski va yangi rang	Старий і новий колір
+Tayyor ranglar	Готові кольори
+Oxirgi ranglar	Останні кольори
+Bekor qilish	Скасувати
+To'yinganlik va yorqinlik	Насиченість і яскравість
+Rang tusi	Відтінок
+Panel sichqoncha bilan qo'yilgan.	Панель поставлено мишею.
+Fayl	Файл
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Одну з клавіш зайняла інша програма, виберіть іншу.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Клацніть поле й натисніть нові клавіші. Backspace очищає.
 Qora	Темна
 Oq	Світла
 Yuqori kontrast	Високий контраст
@@ -143,7 +167,6 @@ Fon rangi	Колір тла
 Grafik rangi	Колір графіка
 Ekranga moslashish	Під екран
 O'chiq	Вимкнено
-Oq yoki qora (eng aniq)	Білий або чорний (найчіткіше)
 Rasm rangiga mos	У колір зображення
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Перетягніть панель мишею або виберіть місце нижче.
 Tepa chap	Вгорі ліворуч
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Версія {0}, сторінка заван
 Yangi versiya {0} chiqdi, yuklab olish	Вийшла версія {0}, завантажити
 ko'rinish	вигляд
 Bu fayl PC Monitor ko'rinishi emas.	Цей файл не є виглядом PC Monitor.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Одну з клавіш зайняла інша програма, змініть її в розділі «Пристрої»
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: сховати, {1}: зменшити, {2}: налаштування
 yo'q	немає
 Til	Мова
 Windows tiliga qarab	Як у Windows

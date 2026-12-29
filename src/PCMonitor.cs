@@ -669,10 +669,10 @@ class Overlay : Form
         Marshal.Copy(l.Scan0, to, 0, n); b.UnlockBits(l);
     }
     // Our own background only (no letters, graph or frame): there the screen shows what the eye sees behind the text.
-    bool IsBackdrop(int px)
+    bool IsBackdrop(int px, int alpha)
     {
-        if (Math.Abs(((px >> 24) & 255) - drawnAlpha) > 1) return false;
-        return drawnAlpha < 200 || Math.Abs(((px >> 16) & 255) - Cfg.Back.R) + Math.Abs(((px >> 8) & 255) - Cfg.Back.G) + Math.Abs((px & 255) - Cfg.Back.B) < 12;
+        if (Math.Abs(((px >> 24) & 255) - alpha) > 1) return false;
+        return alpha < 200 || Math.Abs(((px >> 16) & 255) - Cfg.Back.R) + Math.Abs(((px >> 8) & 255) - Cfg.Back.G) + Math.Abs((px & 255) - Cfg.Back.B) < 12;
     }
     void Adapt()
     {
@@ -686,16 +686,21 @@ class Overlay : Form
             }
         }
         catch (System.ComponentModel.Win32Exception) { return; } // lock screen or UAC prompt: nothing to read
+        if (Judge(drawnPx, screenPx, drawnW, drawnH, drawnAlpha, areas, tones)) { drawn = ""; Tick(false); }
+    }
+    // Compares what we drew with what the screen shows there; returns true when some text needs other colours.
+    bool Judge(int[] ours, int[] screen, int w, int h, int alpha, Dictionary<string, Rectangle> areas, Dictionary<string, Tone> tones)
+    {
         bool moved = false;
         foreach (var a in areas)
         {
             double r = 0, g = 0, b = 0, l = 0, l2 = 0; int n = 0;
-            var q = Rectangle.Intersect(a.Value, new Rectangle(0, 0, drawnW, drawnH));
+            var q = Rectangle.Intersect(a.Value, new Rectangle(0, 0, w, h));
             for (int y = q.Top; y < q.Bottom; y += 2)
                 for (int x = q.Left; x < q.Right; x += 2)
                 {
-                    int i = y * drawnW + x; if (!IsBackdrop(drawnPx[i])) continue;
-                    int p = screenPx[i], pr = (p >> 16) & 255, pg = (p >> 8) & 255, pb = p & 255; double lum = (0.2126 * pr + 0.7152 * pg + 0.0722 * pb) / 255;
+                    int i = y * w + x; if (!IsBackdrop(ours[i], alpha)) continue;
+                    int p = screen[i], pr = (p >> 16) & 255, pg = (p >> 8) & 255, pb = p & 255; double lum = (0.2126 * pr + 0.7152 * pg + 0.0722 * pb) / 255;
                     r += pr; g += pg; b += pb; l += lum; l2 += lum * lum; n++;
                 }
             if (n < 20) continue;
@@ -704,9 +709,10 @@ class Overlay : Form
             bool busy = t.Busy;
             moved |= t.Update((float)r, (float)g, (float)b, Tone.Lum((float)r, (float)g, (float)b), (float)Math.Sqrt(Math.Max(0, l2 / n - l * l)), Cfg.Adapt) | busy != t.Busy;
         }
-        if (moved) { drawn = ""; Tick(false); }
+        return moved;
     }
-    public Action StateChanged = () => { };             // hidden or shrunk, for the texts of the buttons
+    public Action StateChanged = () => { };             // hidden, shrunk or dragged, for the settings window
+    public Action Ticked = () => { };                   // new values or another look, for the preview there
     public void Toggle() { UserHidden = !UserHidden; Apply(); StateChanged(); }
     // Shrunk: one short line with the first rows of the list, at the same edge of the screen.
     public const int MiniRows = 3;
@@ -745,7 +751,7 @@ class Overlay : Form
                 }
                 Cfg.Save(Slot);
             }
-            Apply();
+            Apply(); StateChanged();
         }
     }
 
@@ -805,13 +811,18 @@ class Overlay : Form
             csv.Write(names, values, DateTime.Now);
         }
         else if (sample) csv.Close();
-        if (show) Render(cells, scr, full, sample);
+        last = cells; if (show) Render(cells, scr, full, sample);
+        Ticked();
     }
 
     static readonly float Dpi = Fit.K;
     float Wide(string s, Font f) { return (float)Math.Ceiling(ruler.MeasureString(s, f, PointF.Empty, Fmt).Width); }
 
-    void Render(List<Cell> cells, Screen scr, bool full, bool sample)
+    // Sizes at 100 %. Every column is as wide as its widest label, value and temperature.
+    class Plan { public List<Cell> Cells; public int Cols; public float[] Lab, Val, Tmp; public float Line, RowH, W, H; }
+    const float PadX = 11, PadY = 6, Gap = 18;
+    List<Cell> last = new List<Cell>();
+    Plan Measure(List<Cell> cells)
     {
         if (fontKey != Cfg.FontName + Cfg.Bold)
         {
@@ -820,7 +831,6 @@ class Overlay : Form
             bold = Cfg.FontName == "Segoe UI" && !Cfg.Bold ? new Font("Segoe UI Semibold", 13, FontStyle.Regular, GraphicsUnit.Pixel) : new Font(Cfg.FontName, 13, FontStyle.Bold, GraphicsUnit.Pixel);
             fontKey = Cfg.FontName + Cfg.Bold;
         }
-        // Every column is as wide as its widest label, value and temperature.
         int cols = App.Cfg.Mini ? cells.Count : Cfg.Layout == 0 ? 1 : Cfg.Layout == 1 ? cells.Count : Math.Min(Cfg.Columns, cells.Count), rows = (cells.Count + cols - 1) / cols;
         float[] lab = new float[cols], val = new float[cols], tmp = new float[cols];
         for (int i = 0; i < cells.Count; i++)
@@ -830,9 +840,36 @@ class Overlay : Form
             val[c] = Math.Max(val[c], Math.Max(Wide(m.Widest, bold), Wide(cells[i].Text, bold)));
             if (cells[i].Temp != null) tmp[c] = Math.Max(tmp[c], Wide(Cfg.Fahrenheit ? "188\u00B0" : "88\u00B0", font) + 10);
         }
-        const float PadX = 11, PadY = 6, Gap = 18;
-        float line = 15 + Cfg.Spacing, rowH = line + (Graph ? 15 : 0), k = Cfg.Scale / 100f * Dpi;
-        int w = (int)Math.Ceiling((PadX * 2 + lab.Sum() + val.Sum() + tmp.Sum() + Gap * (cols - 1)) * k), h = (int)Math.Ceiling((PadY * 2 + rowH * rows) * k), x, y;
+        float line = 15 + Cfg.Spacing, rowH = line + (Graph ? 15 : 0);
+        return new Plan { Cells = cells, Cols = cols, Lab = lab, Val = val, Tmp = tmp, Line = line, RowH = rowH, W = PadX * 2 + lab.Sum() + val.Sum() + tmp.Sum() + Gap * (cols - 1), H = PadY * 2 + rowH * rows };
+    }
+
+    // For the preview: how many rows there are now, how much room the first ones need at 100 %, and drawing them on a picture.
+    public int Count { get { return last.Count; } }
+    public int Step { get { return Cfg.Layout == 2 && !App.Cfg.Mini ? Cfg.Columns : 1; } }
+    public bool Line { get { return Cfg.Layout == 1 || App.Cfg.Mini; } }
+    public SizeF Need(int rows) { var p = Measure(last.Take(rows).ToList()); return new SizeF(p.W, p.H); }
+    public void DrawOn(Bitmap to, Rectangle room, int rows, float k)
+    {
+        var p = Measure(last.Take(rows).ToList()); int alpha = Cfg.Opacity * 255 / 100;
+        var a = new Rectangle(0, 0, Math.Min(room.Width, (int)Math.Ceiling(p.W * k)), Math.Min(room.Height, (int)Math.Ceiling(p.H * k))); a.X = room.X + (room.Width - a.Width) / 2; a.Y = room.Y + (room.Height - a.Height) / 2;
+        var where = new Dictionary<string, Rectangle>(); var tone = new Dictionary<string, Tone>(); var pic = Picture(p, k, a.Width, a.Height, alpha, false, where, tone);
+        if (Cfg.Adapt != 0)
+        {
+            int[] ours = new int[0], seen = new int[0]; ReadPixels(pic, ref ours);
+            using (var b = new Bitmap(a.Width, a.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb))
+            {
+                var all = new Rectangle(Point.Empty, a.Size); using (var g = Graphics.FromImage(b)) { g.DrawImage(to, all, a, GraphicsUnit.Pixel); g.DrawImage(pic, all); }
+                ReadPixels(b, ref seen);
+            }
+            Judge(ours, seen, a.Width, a.Height, alpha, where, tone); pic.Dispose(); pic = Picture(p, k, a.Width, a.Height, alpha, false, where, tone);
+        }
+        using (pic) using (var g = Graphics.FromImage(to)) g.DrawImage(pic, a);
+    }
+
+    void Render(List<Cell> cells, Screen scr, bool full, bool sample)
+    {
+        var p = Measure(cells); float k = Cfg.Scale / 100f * Dpi; int w = (int)Math.Ceiling(p.W * k), h = (int)Math.Ceiling(p.H * k), x, y;
 
         if (Cfg.Custom)
         {
@@ -854,7 +891,7 @@ class Overlay : Form
         string state = x + "," + y; // redraw only when something visible changed
         foreach (var c in cells) state += "|" + c.Text + "|" + c.Temp + (c.Spark != null ? "" + ++beat : "");
         if (state != drawn || (Graph && sample))
-            if (Draw(cells, x, y, w, h, k, cols, lab, val, tmp, line, rowH, PadX, PadY, Gap)) { drawn = state; lastX = x; lastY = y; if (!App.Cfg.Mini) panelW = w; }
+            if (Draw(p, x, y, w, h, k)) { drawn = state; lastX = x; lastY = y; if (!App.Cfg.Mini) panelW = w; }
         Native.SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13);
     }
 
@@ -885,50 +922,57 @@ class Overlay : Form
         }
     }
 
-    bool Draw(List<Cell> cells, int x, int y, int w, int h, float k, int cols, float[] lab, float[] val, float[] tmp, float line, float rowH, float padX, float padY, float gap)
+    Bitmap Picture(Plan p, float k, int w, int h, int alpha, bool frame, Dictionary<string, Rectangle> areas, Dictionary<string, Tone> tones)
+    {
+        var cells = p.Cells; int cols = p.Cols; float[] lab = p.Lab, val = p.Val, tmp = p.Tmp; float line = p.Line, rowH = p.RowH;
+        var bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(bmp))
+        using (var path = new GraphicsPath())
+        using (var back = new SolidBrush(Color.FromArgb(alpha, Cfg.Back)))
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            float d = Math.Min(Cfg.Radius * 2 * k, Math.Min(w, h) - 2);
+            if (d < 1) path.AddRectangle(new RectangleF(0, 0, w - 1, h - 1));
+            else { path.AddArc(0, 0, d, d, 180, 90); path.AddArc(w - d - 1, 0, d, d, 270, 90); path.AddArc(w - d - 1, h - d - 1, d, d, 0, 90); path.AddArc(0, h - d - 1, d, d, 90, 90); path.CloseFigure(); }
+            g.FillPath(back, path);
+            if (frame) using (var pen = new Pen(Color.FromArgb(0x4D, 0xA3, 0xFF), 2)) g.DrawPath(pen, path);
+            g.ScaleTransform(k, k);
+            areas.Clear();
+            for (int i = 0; i < cells.Count; i++)
+            {
+                int c = i % cols; var cell = cells[i];
+                float left = PadX + Gap * c + lab.Take(c).Sum() + val.Take(c).Sum() + tmp.Take(c).Sum(), top = PadY + rowH * (i / cols), ty = top + (line - 17) / 2;
+                float end = left + lab[c] + val[c];
+                areas[cell.M.Id] = Rectangle.Round(new RectangleF((left - 3) * k, top * k, (end + tmp[c] - left + 6) * k, rowH * k));
+                Color cl = Cfg.Label, cv = cell.Color, ct = cell.TempColor, cg = Cfg.Line; bool ol = Cfg.Outline; Tone tone;
+                if (Cfg.Adapt != 0 && tones.TryGetValue(cell.M.Id, out tone))
+                {
+                    // warnings stay yellow and red, only as dark or light as the backdrop needs
+                    Func<Color, Color> fit = o => o == Warn || o == Hot ? tone.Fit(o, 4.5f) : o == Cfg.Label && o != Cfg.Text ? tone.Label : tone.Value;
+                    cl = cg = tone.Label; cv = fit(cv); ct = fit(ct); ol |= tone.Busy;
+                }
+                if (Cfg.Labels) Str(g, cell.M.Short, font, cl, left, ty, ol);
+                Str(g, cell.Text, bold, cv, end - Wide(cell.Text, bold), ty, ol);
+                if (cell.Spark != null) Inline(g, cell, new RectangleF(left + lab[c], ty + 3, val[c], 12), cg);
+                if (cell.Temp != null) Str(g, cell.Temp, font, ct, end + tmp[c] - Wide(cell.Temp, font), ty, ol);
+                Queue<float> q;
+                if (!Graph || !history.TryGetValue(cell.M.Id, out q) || q.Count < 2 || cell.M.Draw != 0 || NoGraph.Contains(cell.M.Id)) continue;
+                float gw = end + tmp[c] - left, gh = 11, gy = top + line + gh, max = cell.M.Full > 0 ? cell.M.Full : Math.Max(q.Max() * 1.1f, 0.001f);
+                var pts = q.Select((v, n) => new PointF(left + gw - (q.Count - 1 - n) * gw / 59, gy - Math.Min(v / max, 1) * gh)).ToList();
+                using (var pen = new Pen(cg, 1.3f)) g.DrawLines(pen, pts.ToArray());
+                pts.Add(new PointF(left + gw, gy)); pts.Add(new PointF(pts[0].X, gy));
+                using (var b = new SolidBrush(Color.FromArgb(50, cg))) g.FillPolygon(b, pts.ToArray());
+            }
+        }
+        return bmp;
+    }
+
+    bool Draw(Plan p, int x, int y, int w, int h, float k)
     {
         int alpha = Cfg.Opacity * 255 / 100;
         if (editing) alpha = Math.Max(alpha, 40); // fully transparent pixels cannot be grabbed with the mouse
-        using (var bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+        using (var bmp = Picture(p, k, w, h, alpha, editing, areas, tones))
         {
-            using (var g = Graphics.FromImage(bmp))
-            using (var path = new GraphicsPath())
-            using (var back = new SolidBrush(Color.FromArgb(alpha, Cfg.Back)))
-            {
-                g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-                float d = Math.Min(Cfg.Radius * 2 * k, Math.Min(w, h) - 2);
-                if (d < 1) path.AddRectangle(new RectangleF(0, 0, w - 1, h - 1));
-                else { path.AddArc(0, 0, d, d, 180, 90); path.AddArc(w - d - 1, 0, d, d, 270, 90); path.AddArc(w - d - 1, h - d - 1, d, d, 0, 90); path.AddArc(0, h - d - 1, d, d, 90, 90); path.CloseFigure(); }
-                g.FillPath(back, path);
-                if (editing) using (var pen = new Pen(Color.FromArgb(0x4D, 0xA3, 0xFF), 2)) g.DrawPath(pen, path);
-                g.ScaleTransform(k, k);
-                areas.Clear();
-                for (int i = 0; i < cells.Count; i++)
-                {
-                    int c = i % cols; var cell = cells[i];
-                    float left = padX + gap * c + lab.Take(c).Sum() + val.Take(c).Sum() + tmp.Take(c).Sum(), top = padY + rowH * (i / cols), ty = top + (line - 17) / 2;
-                    float end = left + lab[c] + val[c];
-                    areas[cell.M.Id] = Rectangle.Round(new RectangleF((left - 3) * k, top * k, (end + tmp[c] - left + 6) * k, rowH * k));
-                    Color cl = Cfg.Label, cv = cell.Color, ct = cell.TempColor, cg = Cfg.Line; bool ol = Cfg.Outline; Tone tone;
-                    if (Cfg.Adapt != 0 && tones.TryGetValue(cell.M.Id, out tone))
-                    {
-                        // warnings stay yellow and red, only as dark or light as the backdrop needs
-                        Func<Color, Color> fit = o => o == Warn || o == Hot ? tone.Fit(o, 4.5f) : o == Cfg.Label ? tone.Label : tone.Value;
-                        cl = cg = tone.Label; cv = fit(cv); ct = fit(ct); ol |= tone.Busy;
-                    }
-                    if (Cfg.Labels) Str(g, cell.M.Short, font, cl, left, ty, ol);
-                    Str(g, cell.Text, bold, cv, end - Wide(cell.Text, bold), ty, ol);
-                    if (cell.Spark != null) Inline(g, cell, new RectangleF(left + lab[c], ty + 3, val[c], 12), cg);
-                    if (cell.Temp != null) Str(g, cell.Temp, font, ct, end + tmp[c] - Wide(cell.Temp, font), ty, ol);
-                    Queue<float> q;
-                    if (!Graph || !history.TryGetValue(cell.M.Id, out q) || q.Count < 2 || cell.M.Draw != 0 || NoGraph.Contains(cell.M.Id)) continue;
-                    float gw = end + tmp[c] - left, gh = 11, gy = top + line + gh, max = cell.M.Full > 0 ? cell.M.Full : Math.Max(q.Max() * 1.1f, 0.001f);
-                    var pts = q.Select((v, n) => new PointF(left + gw - (q.Count - 1 - n) * gw / 59, gy - Math.Min(v / max, 1) * gh)).ToList();
-                    using (var pen = new Pen(cg, 1.3f)) g.DrawLines(pen, pts.ToArray());
-                    pts.Add(new PointF(left + gw, gy)); pts.Add(new PointF(pts[0].X, gy));
-                    using (var b = new SolidBrush(Color.FromArgb(50, cg))) g.FillPolygon(b, pts.ToArray());
-                }
-            }
             if (Tap != null) { Tap(bmp); return true; }
             if (Cfg.Adapt != 0) { ReadPixels(bmp, ref drawnPx); drawnW = w; drawnH = h; drawnAlpha = alpha; } else drawnW = 0;
             IntPtr dc = Native.CreateCompatibleDC(IntPtr.Zero), hb = bmp.GetHbitmap(Color.FromArgb(0)), old = Native.SelectObject(dc, hb);
@@ -962,13 +1006,13 @@ static class AutoStart
 class SettingsWindow : Form
 {
     readonly Overlay panel;
-    static Color Fg { get { return Ui.Fg; } } static Color Muted { get { return Ui.Muted; } } static Color Btn { get { return Ui.Btn; } }
-    const int PageW = 440, SideW = 178;
+    static Color Muted { get { return Ui.Muted; } }
+    const int SideW = 178, PageW = 480, X = 20, W = 440, CX = 196, CW = 264; // on a page: left edge and width of everything, of the controls beside a name
     public Action Again = () => { };                    // opens a fresh window, after the language or the colours changed
     readonly Panel side; readonly Label title; public int Page;
     bool loading;
-    Panel page; CheckedListBox list;
-    readonly List<Action> refresh = new List<Action>();
+    Panel page; RowList list; readonly Preview preview; readonly Note said;
+    readonly List<Action> refresh = new List<Action>(), sync = new List<Action>(); // reads all values again; only what depends on other values
     readonly List<KeyValuePair<Button, Panel>> pages = new List<KeyValuePair<Button, Panel>>();
     Settings Cfg { get { return panel.Cfg; } }
 
@@ -978,43 +1022,50 @@ class SettingsWindow : Form
         Ui.Frame(this); Text = L.T("Azizx PC Monitor sozlamalari"); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(SideW + PageW, 604); TopMost = true;
         side = new Panel { BackColor = Ui.Side }; side.SetBounds(0, 0, SideW, 604); Controls.Add(side);
         var logo = new PictureBox { Image = Ui.Icon(24).ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom }; logo.SetBounds(14, 17, 24, 24); side.Controls.Add(logo);
-        var name = new Note { Text = "Azizx PC Monitor", Font = Fit.F("Segoe UI Semibold", 9.5f), TextAlign = ContentAlignment.MiddleLeft }; name.SetBounds(42, 16, SideW - 44, 26); side.Controls.Add(name);
-        title = new Note { Font = Fit.F("Segoe UI Semibold", 15) }; title.SetBounds(SideW + 17, 14, PageW - 30, 32); Controls.Add(title);
+        var name = new Note { Text = "Azizx PC Monitor", Font = Fit.F("Segoe UI Semibold", 9.5f), TextAlign = ContentAlignment.MiddleLeft }; name.SetBounds(46, 16, SideW - 50, 26); side.Controls.Add(name);
+        title = new Note { Font = Fit.F("Segoe UI Semibold", 15), TextAlign = ContentAlignment.MiddleLeft }; title.SetBounds(SideW + X, 14, 220, 32); Controls.Add(title);
+        said = new Note { Font = Fit.F("Segoe UI", 9), ForeColor = Muted, TextAlign = ContentAlignment.MiddleRight }; said.SetBounds(SideW + X + 224, 18, W - 224, 28); Controls.Add(said);
+        preview = new Preview(panel) { Said = t => said.Text = t, AccessibleName = L.T("Panel") }; preview.SetBounds(X, 0, W, 110);
 
         AddPage("Ko'rsatkichlar"); Rows();
         AddPage("Ko'rinish"); Look();
+        AddPage("Ranglar"); Colours();
         AddPage("Joyi"); Place();
         AddPage("O'yinlar"); GamesPage();
         AddPage("Tayyor va profil"); Other();
         AddPage("Qurilma"); Device();
         AddPage("Umumiy"); General();
 
-        var cap = new Note { Text = L.T("Panel"), ForeColor = Muted, Font = Fit.F("Segoe UI", 9) }; cap.SetBounds(14, 466, 150, 20); side.Controls.Add(cap);
+        var cap = new Note { Text = L.T("Panel"), ForeColor = Muted, Font = Fit.F("Segoe UI", 9) }; cap.SetBounds(14, 468, 150, 18); side.Controls.Add(cap);
         var hide = MakeButton("Yashirish", panel.Toggle); hide.SetBounds(12, 488, SideW - 24, 34); side.Controls.Add(hide);
         var mini = MakeButton("Kichraytirish", panel.ToggleMini); mini.SetBounds(12, 528, SideW - 24, 34); side.Controls.Add(mini);
         Action state = () => { hide.Text = L.T(panel.UserHidden ? "Ko'rsatish" : "Yashirish"); mini.Text = L.T(App.Cfg.Mini ? "Kattalashtirish" : "Kichraytirish"); };
-        panel.StateChanged = state; state();
+        panel.StateChanged = () => { state(); Sync(); }; state(); panel.Ticked = preview.Renew;
         var done = MakeButton("Tayyor", Close); done.BackColor = Ui.On; done.SetBounds(SideW + PageW - 150, 556, 130, 34); Controls.Add(done);
         Reload(); OpenPage(0);
-        Shown += (s, e) => { panel.SetEditing(true); Activate(); TopMost = false; };
+        Shown += (s, e) => { panel.SetEditing(true); if (Overlay.Tap == null) Activate(); TopMost = false; };
         Resize += (s, e) => { if (IsHandleCreated && Visible) panel.SetEditing(WindowState != FormWindowState.Minimized); }; // minimised: clicks go through the panel again
         Action other = () => Reload(); panel.ProfileChanged = other;
-        FormClosed += (s, e) => { panel.ProfileChanged = panel.StateChanged = () => { }; Cfg.Save(panel.Slot); panel.SetEditing(false); };
+        FormClosed += (s, e) => { panel.ProfileChanged = panel.StateChanged = panel.Ticked = () => { }; Cfg.Save(panel.Slot); panel.SetEditing(false); };
     }
 
     void Rows()
     {
-        Hint("Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.", 8);
-        list = new CheckedListBox { BackColor = Btn, ForeColor = Fg, BorderStyle = BorderStyle.None, CheckOnClick = true, IntegralHeight = false, AccessibleName = L.T("Ko'rsatkichlar ro'yxati") }; Ui.DarkScroll(list);
-        Put(list, 20, 36, 340, 290);
+        Hint("Belgilanganlari panelda ko'rinadi. Tartibini strelkalar bilan o'zgartir.", 0);
+        list = new RowList { AccessibleName = L.T("Ko'rsatkichlar ro'yxati"), Faint = o => ((Entry)o).Note != "" };
+        Put(new Box(list), X, 26, 384, 262);
         list.ItemCheck += (s, e) => { if (!loading) BeginInvoke(new Action(ReadList)); }; // the new state is only visible after the event
-        AddButton("\u25B2", 370, 36, 50, () => MoveRow(-1), "Yuqoriga"); AddButton("\u25BC", 370, 76, 50, () => MoveRow(1), "Pastga");
-        refresh.Add(FillList);
-        Check("Harorat", 20, 336, 128, () => Cfg.Temps, v => Cfg.Temps = v);
-        Check("\u00B0F da", 152, 336, 84, () => Cfg.Fahrenheit, v => Cfg.Fahrenheit = v);
-        Check("Nomlari (GPU, CPU...)", 240, 336, 190, () => Cfg.Labels, v => Cfg.Labels = v);
-        Combo("RAM va VRAM", 372, new[] { "Bo'sh qolgani (GB)", "Band bo'lgani (GB)", "Band bo'lgani (%)" }, () => Cfg.MemMode, v => Cfg.MemMode = v);
-        Check("Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)", 20, 406, 400, () => Cfg.Alerts, v => Cfg.Alerts = v);
+        var up = AddButton("\u25B2", 412, 26, 48, () => MoveRow(-1), "Yuqoriga"); var down = AddButton("\u25BC", 412, 64, 48, () => MoveRow(1), "Pastga");
+        Action can = () => { int i = list.SelectedIndex; up.Enabled = i > 0; down.Enabled = i >= 0 && i < list.Items.Count - 1; }; list.SelectedIndexChanged += (s, e) => { if (!loading) can(); };
+        refresh.Add(FillList); sync.Add(can);
+        Check("Harorat", X, 300, 140, () => Cfg.Temps, v => Cfg.Temps = v);
+        Check("\u00B0F da", 170, 300, 90, () => Cfg.Fahrenheit, v => Cfg.Fahrenheit = v);
+        Check("Nomlari (GPU, CPU...)", 268, 300, 192, () => Cfg.Labels, v => Cfg.Labels = v);
+        Combo("RAM va VRAM", 334, new[] { "Bo'sh qolgani (GB)", "Band bo'lgani (GB)", "Band bo'lgani (%)" }, () => Cfg.MemMode, v => Cfg.MemMode = v);
+        Check("Xavfli bo'lsa rangi o'zgarsin (sariq, qizil)", X, 374, W, () => Cfg.Alerts, v => Cfg.Alerts = v);
+        Slider("Sariq rang, harorat", 404, 40, 110, "\u00B0", () => Cfg.WarnTemp, v => Cfg.WarnTemp = v);
+        Slider("Qizil rang, harorat", 436, 40, 110, "\u00B0", () => Cfg.HotTemp, v => Cfg.HotTemp = v);
+        Hint("Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.", 474);
     }
     class Entry { public Metric M; public string Note = ""; public override string ToString() { return M.Title + Note; } }
     void FillList()
@@ -1038,92 +1089,120 @@ class SettingsWindow : Form
         ReadList();
     }
 
-    void Look()
+    void Look() // the first 110 are for the preview, here and under Colours
     {
-        Combo("Joylashuvi", 8, new[] { "Ustma-ust (stack)", "Yonma-yon (bitta qator)", "Jadval (bir necha ustun)" }, () => Cfg.Layout, v => Cfg.Layout = v);
-        Slider("Jadval ustunlari", 42, 2, 6, "", () => Cfg.Columns, v => Cfg.Columns = v);
+        Head("Panel", 124);
+        Combo("Joylashuvi", 148, new[] { "Ustma-ust (stack)", "Yonma-yon (bitta qator)", "Jadval (bir necha ustun)" }, () => Cfg.Layout, v => Cfg.Layout = v);
+        var cols = Slider("Jadval ustunlari", 180, 2, 6, "", () => Cfg.Columns, v => Cfg.Columns = v); sync.Add(() => cols.Enabled = Cfg.Layout == 2);
+        Slider("O'lchami", 212, 60, 300, "%", () => Cfg.Scale, v => Cfg.Scale = v);
+        Slider("Burchak yumaloqligi", 244, 0, 24, "", () => Cfg.Radius, v => Cfg.Radius = v);
+        Slider("Qatorlar orasi", 276, 0, 20, "", () => Cfg.Spacing, v => Cfg.Spacing = v);
+        Check("Mini grafik", X, 310, W, () => Cfg.Graph, v => Cfg.Graph = v);
+        Head("Yozuv", 354);
         var fonts = new[] { "Segoe UI", "Consolas", "Arial", "Verdana", "Tahoma", "Calibri", "Cascadia Mono", "Bahnschrift", "Georgia", "Impact" };
-        Combo("Shrift", 80, fonts, () => Math.Max(0, Array.IndexOf(fonts, Cfg.FontName)), v => Cfg.FontName = fonts[v]);
-        Slider("O'lchami", 114, 60, 300, "%", () => Cfg.Scale, v => Cfg.Scale = v);
-        Slider("Fon shaffofligi", 150, 0, 100, "%", () => 100 - Cfg.Opacity, v => Cfg.Opacity = 100 - v);
-        Slider("Yozuv shaffofligi", 186, 0, 80, "%", () => 100 - Cfg.TextOpacity, v => Cfg.TextOpacity = 100 - v);
-        Slider("Burchak yumaloqligi", 222, 0, 24, "", () => Cfg.Radius, v => Cfg.Radius = v);
-        Slider("Qatorlar orasi", 258, 0, 20, "", () => Cfg.Spacing, v => Cfg.Spacing = v);
-        Check("Qalin yozuv", 20, 294, 128, () => Cfg.Bold, v => Cfg.Bold = v);
-        Check("Yozuv konturi", 150, 294, 142, () => Cfg.Outline, v => Cfg.Outline = v);
-        Check("Mini grafik", 298, 294, 128, () => Cfg.Graph, v => Cfg.Graph = v);
-        Combo("Rang mavzusi", 330, new[] { "Tanla...", "Qora", "Oq", "Yuqori kontrast", "Yashil neon", "Pushti", "Fonsiz" }, () => 0, v =>
-        {
-            if (v == 0) return;
-            Action<int, int, int, int> t = (text, label, back, line) => { Cfg.Text = Rgb(text); Cfg.Label = Rgb(label); Cfg.Back = Rgb(back); Cfg.Line = Rgb(line); };
-            if (v == 1) t(0xF2F4F7, 0x9AA4B2, 0x101318, 0x4DA3FF);
-            if (v == 2) t(0x14181F, 0x5A6472, 0xFFFFFF, 0x1F6FD0);
-            if (v == 3) t(0xFFFF00, 0xFFFFFF, 0x000000, 0x00FFFF);
-            if (v == 4) t(0x5CFF8A, 0x35B85C, 0x06120A, 0x5CFF8A);
-            if (v == 5) t(0xFFD6EA, 0xE58AB8, 0x24101B, 0xFF6FB5);
-            if (v == 6) t(0xFFFFFF, 0xD5DBE3, 0x101318, 0x4DA3FF);
-            Cfg.Outline = v == 6; Cfg.Opacity = v == 6 ? 0 : v == 3 ? 100 : 92;
-            BeginInvoke(new Action(Reload));
-        });
-        AddButton("Yozuv rangi", 20, 372, 195, () => Pick(Cfg.Text, c => Cfg.Text = c)); AddButton("Nomlar rangi", 225, 372, 195, () => Pick(Cfg.Label, c => Cfg.Label = c));
-        AddButton("Fon rangi", 20, 412, 195, () => Pick(Cfg.Back, c => Cfg.Back = c)); AddButton("Grafik rangi", 225, 412, 195, () => Pick(Cfg.Line, c => Cfg.Line = c));
-        AdaptRow();
+        Combo("Shrift", 378, fonts, () => Math.Max(0, Array.IndexOf(fonts, Cfg.FontName)), v => Cfg.FontName = fonts[v]);
+        Check("Qalin yozuv", X, 414, 200, () => Cfg.Bold, v => Cfg.Bold = v);
+        Check("Yozuv konturi", 240, 414, 220, () => Cfg.Outline, v => Cfg.Outline = v);
     }
-    void AdaptRow() { Combo("Ekranga moslashish", 456, new[] { "O'chiq", "Oq yoki qora (eng aniq)", "Rasm rangiga mos" }, () => Cfg.Adapt, v => Cfg.Adapt = v); }
-    static Color Rgb(int v) { return Color.FromArgb(255, Color.FromArgb(v)); }
+
+    void Colours()
+    {
+        var from = Head("Ekranga moslashish", 124, true);
+        var bar = new Box { AccessibleName = L.T("Ekranga moslashish") }; Put(bar, X, 148, W, 34);
+        Group(bar, new[] { "O'chiq", "Oq yoki qora", "Rasm rangiga mos" }.Select((t, i) => At(new Option { Text = L.T(t) }, 4 + i * 144, 4, 144, 26)).ToArray(), () => Cfg.Adapt, v => Cfg.Adapt = v);
+        sync.Add(() => from.Text = L.T(Cfg.Adapt == 0 ? "Pastdagi ranglar ishlatiladi" : "Yozuv ranglari ekrandan olinadi"));
+
+        var which = Head("Mavzu", 194, true); int own = Theme.All.Length;
+        var grid = new Panel { AccessibleName = L.T("Mavzu") }; Put(grid, X - 3, 216, W + 6, 104);
+        var tiles = Theme.All.Concat(new Theme[] { null }).Select((t, i) => At(new ThemeTile { Theme = t, Text = L.T(t == null ? "O'z rangim" : t.Name) }, i % 4 * 112, i / 4 * 53, 110, 51)).ToArray();
+        Func<int> now = () => Cfg.Adapt != 0 ? -1 : Theme.Of(Cfg) < 0 ? own : Theme.Of(Cfg);
+        sync.Add(() => { var t = (ThemeTile)tiles[own]; t.Theme = Theme.Of(Cfg) < 0 ? Theme.From(Cfg) : Theme.Parse(App.Cfg.Own); t.Enabled = t.Theme != null; which.Text = now() < 0 ? "" : tiles[now()].Text; });
+        Group(grid, tiles, now, v => { var t = ((ThemeTile)tiles[v]).Theme; KeepOwn(); t.To(Cfg); Reload(); });
+
+        Head("Alohida ranglar", 330);
+        ColorRow("Yozuv", "Yozuv rangi", X, 354, true, () => Cfg.Text, (s, c) => s.Text = c); ColorRow("Nomlar", "Nomlar rangi", 243, 354, true, () => Cfg.Label, (s, c) => s.Label = c);
+        ColorRow("Fon", "Fon rangi", X, 392, false, () => Cfg.Back, (s, c) => s.Back = c); ColorRow("Grafik", "Grafik rangi", 243, 392, true, () => Cfg.Line, (s, c) => s.Line = c);
+        Slider("Fon shaffofligi", 432, 0, 100, "%", () => 100 - Cfg.Opacity, v => Cfg.Opacity = 100 - v);
+        Slider("Yozuv shaffofligi", 464, 0, 80, "%", () => 100 - Cfg.TextOpacity, v => Cfg.TextOpacity = 100 - v);
+    }
+    // The user's own colours stay on their tile while something else replaces them.
+    void KeepOwn() { if (!Theme.Known(Cfg)) { App.Cfg.Own = Theme.From(Cfg).ToString(); App.Save(); } }
+    // "text" = one of the colours that come from the screen when the panel follows it.
+    void ColorRow(string name, string title, int x, int y, bool text, Func<Color> get, Action<Settings, Color> set)
+    {
+        ColorButton b = null; b = new ColorButton { Text = L.T(name), ForeColor = Ui.Fg };
+        b.Click += (s, e) =>
+        {
+            // a game that starts meanwhile brings its own profile, so this keeps to the settings it began with
+            var cfg = Cfg; int slot = panel.Slot, opacity = cfg.Opacity; var old = get();
+            using (var p = new ColorPicker(L.T(title), old, c =>
+            {
+                set(cfg, c); if (!text && opacity == 0) cfg.Opacity = c.ToArgb() == old.ToArgb() ? 0 : 92; // a colour on a background nobody can see
+                panel.Apply(); Sync();
+            })) p.ShowDialog(this);
+            cfg.Save(slot); Reload();
+        };
+        Put(b, x, y, 217, 34);
+        sync.Add(() => { b.Enabled = !text || Cfg.Adapt == 0; b.Value = get(); b.Note = !b.Enabled ? L.T("ekrandan") : !text && Cfg.Opacity == 0 ? L.T("shaffof") : "#" + Hsv.Hex(b.Value); b.AccessibleName = L.T(title) + ", " + b.Note; b.Invalidate(); });
+    }
 
     void Place()
     {
-        Hint("Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.", 8);
-        var names = new[] { "\u2196", "\u2191", "\u2197", "\u2190", "\u25CF", "\u2192", "\u2199", "\u2193", "\u2198" };
+        Hint("Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.", 0);
         var hints = new[] { "Tepa chap", "Tepa o'rta", "Tepa o'ng", "Chap o'rta", "Markaz", "O'ng o'rta", "Past chap", "Past o'rta", "Past o'ng" };
-        for (int i = 0; i < 9; i++) { int n = i + 1; AddButton(names[i], 20 + i % 3 * 135, 44 + i / 3 * 48, 130, () => { Cfg.Custom = false; Cfg.Anchor = n; Changed(); }, hints[i]); }
-        AddButton("Avtomatik (brauzer tugmalarini yopmaydi)", 20, 196, 400, () => { Cfg.Custom = false; Cfg.Anchor = 0; Changed(); });
-        Check("Faqat to'liq ekran o'yin yoki video paytida ko'rinsin", 20, 244, 400, () => Cfg.OnlyGames, v => Cfg.OnlyGames = v);
-        Hint("Bu oyna ochiq turganda panel baribir ko'rinadi.", 272);
-        Hint("Kichik panelda ro'yxatning birinchi 3 ta qatori qoladi.", 302);
+        var where = new[] { ContentAlignment.TopLeft, ContentAlignment.TopCenter, ContentAlignment.TopRight, ContentAlignment.MiddleLeft, ContentAlignment.MiddleCenter, ContentAlignment.MiddleRight, ContentAlignment.BottomLeft, ContentAlignment.BottomCenter, ContentAlignment.BottomRight };
+        var screen = new Box { AccessibleName = L.T("Joyi") }; Put(screen, X, 28, W, 210);
+        Func<int> now = () => Cfg.Custom ? -1 : Cfg.Anchor; Action<int> go = v => { Cfg.Custom = false; Cfg.Anchor = v; };
+        Group(screen, hints.Select((t, i) => At(new Option { Look = Option.Kind.Spot, Place = where[i], AccessibleName = L.T(t) }, 4 + i % 3 * 144, 4 + i / 3 * 67, 144, 67)).ToArray(), () => now() - 1, v => go(v + 1));
+        var rest = new Panel { AccessibleName = L.T("Joyi") }; Put(rest, X, 248, W, 30);
+        Group(rest, new[] { At(new Option { Look = Option.Kind.Radio, Text = L.T("Avtomatik (brauzer tugmalarini yopmaydi)") }, 0, 0, W, 30) }, () => now() == 0 ? 0 : -1, v => go(0));
+        var hand = Hint("Panel sichqoncha bilan qo'yilgan.", 282); sync.Add(() => hand.Visible = Cfg.Custom);
+        var screens = new[] { L.T("Asosiy monitor"), L.T("Oldingi oyna turgan monitor") }.Concat(Screen.AllScreens.Select((s, i) => "Monitor " + (i + 1) + " (" + s.Bounds.Width + "x" + s.Bounds.Height + ")")).ToArray();
+        Combo("Panel monitori", 318, screens, () => App.Cfg.Screen < screens.Length ? App.Cfg.Screen : 0, v => { App.Cfg.Screen = v; App.Save(); Cfg.Custom = false; });
+        Check("Faqat to'liq ekran o'yin yoki video paytida ko'rinsin", X, 360, W, () => Cfg.OnlyGames, v => Cfg.OnlyGames = v);
+        Hint("Bu oyna ochiq turganda panel baribir ko'rinadi.", 390);
     }
 
     void Other()
     {
-        Hint("Tayyor ko'rinishlar (joyi o'zgarmaydi)", 8);
-        AddButton("Tavsiya etilgan", 20, 34, 400, () => Preset(4));
-        AddButton("Oddiy", 20, 74, 92, () => Preset(0)); AddButton("Minimal", 122, 74, 92, () => Preset(1)); AddButton("Geymer", 224, 74, 92, () => Preset(2)); AddButton("To'liq", 326, 74, 94, () => Preset(3));
-        Hint("O'z profillaring", 122);
+        Head("Tayyor ko'rinishlar (joyi o'zgarmaydi)", 0);
+        AddButton("Tavsiya etilgan", X, 26, W, () => Preset(4));
+        AddButton("Oddiy", X, 66, 104, () => Preset(0)); AddButton("Minimal", 132, 66, 104, () => Preset(1)); AddButton("Geymer", 244, 66, 104, () => Preset(2)); AddButton("To'liq", 356, 66, 104, () => Preset(3));
+        Head("O'z profillaring", 122);
         for (int i = 1; i <= 3; i++)
         {
-            int n = i, y = 106 + i * 40; Button load = null;
-            AddButton("Profil " + n + " ga saqlash", 20, y, 195, () => { Cfg.Save(n); load.Enabled = true; });
-            load = AddButton("Profil " + n + " ni yoqish", 225, y, 195, () => { panel.Cfg = Settings.Load(n); Reload(); Changed(); });
+            int n = i, y = 108 + i * 40; Button load = null;
+            AddButton("Profil " + n + " ga saqlash", X, y, 216, () => { Cfg.Save(n); load.Enabled = true; });
+            load = AddButton("Profil " + n + " ni yoqish", 244, y, 216, () => { KeepOwn(); panel.Cfg = Settings.Load(n); Reload(); Changed(); });
             load.Enabled = Settings.Exists(n);
         }
-        Slider("Yangilanish (soniya)", 276, 1, 10, "", () => Cfg.Interval, v => Cfg.Interval = v);
-        Slider("Sariq rang, harorat", 312, 40, 110, "\u00B0", () => Cfg.WarnTemp, v => Cfg.WarnTemp = v);
-        Slider("Qizil rang, harorat", 348, 40, 110, "\u00B0", () => Cfg.HotTemp, v => Cfg.HotTemp = v);
-        Label keys = null;
-        Check("Tezkor tugmalar", 20, 388, 400, () => Cfg.Hotkeys, v => { Cfg.Hotkeys = v; panel.Apply(); keys.Text = KeysText(); });
-        keys = Hint("", 416); keys.Height = 40; refresh.Add(() => keys.Text = KeysText());
+        Head("Fayl", 284);
+        AddButton("Ko'rinishni faylga saqlash", X, 310, 216, Export); AddButton("Fayldan yuklash", 244, 310, 216, Import);
     }
     void General()
     {
-        Combo("Til", 8, new[] { "Windows tiliga qarab" }.Concat(L.Names.Skip(1)).ToArray(), () => App.Cfg.Language < L.Codes.Length ? App.Cfg.Language : 0, v => { App.Cfg.Language = v; App.Save(); L.Use(v); BeginInvoke(Again); });
-        Combo("Oyna rangi", 44, new[] { "Windows'ga qarab", "Qora", "Oq" }, () => App.Cfg.Theme, v => { App.Cfg.Theme = v; App.Save(); BeginInvoke(Again); });
-        var auto = new Switch { Text = L.T("Kompyuter yonganda o'zi ishga tushsin") }; Put(auto, 20, 88, 400, 26);
+        Combo("Til", 0, new[] { "Windows tiliga qarab" }.Concat(L.Names.Skip(1)).ToArray(), () => App.Cfg.Language < L.Codes.Length ? App.Cfg.Language : 0, v => { App.Cfg.Language = v; App.Save(); L.Use(v); BeginInvoke(Again); });
+        Combo("Oyna rangi", 34, new[] { "Windows'ga qarab", "Qora", "Oq" }, () => App.Cfg.Theme, v => { App.Cfg.Theme = v; App.Save(); BeginInvoke(Again); });
+        var auto = new Switch { Text = L.T("Kompyuter yonganda o'zi ishga tushsin") }; Put(auto, X, 78, W, 26);
         bool ready = false; var mine = page;
         mine.VisibleChanged += (s, e) => { if (mine.Visible && !ready) { auto.Checked = AutoStart.Get(); ready = true; } }; // asked only when this page is opened
         auto.CheckedChanged += (s, e) => { if (ready) AutoStart.Set(auto.Checked); };
-        AddButton("Tavsiya etilgan holatga qaytarish", 20, 222, 400, () => { panel.Cfg = Settings.Recommended(); Reload(); Changed(); });
-        Check("Yangi versiya chiqsa xabar bersin", 20, 122, 400, () => App.Cfg.Updates, v => { App.Cfg.Updates = v; App.Save(); });
-        var news = AddButton("", 20, 160, 400, Updates.Open);
+        Check("Yangi versiya chiqsa xabar bersin", X, 110, W, () => App.Cfg.Updates, v => { App.Cfg.Updates = v; App.Save(); });
+        Check("Tezkor tugmalar", X, 158, W, () => Cfg.Hotkeys, v => Cfg.Hotkeys = v);
+        var keys = new[] { Key("Yashirish tugmasi", 192, () => App.Cfg.KeyToggle, v => App.Cfg.KeyToggle = v), Key("Kichraytirish tugmasi", 226, () => App.Cfg.KeyMini, v => App.Cfg.KeyMini = v), Key("Sozlamalar tugmasi", 260, () => App.Cfg.KeySettings, v => App.Cfg.KeySettings = v) };
+        var how = Hint("", 294); how.Height = 36;
+        sync.Add(() => { foreach (var k in keys) k.Enabled = Cfg.Hotkeys; how.Text = L.T(panel.HotkeysFailed ? "Tugmalardan biri boshqa dasturda band, boshqasini tanla." : "Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi."); how.ForeColor = panel.HotkeysFailed ? Ui.Bad : Muted; });
+        var news = AddButton("", X, 352, W, Updates.Open);
         refresh.Add(() => news.Text = Updates.Newer == "" ? L.F("Versiya {0}, yuklab olish sahifasi", Updates.Mine.ToString(3)) : L.F("Yangi versiya {0} chiqdi, yuklab olish", Updates.Newer));
+        AddButton("Tavsiya etilgan holatga qaytarish", X, 392, W, () => { KeepOwn(); panel.Cfg = Settings.Recommended(); Reload(); Changed(); });
     }
     void GamesPage()
     {
-        Check("O'yin ochilib-yopilganini o'zi sezsin", 20, 8, 400, () => App.Cfg.Watch, v => { App.Cfg.Watch = v; App.Save(); });
-        Check("O'yin yopilganda hisobot chiqarsin", 20, 36, 410, () => App.Cfg.Report, v => { App.Cfg.Report = v; App.Save(); });
-        AddButton("O'yinlar tarixi", 20, 72, 195, () => new HistoryWindow().Show());
-        Hint("Alohida o'yin sozlamasi", 122);
-        var pick = new Drop { AccessibleName = L.T("O'yin") }; Put(pick, 20, 146, 400, 28);
+        Check("O'yin ochilib-yopilganini o'zi sezsin", X, 0, W, () => App.Cfg.Watch, v => { App.Cfg.Watch = v; App.Save(); });
+        Check("O'yin yopilganda hisobot chiqarsin", X, 32, W, () => App.Cfg.Report, v => { App.Cfg.Report = v; App.Save(); });
+        AddButton("O'yinlar tarixi", X, 70, 216, () => new HistoryWindow().Show());
+        Head("Alohida o'yin sozlamasi", 126);
+        var pick = new Drop { AccessibleName = L.T("O'yin") }; Put(pick, X, 150, W, 28);
         ComboBox kind = null, profile = null; bool filling = false;
         Action show = () => { filling = true; bool on = pick.SelectedItem != null; kind.Enabled = profile.Enabled = on; var r = App.Rule((string)pick.SelectedItem ?? ""); kind.SelectedIndex = r.Kind; profile.SelectedIndex = r.Profile; filling = false; };
         Action<string> fill = want =>
@@ -1136,42 +1215,37 @@ class SettingsWindow : Form
         kind = Choice("Bu dastur", 184, new[] { "O'zi aniqlasin", "O'yin", "O'yin emas" }, save);
         profile = Choice("Ko'rinishi", 218, new[] { "O'zgarmasin", "Profil 1", "Profil 2", "Profil 3" }, save);
         pick.SelectedIndexChanged += (s, e) => { if (!filling) show(); };
-        AddButton("Ro'yxatga o'yin qo'shish (.exe)", 20, 258, 400, () =>
+        AddButton("Ro'yxatga o'yin qo'shish (.exe)", X, 260, W, () =>
         {
             using (var d = new OpenFileDialog { Filter = L.T("Dastur") + " (*.exe)|*.exe", DereferenceLinks = true })
                 if (d.ShowDialog(this) == DialogResult.OK) { string exe = Path.GetFileName(d.FileName).ToLowerInvariant(); var r = App.Rule(exe); r.Kind = 1; App.SetRule(r); panel.Games.Rejudge(); fill(exe); }
         });
-        Hint("O'yin yopilsa eski ko'rinish qaytadi.", 300);
+        Hint("O'yin yopilsa eski ko'rinish qaytadi.", 302);
         fill(null);
     }
     ComboBox Choice(string name, int y, string[] items, Action changed)
     {
         var c = new Drop { AccessibleName = L.T(name) };
-        c.Items.AddRange(items.Select(L.T).ToArray()); Put(new Note { Text = L.T(name) }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
+        c.Items.AddRange(items.Select(L.T).ToArray()); Caption(name, y); Put(c, CX, y, CW, 28);
         c.SelectedIndexChanged += (s, e) => changed();
         return c;
     }
     void Device()
     {
         var cards = panel.Sensors.GpuNames;
-        Combo("Videokarta", 8, new[] { L.T("O'zi tanlasin") }.Concat(cards).ToArray(), () => Array.IndexOf(cards, App.Cfg.Gpu) + 1, v => { App.Cfg.Gpu = v == 0 ? "" : cards[v - 1]; App.Save(); panel.Sensors.GpuWish = App.Cfg.Gpu; });
-        Field("Ping manzili", 44, () => App.Cfg.PingHost, v => { if (v.Length > 0 && v.IndexOfAny(new[] { ' ', '/', ':' }) < 0) App.Cfg.PingHost = v; });
-        Field("1 kVt\u00B7soat narxi (so'm)", 78, () => Store.Text(App.Cfg.KwhPrice), v => { float f; if (float.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out f) && f >= 0) App.Cfg.KwhPrice = f; });
-        Hint("Narx 0 bo'lsa, tok kVt\u00B7soatda ko'rinadi.", 110);
-        var screens = new[] { L.T("Asosiy monitor"), L.T("Oldingi oyna turgan monitor") }.Concat(Screen.AllScreens.Select((s, i) => "Monitor " + (i + 1) + " (" + s.Bounds.Width + "x" + s.Bounds.Height + ")")).ToArray();
-        Combo("Panel monitori", 138, screens, () => App.Cfg.Screen < screens.Length ? App.Cfg.Screen : 0, v => { App.Cfg.Screen = v; App.Save(); Cfg.Custom = false; });
-        Key("Yashirish tugmasi", 176, () => App.Cfg.KeyToggle, v => App.Cfg.KeyToggle = v);
-        Key("Kichraytirish tugmasi", 210, () => App.Cfg.KeyMini, v => App.Cfg.KeyMini = v);
-        Key("Sozlamalar tugmasi", 244, () => App.Cfg.KeySettings, v => App.Cfg.KeySettings = v);
-        Check("Qizil haroratdan oshsa ovoz bersin", 20, 282, 400, () => App.Cfg.Sound, v => { App.Cfg.Sound = v; App.Save(); });
-        Combo("CSV faylga yozish", 316, new[] { "Yozilmasin", "Doim", "Faqat o'yinda" }, () => App.Cfg.Csv, v => { App.Cfg.Csv = v; App.Save(); });
-        Hint("Fayllar: Hujjatlar\\PC Monitor", 348);
-        AddButton("Ko'rinishni faylga saqlash", 20, 380, 195, Export); AddButton("Fayldan yuklash", 225, 380, 195, Import);
+        Combo("Videokarta", 0, new[] { L.T("O'zi tanlasin") }.Concat(cards).ToArray(), () => Array.IndexOf(cards, App.Cfg.Gpu) + 1, v => { App.Cfg.Gpu = v == 0 ? "" : cards[v - 1]; App.Save(); panel.Sensors.GpuWish = App.Cfg.Gpu; });
+        Slider("Yangilanish (soniya)", 34, 1, 10, "", () => Cfg.Interval, v => Cfg.Interval = v);
+        Field("Ping manzili", 68, () => App.Cfg.PingHost, v => { if (v.Length > 0 && v.IndexOfAny(new[] { ' ', '/', ':' }) < 0) App.Cfg.PingHost = v; });
+        Field("1 kVt\u00B7soat narxi (so'm)", 102, () => Store.Text(App.Cfg.KwhPrice), v => { float f; if (float.TryParse(v.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out f) && f >= 0) App.Cfg.KwhPrice = f; });
+        Hint("Narx 0 bo'lsa, tok kVt\u00B7soatda ko'rinadi.", 134);
+        Check("Qizil haroratdan oshsa ovoz bersin", X, 172, W, () => App.Cfg.Sound, v => { App.Cfg.Sound = v; App.Save(); });
+        Combo("CSV faylga yozish", 212, new[] { "Yozilmasin", "Doim", "Faqat o'yinda" }, () => App.Cfg.Csv, v => { App.Cfg.Csv = v; App.Save(); });
+        Hint("Fayllar: Hujjatlar\\PC Monitor", 244);
     }
-    void Key(string name, int y, Func<int> get, Action<int> set)
+    KeyBox Key(string name, int y, Func<int> get, Action<int> set)
     {
-        var b = new KeyBox { AccessibleName = L.T(name) }; Put(new Note { Text = L.T(name) }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
-        b.Picked = k => { set(k); App.Save(); Reload(); Changed(); }; refresh.Add(() => b.Text = HotKey.Name(get()));
+        var b = new KeyBox { AccessibleName = L.T(name) }; Caption(name, y); Put(new Box(b), CX, y, CW, 28);
+        b.Picked = k => { set(k); App.Save(); Reload(); Changed(); }; refresh.Add(() => b.Text = HotKey.Name(get())); return b;
     }
     static string LookFile { get { return L.T("PC Monitor ko'rinishi") + " (*.pcmonitor)|*.pcmonitor"; } }
     void Export()
@@ -1186,51 +1260,59 @@ class SettingsWindow : Form
             if (d.ShowDialog(this) != DialogResult.OK) return;
             if (new FileInfo(d.FileName).Length > 65536 || !File.ReadAllLines(d.FileName).Any(l => l.StartsWith("Items="))) { MessageBox.Show(this, L.T("Bu fayl PC Monitor ko'rinishi emas."), Text); return; }
             var s = Settings.Load(d.FileName); s.X = Cfg.X; s.Y = Cfg.Y; s.Custom = Cfg.Custom; // the place on another person's screen means nothing here
-            panel.Cfg = s; Reload(); Changed();
+            KeepOwn(); panel.Cfg = s; Reload(); Changed();
         }
     }
     void Field(string name, int y, Func<string> get, Action<string> set)
     {
-        var b = new TextBox { BackColor = Btn, ForeColor = Fg, BorderStyle = BorderStyle.FixedSingle, AccessibleName = L.T(name) };
-        Put(new Note { Text = L.T(name) }, 20, y + 3, 200, 24); Put(b, 240, y, 180, 27);
+        var b = new TextBox { AccessibleName = L.T(name) }; Caption(name, y); Put(new Box(b), CX, y, CW, 28);
         Action done = () => { set(b.Text.Trim()); App.Save(); b.Text = get(); };
         b.Leave += (s, e) => done(); b.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; done(); } };
         FormClosing += (s, e) => done(); refresh.Add(() => b.Text = get());
     }
-    string KeysText() { return panel.HotkeysFailed ? L.T("Tugmalardan biri boshqa dasturda band, \"Qurilma\" sahifasida o'zgartir") : L.F("{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar", HotKey.Name(App.Cfg.KeyToggle), HotKey.Name(App.Cfg.KeyMini), HotKey.Name(App.Cfg.KeySettings)); }
-    void Preset(int n) { panel.Cfg = Settings.Preset(n, Cfg); Reload(); Changed(); }
+    void Preset(int n) { KeepOwn(); panel.Cfg = Settings.Preset(n, Cfg); Reload(); Changed(); }
 
     // ---- building blocks
     void AddPage(string name)
     {
-        page = new Panel { Visible = false }; page.SetBounds(SideW, 54, PageW, 496); Controls.Add(page);
+        page = new Panel { Visible = false }; page.SetBounds(SideW, 54, PageW, 498); Controls.Add(page);
         int n = pages.Count; var b = (RoundButton)MakeButton(name, () => OpenPage(n)); b.Nav = true; b.BackColor = Ui.Side; b.SetBounds(8, 58 + n * 38, SideW - 16, 34); side.Controls.Add(b);
         pages.Add(new KeyValuePair<Button, Panel>(b, page));
     }
     public void OpenPage(int n)
     {
-        Page = n; title.Text = pages[n].Key.Text;
+        Page = n; title.Text = pages[n].Key.Text; bool seen = said.Visible = n == 1 || n == 2; if (seen) pages[n].Value.Controls.Add(preview);
         for (int i = 0; i < pages.Count; i++) { pages[i].Value.Visible = i == n; ((RoundButton)pages[i].Key).Picked = i == n; pages[i].Key.Invalidate(); }
     }
-    void Reload() { loading = true; foreach (var a in refresh) a(); loading = false; }
-    void Changed() { if (loading) return; Cfg.Save(panel.Slot); panel.Apply(); }
+    void Reload() { loading = true; foreach (var a in refresh) a(); loading = false; Sync(); }
+    void Sync() { foreach (var a in sync) a(); }
+    void Changed() { if (loading) return; Cfg.Save(panel.Slot); panel.Apply(); Sync(); }
     void Put(Control c, int x, int y, int w, int h) { c.SetBounds(x, y, w, h); page.Controls.Add(c); }
-    Label Hint(string s, int y) { var l = new Note { Text = L.T(s), ForeColor = Muted, Font = Fit.F("Segoe UI", 9) }; Put(l, 20, y, PageW - 24, 22); return l; }
-
-    void Slider(string name, int y, int min, int max, string unit, Func<int> get, Action<int> set)
+    static Option At(Option o, int x, int y, int w, int h) { o.SetBounds(x, y, w, h); return o; }
+    void Group(Control box, Option[] all, Func<int> get, Action<int> set) { box.Controls.AddRange(all); sync.Add(Option.Group(all, get, v => { set(v); Changed(); })); }
+    Note Hint(string s, int y) { var l = new Note { Text = L.T(s), ForeColor = Muted, Font = Fit.F("Segoe UI", 9) }; Put(l, X, y, W, 20); return l; }
+    void Caption(string s, int y) { Put(new Note { Text = L.T(s), TextAlign = ContentAlignment.MiddleLeft }, X, y, CX - X - 8, 28); }
+    // The title of a section; with "state" it returns a text at the right edge that says how things are now.
+    Note Head(string s, int y, bool state = false)
     {
-        var val = new Note { TextAlign = ContentAlignment.TopRight, ForeColor = Muted };
+        Put(new Note { Text = L.T(s), Font = Fit.F("Segoe UI Semibold", 10), TextAlign = ContentAlignment.MiddleLeft }, X, y, state ? 176 : W, 20); if (!state) return null;
+        var n = new Note { ForeColor = Muted, Font = Fit.F("Segoe UI", 9), TextAlign = ContentAlignment.MiddleRight }; Put(n, X + 180, y, W - 180, 20); return n;
+    }
+
+    Slide Slider(string name, int y, int min, int max, string unit, Func<int> get, Action<int> set)
+    {
+        var val = new Note { TextAlign = ContentAlignment.MiddleRight, ForeColor = Muted };
         var t = new Slide { Minimum = min, Maximum = max, TickStyle = TickStyle.None, SmallChange = 1, LargeChange = Math.Max(1, (max - min) / 10), AutoSize = false, AccessibleName = L.T(name) };
-        Put(new Note { Text = L.T(name) }, 20, y + 2, 150, 24); Put(t, 168, y, 204, 30); Put(val, 372, y + 2, 48, 24);
-        t.ValueChanged += (s, e) => { val.Text = t.Value + unit; if (!loading) { set(t.Value); panel.Apply(); } };
+        Caption(name, y); Put(t, CX - 7, y, 222, 28); Put(val, 412, y, 48, 28);
+        t.ValueChanged += (s, e) => { val.Text = t.Value + unit; if (!loading) { set(t.Value); panel.Apply(); Sync(); } };
         t.MouseUp += (s, e) => Changed(); t.KeyUp += (s, e) => Changed(); // save once per change, not per pixel
-        refresh.Add(() => { t.Value = Math.Max(min, Math.Min(max, get())); val.Text = t.Value + unit; });
+        refresh.Add(() => { t.Value = Math.Max(min, Math.Min(max, get())); val.Text = t.Value + unit; }); return t;
     }
     void Combo(string name, int y, string[] items, Func<int> get, Action<int> set)
     {
         var c = new Drop { AccessibleName = L.T(name) };
         c.Items.AddRange(items.Select(L.T).ToArray());
-        Put(new Note { Text = L.T(name) }, 20, y + 2, 150, 24); Put(c, 176, y, 244, 28);
+        Caption(name, y); Put(c, CX, y, CW, 28);
         c.SelectedIndexChanged += (s, e) => { if (!loading) { set(c.SelectedIndex); Changed(); } };
         refresh.Add(() => c.SelectedIndex = get());
     }
@@ -1246,11 +1328,6 @@ class SettingsWindow : Form
     {
         var b = MakeButton(name, a); if (hint != null) b.AccessibleName = L.T(hint);
         Put(b, x, y, w, 34); return b;
-    }
-    void Pick(Color now, Action<Color> set)
-    {
-        using (var dlg = new ColorDialog { Color = now, FullOpen = true })
-            if (dlg.ShowDialog(this) == DialogResult.OK) { set(dlg.Color); Changed(); }
     }
 }
 

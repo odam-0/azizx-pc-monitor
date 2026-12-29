@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 - 2026-12-30
+- Settings have a page for colours: themes drawn in their own colours, the four single colours with their codes, and what "Follow the screen" does to them
+- Colour picker with a saturation and brightness field, a hue strip, a HEX field, preset and recent colours. The panel shows the colour while you pick; Cancel brings the old one back
+- Preview of the panel over dark and light content on the pages Look and Colours
+- New theme "Amber". Own colours are kept on a tile of their own while a theme is in use
+- Choosing a theme switches "Follow the screen" off, because it replaces the text colours
+- Choosing a background colour for a panel without a background makes the background visible
+- The page Position marks the place in use
+- In the list of rows a click on the box ticks, a click on the text selects
+- A click on a slider moves it to that place
+- Moved: temperature limits to Rows, choice of monitor to Position, look files to Presets, hotkeys to General, refresh interval to Devices
+- Game report in groups; game history with a dark header in dark mode
+
 ## 1.3.0 - 2026-12-30
 - 16 languages. The program and the setup take the language of Windows; you can pick another one under General
 - The first start asks whether to use the recommended settings; "No" shows the other looks

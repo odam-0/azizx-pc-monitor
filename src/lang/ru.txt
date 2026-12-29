@@ -129,8 +129,32 @@ Qatorlar orasi	Между строками
 Qalin yozuv	Жирный
 Yozuv konturi	Контур
 Mini grafik	Мини-график
-Rang mavzusi	Цвета
-Tanla...	Выбрать...
+Ranglar	Цвета
+Mavzu	Тема
+Alohida ranglar	Отдельные цвета
+Yozuv	Текст
+Nomlar	Названия
+Fon	Фон
+Grafik	График
+O'z rangim	Свои цвета
+Kahrabo	Янтарная
+Oq yoki qora	Белый или чёрный
+Yozuv ranglari ekrandan olinadi	Цвета текста берутся с экрана
+Pastdagi ranglar ishlatiladi	Используются цвета ниже
+ekrandan	с экрана
+shaffof	прозрачный
+Namuna: {0}/{1} qator, {2}	Пример: строк {0}/{1}, {2}
+Rang kodi (HEX)	Код цвета (HEX)
+Eski va yangi rang	Старый и новый цвет
+Tayyor ranglar	Готовые цвета
+Oxirgi ranglar	Последние цвета
+Bekor qilish	Отмена
+To'yinganlik va yorqinlik	Насыщенность и яркость
+Rang tusi	Оттенок
+Panel sichqoncha bilan qo'yilgan.	Панель поставлена мышью.
+Fayl	Файл
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Одна из клавиш занята другой программой, выберите другую.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Щёлкните поле и нажмите новые клавиши. Backspace очищает.
 Qora	Тёмная
 Oq	Светлая
 Yuqori kontrast	Высокий контраст
@@ -143,7 +167,6 @@ Fon rangi	Цвет фона
 Grafik rangi	Цвет графика
 Ekranga moslashish	Подстройка под экран
 O'chiq	Выключено
-Oq yoki qora (eng aniq)	Белый или чёрный (чётче всего)
 Rasm rangiga mos	В цвет картинки
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Перетащите панель мышью или выберите место ниже.
 Tepa chap	Сверху слева
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Версия {0}, страница загру
 Yangi versiya {0} chiqdi, yuklab olish	Вышла версия {0}, скачать
 ko'rinish	вид
 Bu fayl PC Monitor ko'rinishi emas.	Этот файл не является видом PC Monitor.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Одна из клавиш занята другой программой, смените её в разделе «Устройства»
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: скрыть, {1}: уменьшить, {2}: настройки
 yo'q	нет
 Til	Язык
 Windows tiliga qarab	Как в Windows

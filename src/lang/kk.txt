@@ -129,8 +129,32 @@ Qatorlar orasi	Қатар аралығы
 Qalin yozuv	Қалың
 Yozuv konturi	Контур
 Mini grafik	Шағын график
-Rang mavzusi	Түстер
-Tanla...	Таңдаңыз...
+Ranglar	Түстер
+Mavzu	Тақырып
+Alohida ranglar	Жеке түстер
+Yozuv	Мәтін
+Nomlar	Атаулар
+Fon	Фон
+Grafik	График
+O'z rangim	Өз түстерім
+Kahrabo	Кәріптас
+Oq yoki qora	Ақ немесе қара
+Yozuv ranglari ekrandan olinadi	Мәтін түстері экраннан алынады
+Pastdagi ranglar ishlatiladi	Төмендегі түстер қолданылады
+ekrandan	экраннан
+shaffof	мөлдір
+Namuna: {0}/{1} qator, {2}	Үлгі: {0}/{1} қатар, {2}
+Rang kodi (HEX)	Түс коды (HEX)
+Eski va yangi rang	Ескі және жаңа түс
+Tayyor ranglar	Дайын түстер
+Oxirgi ranglar	Соңғы түстер
+Bekor qilish	Бас тарту
+To'yinganlik va yorqinlik	Қанықтық және жарықтық
+Rang tusi	Реңк
+Panel sichqoncha bilan qo'yilgan.	Панель тінтуірмен қойылған.
+Fayl	Файл
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Пернелердің бірін басқа бағдарлама алған, басқасын таңдаңыз.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Өрісті басып, жаңа пернелерді басыңыз. Backspace тазалайды.
 Qora	Қара
 Oq	Ақ
 Yuqori kontrast	Жоғары контраст
@@ -143,7 +167,6 @@ Fon rangi	Фон түсі
 Grafik rangi	График түсі
 Ekranga moslashish	Экранға бейімделу
 O'chiq	Өшірулі
-Oq yoki qora (eng aniq)	Ақ немесе қара (ең анық)
 Rasm rangiga mos	Сурет түсіне сай
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Панельді тінтуірмен сүйреңіз немесе төменнен орын таңдаңыз.
 Tepa chap	Жоғарғы сол
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	{0} нұсқасы, жүктеу беті
 Yangi versiya {0} chiqdi, yuklab olish	Жаңа {0} нұсқасы шықты, жүктеу
 ko'rinish	көрініс
 Bu fayl PC Monitor ko'rinishi emas.	Бұл файл PC Monitor көрінісі емес.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Пернелердің бірін басқа бағдарлама алған, «Құрылғылар» бетінде өзгертіңіз
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: жасыру, {1}: кішірейту, {2}: баптаулар
 yo'q	жоқ
 Til	Тіл
 Windows tiliga qarab	Windows сияқты

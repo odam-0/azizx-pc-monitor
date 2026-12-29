@@ -129,8 +129,32 @@ Qatorlar orasi	Satır aralığı
 Qalin yozuv	Kalın yazı
 Yozuv konturi	Kontur
 Mini grafik	Mini grafik
-Rang mavzusi	Renkler
-Tanla...	Seçin...
+Ranglar	Renkler
+Mavzu	Tema
+Alohida ranglar	Tek tek renkler
+Yozuv	Yazı
+Nomlar	Adlar
+Fon	Arka plan
+Grafik	Grafik
+O'z rangim	Kendi renklerim
+Kahrabo	Kehribar
+Oq yoki qora	Beyaz veya siyah
+Yozuv ranglari ekrandan olinadi	Yazı renkleri ekrandan alınır
+Pastdagi ranglar ishlatiladi	Aşağıdaki renkler kullanılır
+ekrandan	ekrandan
+shaffof	saydam
+Namuna: {0}/{1} qator, {2}	Önizleme: {0}/{1} satır, {2}
+Rang kodi (HEX)	Renk kodu (HEX)
+Eski va yangi rang	Eski ve yeni renk
+Tayyor ranglar	Hazır renkler
+Oxirgi ranglar	Son renkler
+Bekor qilish	İptal
+To'yinganlik va yorqinlik	Doygunluk ve parlaklık
+Rang tusi	Renk tonu
+Panel sichqoncha bilan qo'yilgan.	Panel fareyle yerleştirildi.
+Fayl	Dosya
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Tuşlardan birini başka bir program kullanıyor, başka bir tuş seçin.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Alana tıklayıp yeni tuşlara basın. Backspace temizler.
 Qora	Koyu
 Oq	Açık
 Yuqori kontrast	Yüksek karşıtlık
@@ -143,7 +167,6 @@ Fon rangi	Arka plan rengi
 Grafik rangi	Grafik rengi
 Ekranga moslashish	Ekrana uyum
 O'chiq	Kapalı
-Oq yoki qora (eng aniq)	Beyaz veya siyah (en net)
 Rasm rangiga mos	Görüntünün renginde
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Paneli fareyle sürükleyin veya aşağıdan bir yer seçin.
 Tepa chap	Sol üst
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Sürüm {0}, indirme sayfası
 Yangi versiya {0} chiqdi, yuklab olish	Yeni sürüm {0} çıktı, indir
 ko'rinish	görünüm
 Bu fayl PC Monitor ko'rinishi emas.	Bu dosya bir PC Monitor görünümü değil.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Tuşlardan birini başka bir program kullanıyor, "Aygıtlar" sayfasında değiştirin
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: gizle, {1}: küçült, {2}: ayarlar
 yo'q	yok
 Til	Dil
 Windows tiliga qarab	Windows gibi

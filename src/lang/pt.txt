@@ -129,8 +129,32 @@ Qatorlar orasi	Espaço entre linhas
 Qalin yozuv	Negrito
 Yozuv konturi	Contorno
 Mini grafik	Minigráfico
-Rang mavzusi	Cores
-Tanla...	Escolher...
+Ranglar	Cores
+Mavzu	Tema
+Alohida ranglar	Cores separadas
+Yozuv	Texto
+Nomlar	Nomes
+Fon	Fundo
+Grafik	Gráfico
+O'z rangim	Cores próprias
+Kahrabo	Âmbar
+Oq yoki qora	Branco ou preto
+Yozuv ranglari ekrandan olinadi	As cores do texto vêm da tela
+Pastdagi ranglar ishlatiladi	As cores abaixo são usadas
+ekrandan	da tela
+shaffof	transparente
+Namuna: {0}/{1} qator, {2}	Prévia: {0}/{1} linhas, {2}
+Rang kodi (HEX)	Código da cor (HEX)
+Eski va yangi rang	Cor antiga e nova
+Tayyor ranglar	Cores prontas
+Oxirgi ranglar	Cores recentes
+Bekor qilish	Cancelar
+To'yinganlik va yorqinlik	Saturação e brilho
+Rang tusi	Matiz
+Panel sichqoncha bilan qo'yilgan.	O painel foi colocado com o mouse.
+Fayl	Arquivo
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Outro programa usa uma das teclas, escolha outra.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Clique em um campo e pressione as novas teclas. Backspace limpa.
 Qora	Escuro
 Oq	Claro
 Yuqori kontrast	Alto contraste
@@ -143,7 +167,6 @@ Fon rangi	Cor do fundo
 Grafik rangi	Cor do gráfico
 Ekranga moslashish	Adaptar à tela
 O'chiq	Desligado
-Oq yoki qora (eng aniq)	Branco ou preto (mais nítido)
 Rasm rangiga mos	No tom da imagem
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Arraste o painel com o mouse ou escolha um lugar abaixo.
 Tepa chap	Acima à esquerda
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Versão {0}, página de download
 Yangi versiya {0} chiqdi, yuklab olish	Saiu a versão {0}, baixar
 ko'rinish	aparencia
 Bu fayl PC Monitor ko'rinishi emas.	Este arquivo não é uma aparência do PC Monitor.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Outro programa usa uma das teclas, troque em "Dispositivos"
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: ocultar, {1}: reduzir, {2}: configurações
 yo'q	nenhuma
 Til	Idioma
 Windows tiliga qarab	Como no Windows

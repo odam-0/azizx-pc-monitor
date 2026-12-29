@@ -129,8 +129,32 @@ Qatorlar orasi	Jarak baris
 Qalin yozuv	Tebal
 Yozuv konturi	Garis tepi
 Mini grafik	Grafik mini
-Rang mavzusi	Warna
-Tanla...	Pilih...
+Ranglar	Warna
+Mavzu	Tema
+Alohida ranglar	Warna satu per satu
+Yozuv	Teks
+Nomlar	Nama
+Fon	Latar
+Grafik	Grafik
+O'z rangim	Warna sendiri
+Kahrabo	Ambar
+Oq yoki qora	Putih atau hitam
+Yozuv ranglari ekrandan olinadi	Warna teks diambil dari layar
+Pastdagi ranglar ishlatiladi	Warna di bawah dipakai
+ekrandan	dari layar
+shaffof	transparan
+Namuna: {0}/{1} qator, {2}	Pratinjau: {0}/{1} baris, {2}
+Rang kodi (HEX)	Kode warna (HEX)
+Eski va yangi rang	Warna lama dan baru
+Tayyor ranglar	Warna siap pakai
+Oxirgi ranglar	Warna terakhir
+Bekor qilish	Batal
+To'yinganlik va yorqinlik	Saturasi dan kecerahan
+Rang tusi	Rona
+Panel sichqoncha bilan qo'yilgan.	Panel ditempatkan dengan mouse.
+Fayl	File
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Salah satu tombol dipakai program lain, pilih yang lain.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Klik kolom lalu tekan tombol baru. Backspace menghapusnya.
 Qora	Gelap
 Oq	Terang
 Yuqori kontrast	Kontras tinggi
@@ -143,7 +167,6 @@ Fon rangi	Warna latar
 Grafik rangi	Warna grafik
 Ekranga moslashish	Ikuti layar
 O'chiq	Mati
-Oq yoki qora (eng aniq)	Putih atau hitam (paling jelas)
 Rasm rangiga mos	Sesuai warna gambar
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Seret panel dengan mouse atau pilih tempat di bawah.
 Tepa chap	Kiri atas
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Versi {0}, halaman unduhan
 Yangi versiya {0} chiqdi, yuklab olish	Versi baru {0} tersedia, unduh
 ko'rinish	tampilan
 Bu fayl PC Monitor ko'rinishi emas.	File ini bukan tampilan PC Monitor.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Salah satu tombol dipakai program lain, ubah di "Perangkat"
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: sembunyikan, {1}: kecilkan, {2}: pengaturan
 yo'q	tidak ada
 Til	Bahasa
 Windows tiliga qarab	Seperti Windows

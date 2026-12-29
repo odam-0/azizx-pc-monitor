@@ -64,6 +64,8 @@ class AppSettings
     public int KeyMini = 0x30078;                       // Ctrl+Shift+F9
     public bool Mini, MiniRight;                        // the panel is shrunk; it shrinks towards its right edge
     public int PanelW;                                  // how wide the panel was before that
+    public string Recent = "";                          // colours picked last, newest first: FFFFFF,1F6FD0,...
+    public string Own = "";                             // the user's own colours, kept while a theme is in use; see Theme
 }
 
 class GameRule { public string Exe; public int Kind, Profile; } // Kind: 0 decide by itself, 1 a game, 2 not a game; Profile: 0 none, 1..3

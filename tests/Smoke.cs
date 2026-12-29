@@ -19,7 +19,7 @@ static class Smoke
     {
         Native.SetProcessDPIAware(); Console.OutputEncoding = System.Text.Encoding.UTF8; // first of all, like the program itself
         Store.Dir = Path.Combine(Path.GetTempPath(), "pcmonitor-test"); if (Directory.Exists(Store.Dir)) Directory.Delete(Store.Dir, true);
-        Names(); Extras(); Tools(); Games(); Windows(); Laptop();
+        Names(); Extras(); Tools(); Games(); Colours(); Windows(); Laptop();
         if (args.Length == 0) Live(); // "windows": only the checks, for a run at another screen scale
         Console.WriteLine(bad == 0 ? "ALL OK" : bad + " FAILED");
         return bad;
@@ -99,30 +99,68 @@ static class Smoke
         alive = true; ended = 0; got = null; for (int i = 0; i < 20; i++) step(9, game); alive = false; step(8, other);
         Is("a few seconds make no report", ended == 1 && got == null);
     }
-    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(6100, 650 * 16); static int sheetX, sheetY; // all windows side by side
+    static readonly System.Drawing.Bitmap Sheet = new System.Drawing.Bitmap(7400, 650 * 16, System.Drawing.Imaging.PixelFormat.Format24bppRgb); static int sheetX, sheetY; // all windows side by side
     static void Shot(System.Windows.Forms.Form f, string name, Action then = null)
     {
         // drawn off every screen, so nothing appears in front of whoever runs this
-        f.StartPosition = System.Windows.Forms.FormStartPosition.Manual; f.ShowInTaskbar = false; f.Location = new System.Drawing.Point(-5000, -5000); f.Show(); f.Location = new System.Drawing.Point(-5000, -5000); if (then != null) then(); System.Windows.Forms.Application.DoEvents();
+        f.StartPosition = System.Windows.Forms.FormStartPosition.Manual; f.ShowInTaskbar = false; f.Location = new System.Drawing.Point(-5000, -5000); f.Show(); f.Location = new System.Drawing.Point(-5000, -5000); if (then != null) then(); System.Windows.Forms.Application.DoEvents(); if (f.IsDisposed) return; // closed itself
         using (var b = new System.Drawing.Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new System.Drawing.Rectangle(0, 0, b.Width, b.Height)); b.Save(name + ".png"); if (Sheet != null) { using (var g = System.Drawing.Graphics.FromImage(Sheet)) g.DrawImageUnscaled(b, sheetX, sheetY); sheetX += b.Width + 6; } }
         f.Close();
     }
+    static void Colours()
+    {
+        System.Drawing.Color c; Func<string, int> read = t => Hsv.Parse(t, out c) ? c.ToArgb() & 0xFFFFFF : -1;
+        Is("colour codes", read("1F6FD0") == 0x1F6FD0 && read(" #1f6fd0 ") == 0x1F6FD0 && read("#17D") == 0x1177DD && read("") == -1 && read("12345") == -1 && read("GG0000") == -1 && read("-12345") == -1 && read("#1234567") == -1 && read(null) == -1);
+        bool same = true; float h, s, v;
+        for (int i = 0; i < 0x1000000; i += 251) { var a = System.Drawing.Color.FromArgb(255, System.Drawing.Color.FromArgb(i)); Hsv.From(a, out h, out s, out v); same &= Hsv.To(h, s, v).ToArgb() == a.ToArgb() && h >= 0 && h < 360 && s <= 1 && v <= 1; }
+        Is("a colour survives hue, saturation and value", same);
+        var set = new Settings(); Is("a new panel has the first theme", Theme.Of(set) == 0);
+        for (int i = 0; i < Theme.All.Length; i++) { set.Adapt = 2; Theme.All[i].To(set); if (Theme.Of(set) != i || set.Adapt != 0) Is("theme " + i + " is recognised", false); }
+        Is("the recommended look has the colours without a background", Theme.Of(Settings.Recommended()) == 3);
+        Theme.All[0].To(set); set.Text = System.Drawing.Color.FromArgb(255, 1, 2, 3); Is("one other colour makes them own colours", Theme.Of(set) == -1 && !Theme.Known(set)); var clear = new Settings(); Theme.All[3].To(clear); clear.Opacity = 50; Is("a background ends the look without one", Theme.Of(clear) == -1 && Theme.Known(clear));
+        var mine = Theme.Parse(Theme.From(set).ToString()); Theme.All[4].To(set); mine.To(set); Is("own colours come back", Theme.Of(set) == -1 && set.Text.ToArgb() == System.Drawing.Color.FromArgb(255, 1, 2, 3).ToArgb() && set.Opacity == 92 && Theme.Parse("") == null && Theme.Parse("1,2,3,4,5,6") == null);
+
+        var old = System.Drawing.Color.FromArgb(255, 0x1F, 0x6F, 0xD0); var now = old; App.Cfg.Recent = ""; Action<ColorPicker, string> type = (p, t) => All(p).OfType<System.Windows.Forms.TextBox>().First().Text = t;
+        Func<Action<ColorPicker>, ColorPicker> with = a => { var p = new ColorPicker("Rang", old, x => now = x); Shot(p, "picker", () => a(p)); return p; };
+        with(p => { type(p, "#FF0000"); Is("the picker shows a colour at once", Hsv.Hex(now) == "FF0000"); type(p, "#FF00"); Is("half a code changes nothing", Hsv.Hex(now) == "FF0000"); p.CancelButton.PerformClick(); });
+        Is("cancel gives the old colour back", now.ToArgb() == old.ToArgb() && App.Cfg.Recent == "");
+        with(p => type(p, "#00FF00")); Is("closing the picker does the same", now.ToArgb() == old.ToArgb());
+        with(p => { type(p, "#00FF00"); p.AcceptButton.PerformClick(); }); Is("accepting keeps the new one and remembers it", Hsv.Hex(now) == "00FF00" && App.Cfg.Recent == "00FF00");
+        with(p =>
+        {
+            Action<System.Windows.Forms.Control, System.Windows.Forms.Keys> key = (t, k) => t.GetType().GetMethod("OnKeyDown", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(t, new object[] { new System.Windows.Forms.KeyEventArgs(k) });
+            var shade = All(p).OfType<ShadeField>().First(); var hue = All(p).OfType<HueBar>().First(); type(p, "#FF0000"); key(shade, System.Windows.Forms.Keys.Down | System.Windows.Forms.Keys.Shift); Is("arrow keys: darker", Hsv.Hex(now) == "E60000");
+            type(p, "#808080"); for (int i = 0; i < 12; i++) key(hue, System.Windows.Forms.Keys.Right | System.Windows.Forms.Keys.Shift); Is("grey has no hue to change", Hsv.Hex(now) == "808080"); key(shade, System.Windows.Forms.Keys.Right); Is("but keeps the one that was set", now.G > now.R && now.G > now.B);
+            key(All(p).OfType<Swatches>().First(), System.Windows.Forms.Keys.Right); key(All(p).OfType<Swatches>().First(), System.Windows.Forms.Keys.Space); Is("arrow and Space take a ready colour", Hsv.Hex(now) == "D5DBE3");
+        });
+        with(p => { var shade = All(p).OfType<ShadeField>().First(); type(p, "#FF0000"); Press(shade, 0.5f, 0.5f); Is("a click on the field", Math.Abs(shade.S - 0.5f) < 0.02f && Math.Abs(shade.V - 0.5f) < 0.02f && Math.Abs(now.R - 128) < 4 && Math.Abs(now.G - 64) < 4); });
+        App.Cfg.Theme = 1; foreach (var part in new[] { "shade", "hue", "hex", "ready" }) { string w = part; var p = new ColorPicker("Rang", old, x => { }); Shot(p, "focus-" + w, () => { Cues(p, All(p).First(x => w == "shade" ? x is ShadeField : w == "hue" ? x is HueBar : w == "hex" ? x is System.Windows.Forms.TextBox : x is Swatches)); if (w == "hex") type(p, "#12"); }); }
+        App.Cfg.Recent = "";
+    }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+    static void Press(System.Windows.Forms.Control c, float x, float y) { var at = new IntPtr((int)(c.Height * y) << 16 | (int)(c.Width * x)); SendMessage(c.Handle, 0x201, new IntPtr(1), at); SendMessage(c.Handle, 0x202, IntPtr.Zero, at); }
+    static void Cues(System.Windows.Forms.Form f, System.Windows.Forms.Control c) { c.Focus(); SendMessage(c.Handle, 0x128, new IntPtr(0x10002), IntPtr.Zero); } // as after the first Tab
+    static IEnumerable<System.Windows.Forms.Control> All(System.Windows.Forms.Control c) { return c.Controls.Cast<System.Windows.Forms.Control>().SelectMany(x => new[] { x }.Concat(All(x))); }
+    static void Click(System.Windows.Forms.Control root, string name) { ((System.Windows.Forms.Button)All(root).First(c => c is System.Windows.Forms.Button && (c.Text == name || c.AccessibleName == name))).PerformClick(); }
     static System.Drawing.Size Px(int w, int h) { return new System.Drawing.Size((int)(w * Fit.K), (int)(h * Fit.K)); }
     static void Windows()
     {
         System.Windows.Forms.Application.EnableVisualStyles(); Console.WriteLine("screen scale " + Fit.K * 100 + "%");
         var r = new GameReport { Game = "Dota 2", Exe = "dota2.exe", Start = "2026-12-29 20:00", Seconds = 5025, Played = 4710, Fps = 143.6f, Low1 = 98, Low01 = 71, Cpu = 34, CpuTemp = 66, CpuTempMax = 79, Gpu = 91, GpuTemp = 68, GpuTempMax = 74, Ram = 17.4f, Vram = 5.9f, Watts = 176, Kwh = 0.23f };
-        Shot(new HistoryWindow(), "history");
+        App.Cfg.Theme = 1; Shot(new HistoryWindow(), "history"); for (int i = 0; i < 20; i++) r.Append(); Shot(new HistoryWindow(), "history-long"); App.Cfg.Theme = 2; Shot(new HistoryWindow(), "history-light");
         int draws = 0, wide = 0; Overlay.Tap = b => { draws++; wide = b.Width; b.Save("overlay.png"); };
-        var panel = new Overlay(); panel.Cfg = new Settings { Layout = 1 }; panel.Apply(); Is("panel draws", draws == 1);
+        var fed = new Sensors(); fed.R.Fps = 144; fed.R.Low = 98; fed.R.Gpu = 62; fed.R.GpuTemp = 64; fed.R.GpuPower = 118; fed.R.VramTotal = 8; fed.R.VramFree = 2.9f; fed.R.Cpu = 31; fed.R.CpuTemp = 58; fed.R.CpuPower = 47; fed.R.RamTotal = 32; fed.R.RamFree = 14.6f; fed.R.Down = 3.4f; fed.R.Up = 0.4f; fed.R.Disks = new Dictionary<string, float> { { "SSD", 212 } };
+        var panel = new Overlay(fed); panel.Cfg = new Settings { Layout = 1 }; panel.Apply(); Is("panel draws", draws == 1);
         int before = wide; panel.ToggleMini(); Is("a shrunk panel is narrower and expands again", wide < before && App.Cfg.Mini); panel.ToggleMini(); Is("expanded", wide == before && !App.Cfg.Mini);
         draws = 0; panel.Toggle(); panel.SetEditing(true); Is("a hidden panel stays hidden while the settings are open", draws == 0); panel.Toggle(); Is("shown again", draws > 0); panel.SetEditing(false);
         for (int lang = 1; lang < L.Codes.Length; lang++)
         {
             L.Use(lang); App.Cfg.Theme = 1 + (lang + 1) % 2; string to = "-" + L.Codes[lang]; sheetX = 0; sheetY = (lang - 1) * 650; // dark and light by turns
-            for (int i = 0; i < 7; i++) { int n = i; var w = new SettingsWindow(panel); w.OpenPage(n); Shot(w, "settings" + n + to); }
+            for (int i = 0; i < 8; i++) { int n = i; var w = new SettingsWindow(panel); w.OpenPage(n); Shot(w, "settings" + n + to); }
+            App.Cfg.Recent = "1F6FD0,FF8A3D,C6F06A"; Shot(new ColorPicker(L.T("Fon rangi"), System.Drawing.Color.FromArgb(0x1F, 0x6F, 0xD0), c => { }), "picker" + to);
             Shot(new ReportWindow(r, false, s => { }, () => { }), "report" + to); Shot(new WelcomeWindow(panel, true), "question" + to); var more = new WelcomeWindow(panel, true); Shot(more, "welcome" + to, more.Choose);
         }
+        Look(panel);
         Is("every text fits: " + string.Join(" / ", Fit.Clipped), Fit.Clipped.Count == 0);
         var all = L.Read("en"); bool whole = true;
         for (int lang = 2; lang < L.Codes.Length; lang++)
@@ -145,6 +183,40 @@ static class Smoke
         string old = Path.Combine(Store.Dir, "old"); Directory.CreateDirectory(old); Is("new user: language of Windows", L.Saved(old) == 0);
         File.WriteAllText(Path.Combine(old, "settings.ini"), "Scale=100"); Is("user from 1.1 keeps Uzbek", L.Saved(old) == 1); File.WriteAllText(Path.Combine(old, "app.ini"), "Language=2"); Is("the chosen language wins", L.Saved(old) == 2);
         Is("windows open", File.Exists("report-uz.png") && File.Exists("history.png"));
+    }
+
+    // The page with the colours: what is marked, what is switched off, and how it looks in the main states.
+    static void Look(Overlay panel)
+    {
+        L.Use(2); App.Cfg.Own = ""; Func<SettingsWindow, string> marked = w => string.Join(",", All(w).OfType<ThemeTile>().Where(t => t.Picked).Select(t => t.Text)); Func<SettingsWindow, int> usable = w => All(w).OfType<ColorButton>().Count(b => b.Enabled);
+        Action<string, Settings, Action<SettingsWindow>> shot = (name, cfg, then) => { panel.Cfg = cfg; panel.Apply(); for (int t = 1; t < 3; t++) { App.Cfg.Theme = t; var w = new SettingsWindow(panel); w.OpenPage(name.StartsWith("look") ? 1 : 2); Shot(w, name + (t == 1 ? "-dark" : "-light"), () => then(w)); } };
+        shot("colours", new Settings(), w => Is("the theme in use is marked", marked(w) == "Dark" && usable(w) == 4));
+        shot("colours-screen", Settings.Recommended(), w => Is("colours from the screen: no theme marked, only the background is free", marked(w) == "" && usable(w) == 1));
+        var own = new Settings { Layout = 1, Text = System.Drawing.Color.FromArgb(255, 0xC6, 0xF0, 0x6A), Line = System.Drawing.Color.FromArgb(255, 0xFF, 0x8A, 0x3D) }; shot("colours-own", own, w => Is("own colours are marked", marked(w) == "Own colours"));
+        App.Cfg.Theme = 1; var one = new SettingsWindow(panel); one.OpenPage(2); panel.Cfg.Adapt = 2;
+        Shot(one, "colours-pink", () => { Click(one, "Pink"); Is("a click on a theme uses it and stops following the screen", marked(one) == "Pink" && panel.Cfg.Adapt == 0); Click(one, "Own colours"); Is("own colours are kept beside the themes", marked(one) == "Own colours" && Hsv.Hex(panel.Cfg.Text) == "C6F06A"); Click(one, "White or black"); Is("following the screen can be switched on", panel.Cfg.Adapt == 1 && usable(one) == 1); });
+        foreach (var part in new[] { "tile", "bar", "row", "slider" }) { string w = part; var f = new SettingsWindow(panel); f.OpenPage(2); Shot(f, "focus-" + w, () => Cues(f, All(f).First(x => w == "tile" ? x is ThemeTile && x.Text == "Amber" : w == "bar" ? x.Text == "White or black" : w == "row" ? x is ColorButton && x.Enabled : x is Slide && x.Visible))); }
+        // a colour row opens the picker; the panel has no background here, so the first colour also has to make it visible
+        panel.Cfg = new Settings { Opacity = 0 }; panel.Apply(); var rowed = new SettingsWindow(panel); rowed.OpenPage(2);
+        Shot(rowed, "row-picker", () =>
+        {
+            Action<Action<ColorPicker>> pick = act =>
+            {
+                bool met = false; using (var wait = new System.Windows.Forms.Timer { Interval = 1 })
+                {
+                    wait.Tick += (s, e) => { var p = System.Windows.Forms.Application.OpenForms.OfType<ColorPicker>().FirstOrDefault(); if (p == null) return; wait.Stop(); met = true; try { act(p); } finally { p.Close(); } };
+                    wait.Start(); Click(rowed, "Background");
+                }
+                Is("a colour row opens the picker", met);
+            };
+            Action<ColorPicker> red = p => All(p).OfType<System.Windows.Forms.TextBox>().First().Text = "#C02020";
+            pick(p => { red(p); Is("the panel follows the picker", Hsv.Hex(panel.Cfg.Back) == "C02020" && panel.Cfg.Opacity == 92); }); Is("closing the picker brings back colour and transparency", Hsv.Hex(panel.Cfg.Back) == "101318" && panel.Cfg.Opacity == 0);
+            pick(p => { red(p); Click(p, "Done"); }); Is("an accepted colour stays", Hsv.Hex(panel.Cfg.Back) == "C02020" && panel.Cfg.Opacity == 92);
+        });
+        var size = new SettingsWindow(panel); size.OpenPage(1); Shot(size, "slider", () => { var t = All(size).OfType<Slide>().First(x => x.AccessibleName == "Size"); Press(t, 0.5f, 0.5f); Is("a click on a slider goes there", Math.Abs(panel.Cfg.Scale - 180) < 4 && t.Value == panel.Cfg.Scale); });
+        panel.Cfg.Custom = false; panel.Cfg.Anchor = 3; var place = new SettingsWindow(panel); place.OpenPage(3); Shot(place, "place", () => { Click(place, "Bottom left"); Is("a click on a place", panel.Cfg.Anchor == 7 && All(place).OfType<Option>().Count(x => x.Look == Option.Kind.Spot && x.Picked) == 1); });
+        shot("look", new Settings { Graph = true }, w => { }); shot("look-grid", Settings.Preset(3, new Settings()), w => { }); shot("look-line", Settings.Recommended(), w => { }); shot("look-big", new Settings { Scale = 300 }, w => { });
+        panel.Cfg = new Settings(); panel.Apply();
     }
 
     // A laptop and other video cards cannot be tested on this PC; this feeds the panel what they would report.

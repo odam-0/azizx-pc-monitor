@@ -129,8 +129,32 @@ Qatorlar orasi	Row spacing
 Qalin yozuv	Bold text
 Yozuv konturi	Outline
 Mini grafik	Mini graph
-Rang mavzusi	Colours
-Tanla...	Choose...
+Ranglar	Colours
+Mavzu	Theme
+Alohida ranglar	Single colours
+Yozuv	Text
+Nomlar	Names
+Fon	Background
+Grafik	Graph
+O'z rangim	Own colours
+Kahrabo	Amber
+Oq yoki qora	White or black
+Yozuv ranglari ekrandan olinadi	Text colours come from the screen
+Pastdagi ranglar ishlatiladi	The colours below are used
+ekrandan	from screen
+shaffof	transparent
+Namuna: {0}/{1} qator, {2}	Preview: {0}/{1} rows, {2}
+Rang kodi (HEX)	Colour code (HEX)
+Eski va yangi rang	Old and new colour
+Tayyor ranglar	Preset colours
+Oxirgi ranglar	Recent colours
+Bekor qilish	Cancel
+To'yinganlik va yorqinlik	Saturation and brightness
+Rang tusi	Hue
+Panel sichqoncha bilan qo'yilgan.	The panel was placed with the mouse.
+Fayl	File
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Another program uses one of the keys, choose another one.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Click a field and press the new keys. Backspace clears it.
 Qora	Dark
 Oq	Light
 Yuqori kontrast	High contrast
@@ -143,7 +167,6 @@ Fon rangi	Background colour
 Grafik rangi	Graph colour
 Ekranga moslashish	Follow the screen
 O'chiq	Off
-Oq yoki qora (eng aniq)	White or black (clearest)
 Rasm rangiga mos	Tinted like the picture
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Drag the panel with the mouse, or pick a place below.
 Tepa chap	Top left
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Version {0}, download page
 Yangi versiya {0} chiqdi, yuklab olish	New version {0} is out, download
 ko'rinish	look
 Bu fayl PC Monitor ko'rinishi emas.	This file is not a PC Monitor look.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Another program uses one of the keys, change it under "Devices"
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: hide, {1}: shrink, {2}: settings
 yo'q	none
 Til	Language
 Windows tiliga qarab	Like Windows

@@ -129,8 +129,32 @@ Qatorlar orasi	行距
 Qalin yozuv	粗体
 Yozuv konturi	描边
 Mini grafik	迷你曲线
-Rang mavzusi	配色
-Tanla...	选择...
+Ranglar	配色
+Mavzu	主题
+Alohida ranglar	单独设置颜色
+Yozuv	文字
+Nomlar	名称
+Fon	背景
+Grafik	曲线
+O'z rangim	自定颜色
+Kahrabo	琥珀
+Oq yoki qora	白或黑
+Yozuv ranglari ekrandan olinadi	文字颜色取自屏幕
+Pastdagi ranglar ishlatiladi	使用下面的颜色
+ekrandan	取自屏幕
+shaffof	透明
+Namuna: {0}/{1} qator, {2}	预览：{0}/{1} 项，{2}
+Rang kodi (HEX)	颜色代码 (HEX)
+Eski va yangi rang	旧颜色和新颜色
+Tayyor ranglar	预设颜色
+Oxirgi ranglar	最近使用的颜色
+Bekor qilish	取消
+To'yinganlik va yorqinlik	饱和度和亮度
+Rang tusi	色相
+Panel sichqoncha bilan qo'yilgan.	面板由鼠标放置。
+Fayl	文件
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	有快捷键被其他程序占用，请另选一个。
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	点击输入框，然后按下新的按键。Backspace 清除。
 Qora	深色
 Oq	浅色
 Yuqori kontrast	高对比度
@@ -143,7 +167,6 @@ Fon rangi	背景颜色
 Grafik rangi	曲线颜色
 Ekranga moslashish	跟随屏幕
 O'chiq	关闭
-Oq yoki qora (eng aniq)	白或黑（最清晰）
 Rasm rangiga mos	贴合画面颜色
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	用鼠标拖动面板，或在下面选择位置。
 Tepa chap	左上
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	版本 {0}，下载页面
 Yangi versiya {0} chiqdi, yuklab olish	新版本 {0} 已发布，下载
 ko'rinish	外观
 Bu fayl PC Monitor ko'rinishi emas.	此文件不是 PC Monitor 外观。
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	有快捷键被其他程序占用，请在“设备”中更改
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}：隐藏，{1}：缩小，{2}：设置
 yo'q	无
 Til	语言
 Windows tiliga qarab	跟随 Windows

@@ -129,8 +129,32 @@ Qatorlar orasi	行の間隔
 Qalin yozuv	太字
 Yozuv konturi	縁取り
 Mini grafik	ミニグラフ
-Rang mavzusi	配色
-Tanla...	選択...
+Ranglar	配色
+Mavzu	テーマ
+Alohida ranglar	個別の色
+Yozuv	文字
+Nomlar	名前
+Fon	背景
+Grafik	グラフ
+O'z rangim	自分の色
+Kahrabo	アンバー
+Oq yoki qora	白か黒
+Yozuv ranglari ekrandan olinadi	文字の色は画面から決まります
+Pastdagi ranglar ishlatiladi	下の色を使います
+ekrandan	画面から
+shaffof	透明
+Namuna: {0}/{1} qator, {2}	プレビュー: {0}/{1} 行、{2}
+Rang kodi (HEX)	カラーコード (HEX)
+Eski va yangi rang	前の色と新しい色
+Tayyor ranglar	用意された色
+Oxirgi ranglar	最近使った色
+Bekor qilish	キャンセル
+To'yinganlik va yorqinlik	彩度と明るさ
+Rang tusi	色相
+Panel sichqoncha bilan qo'yilgan.	パネルはマウスで置かれています。
+Fayl	ファイル
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	キーの 1 つを他のプログラムが使用中です。別のキーを選んでください。
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	欄をクリックして新しいキーを押します。Backspace で消えます。
 Qora	ダーク
 Oq	ライト
 Yuqori kontrast	ハイコントラスト
@@ -143,7 +167,6 @@ Fon rangi	背景の色
 Grafik rangi	グラフの色
 Ekranga moslashish	画面に合わせる
 O'chiq	オフ
-Oq yoki qora (eng aniq)	白か黒（最も見やすい）
 Rasm rangiga mos	映像の色に合わせる
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	パネルをマウスで動かすか、下から場所を選びます。
 Tepa chap	左上
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	バージョン {0}、ダウンロードペ�
 Yangi versiya {0} chiqdi, yuklab olish	新しいバージョン {0} をダウンロード
 ko'rinish	外観
 Bu fayl PC Monitor ko'rinishi emas.	このファイルは PC Monitor の外観ではありません。
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	キーの 1 つを他のプログラムが使用中です。「デバイス」で変更してください
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}：隠す、{1}：小さく、{2}：設定
 yo'q	なし
 Til	言語
 Windows tiliga qarab	Windows と同じ

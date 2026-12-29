@@ -129,8 +129,32 @@ Qatorlar orasi	Spazio tra righe
 Qalin yozuv	Grassetto
 Yozuv konturi	Contorno
 Mini grafik	Mini grafico
-Rang mavzusi	Colori
-Tanla...	Scegli...
+Ranglar	Colori
+Mavzu	Tema
+Alohida ranglar	Colori singoli
+Yozuv	Testo
+Nomlar	Nomi
+Fon	Sfondo
+Grafik	Grafico
+O'z rangim	Colori propri
+Kahrabo	Ambra
+Oq yoki qora	Bianco o nero
+Yozuv ranglari ekrandan olinadi	I colori del testo vengono dallo schermo
+Pastdagi ranglar ishlatiladi	Si usano i colori qui sotto
+ekrandan	dallo schermo
+shaffof	trasparente
+Namuna: {0}/{1} qator, {2}	Anteprima: {0}/{1} righe, {2}
+Rang kodi (HEX)	Codice colore (HEX)
+Eski va yangi rang	Colore vecchio e nuovo
+Tayyor ranglar	Colori pronti
+Oxirgi ranglar	Colori recenti
+Bekor qilish	Annulla
+To'yinganlik va yorqinlik	Saturazione e luminosità
+Rang tusi	Tonalità
+Panel sichqoncha bilan qo'yilgan.	Il pannello è stato messo con il mouse.
+Fayl	File
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Un altro programma usa uno dei tasti, scegline un altro.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Fai clic su un campo e premi i nuovi tasti. Backspace lo svuota.
 Qora	Scuro
 Oq	Chiaro
 Yuqori kontrast	Alto contrasto
@@ -143,7 +167,6 @@ Fon rangi	Colore dello sfondo
 Grafik rangi	Colore del grafico
 Ekranga moslashish	Adatta allo schermo
 O'chiq	Spento
-Oq yoki qora (eng aniq)	Bianco o nero (più nitido)
 Rasm rangiga mos	Nel tono dell'immagine
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Trascina il pannello col mouse o scegli un posto qui sotto.
 Tepa chap	In alto a sinistra
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Versione {0}, pagina di download
 Yangi versiya {0} chiqdi, yuklab olish	È uscita la versione {0}, scarica
 ko'rinish	aspetto
 Bu fayl PC Monitor ko'rinishi emas.	Questo file non è un aspetto di PC Monitor.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Un altro programma usa uno dei tasti, cambialo in "Dispositivi"
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: nascondi, {1}: riduci, {2}: impostazioni
 yo'q	nessuno
 Til	Lingua
 Windows tiliga qarab	Come Windows

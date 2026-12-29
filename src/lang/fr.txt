@@ -129,8 +129,32 @@ Qatorlar orasi	Espace des lignes
 Qalin yozuv	Gras
 Yozuv konturi	Contour
 Mini grafik	Mini-graphe
-Rang mavzusi	Couleurs
-Tanla...	Choisir...
+Ranglar	Couleurs
+Mavzu	Thème
+Alohida ranglar	Couleurs une par une
+Yozuv	Texte
+Nomlar	Noms
+Fon	Fond
+Grafik	Graphique
+O'z rangim	Mes couleurs
+Kahrabo	Ambre
+Oq yoki qora	Blanc ou noir
+Yozuv ranglari ekrandan olinadi	Couleurs du texte prises à l'écran
+Pastdagi ranglar ishlatiladi	Les couleurs ci-dessous sont utilisées
+ekrandan	de l'écran
+shaffof	transparent
+Namuna: {0}/{1} qator, {2}	Aperçu : {0}/{1} lignes, {2}
+Rang kodi (HEX)	Code couleur (HEX)
+Eski va yangi rang	Ancienne et nouvelle couleur
+Tayyor ranglar	Couleurs prédéfinies
+Oxirgi ranglar	Couleurs récentes
+Bekor qilish	Annuler
+To'yinganlik va yorqinlik	Saturation et luminosité
+Rang tusi	Teinte
+Panel sichqoncha bilan qo'yilgan.	Le panneau a été placé à la souris.
+Fayl	Fichier
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Un autre programme utilise une des touches, choisissez-en une autre.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Cliquez sur un champ et appuyez sur les nouvelles touches. Retour arrière l'efface.
 Qora	Sombre
 Oq	Clair
 Yuqori kontrast	Contraste élevé
@@ -143,7 +167,6 @@ Fon rangi	Couleur du fond
 Grafik rangi	Couleur du graphique
 Ekranga moslashish	S'adapter à l'écran
 O'chiq	Désactivé
-Oq yoki qora (eng aniq)	Blanc ou noir (le plus net)
 Rasm rangiga mos	Teinté comme l'image
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Déplacez le panneau à la souris ou choisissez une place.
 Tepa chap	En haut à gauche
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Version {0}, page de téléchargement
 Yangi versiya {0} chiqdi, yuklab olish	La version {0} est sortie, télécharger
 ko'rinish	apparence
 Bu fayl PC Monitor ko'rinishi emas.	Ce fichier n'est pas une apparence PC Monitor.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Un autre programme utilise une des touches, changez-la dans « Matériel »
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0} : masquer, {1} : réduire, {2} : paramètres
 yo'q	aucune
 Til	Langue
 Windows tiliga qarab	Comme Windows

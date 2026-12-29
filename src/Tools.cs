@@ -13,8 +13,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Azizx PC Monitor")]
 [assembly: AssemblyProduct("Azizx PC Monitor")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 // Beeps when a chip stays too hot: after 10 seconds, then once a minute.
 class HeatAlarm
@@ -116,7 +116,7 @@ static class HotKey
 class KeyBox : TextBox
 {
     public Action<int> Picked = k => { };
-    public KeyBox() { ReadOnly = true; BackColor = Ui.Btn; ForeColor = Ui.Fg; BorderStyle = BorderStyle.FixedSingle; }
+    public KeyBox() { ReadOnly = true; }
     protected override bool ProcessCmdKey(ref Message m, Keys k)
     {
         if (k == Keys.Tab || k == (Keys.Tab | Keys.Shift) || k == Keys.Escape || k == (Keys.Alt | Keys.F4)) return base.ProcessCmdKey(ref m, k);
@@ -135,7 +135,7 @@ class WelcomeWindow : Form
     {
         panel = o; startsWithWindows = auto;
         Ui.Frame(this); Text = "Azizx PC Monitor"; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(440, 226); TopMost = true;
-        Put(new Note { Text = L.T("Tavsiya etilgan sozlamalarni qo'yaymi?"), Font = Fit.F("Segoe UI Semibold", 15) }, 17, 16, 406, 32);
+        Put(new Note { Text = L.T("Tavsiya etilgan sozlamalarni qo'yaymi?"), Font = Fit.F("Segoe UI Semibold", 15) }, 20, 16, 400, 32);
         Put(new Note { Text = L.T("O'ng tepada bitta qator: RAM, FPS, video xotira, vatt va internet tezligi. Istalgan payt o'zgartirsa bo'ladi."), ForeColor = Ui.Muted }, 20, 56, 400, 64);
         var yes = Ui.Button("Ha, qo'y", () => { panel.Cfg = Settings.Recommended(); panel.Apply(); Close(); }); yes.BackColor = Ui.On; Put(yes, 20, 166, 195, 40); AcceptButton = yes;
         Put(Ui.Button("Yo'q, o'zim tanlayman", Choose), 225, 166, 195, 40);
@@ -151,14 +151,12 @@ class WelcomeWindow : Form
         SuspendLayout(); float k = Fit.K; // the window itself has already grown
         while (Controls.Count > 0) Controls[0].Dispose();
         var page = new Panel { BackColor = BackColor }; page.SetBounds(0, 0, 440, 400); Action<Control, int, int, int, int> put = (c, x, y, w, h) => { c.SetBounds(x, y, w, h); page.Controls.Add(c); };
-        put(new Note { Text = L.T("Azizx PC Monitor tayyor"), Font = Fit.F("Segoe UI Semibold", 15) }, 17, 14, 406, 32);
+        put(new Note { Text = L.T("Azizx PC Monitor tayyor"), Font = Fit.F("Segoe UI Semibold", 15) }, 20, 14, 400, 32);
         put(new Note { Text = L.T("Panel ekranning o'ng tepasida turadi. Qanday ko'rinsin?"), ForeColor = Ui.Muted }, 20, 50, 400, 24);
         var names = new[] { "Oddiy: FPS, GPU, CPU, RAM, disk", "Minimal: bitta kichik qator, FPS, GPU, CPU", "Geymer: FPS, kadr grafigi, harorat, vatt", "To'liq: jadval, ko'proq ma'lumot" };
-        for (int i = 0; i < names.Length; i++)
-        {
-            int n = i; string text = L.T(names[i]); var r = new RadioButton { Text = text, Checked = i == 0, Font = Fit.Choose(text, Font, new Size((int)(376 * k), 28), false, false) }; put(r, 20, 84 + i * 32, 400, 28);
-            r.CheckedChanged += (s, e) => { if (r.Checked) Show(n); };
-        }
+        int look = 0; var all = names.Select(n => new Option { Look = Option.Kind.Radio, Text = L.T(n) }).ToArray(); var group = new Panel { BackColor = BackColor }; group.SetBounds(20, 82, 400, 128); page.Controls.Add(group);
+        for (int i = 0; i < all.Length; i++) { all[i].SetBounds(0, i * 32, 400, 30); group.Controls.Add(all[i]); }
+        Option.Group(all, () => look, n => { look = n; Show(n); });
         report = new Switch { Text = L.T("O'yin yopilganda hisobot chiqarsin"), Checked = App.Cfg.Report }; put(report, 20, 226, 400, 26);
         start = new Switch { Text = L.T("Kompyuter yonganda o'zi ishga tushsin"), Checked = startsWithWindows }; put(start, 20, 256, 400, 26);
         put(new Note { Text = L.F("Sozlamalar: {0} yoki soat yonidagi belgi.", HotKey.Name(App.Cfg.KeySettings)), ForeColor = Ui.Muted }, 20, 294, 400, 24);

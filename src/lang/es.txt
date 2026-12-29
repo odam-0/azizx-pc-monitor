@@ -129,8 +129,32 @@ Qatorlar orasi	Espacio entre filas
 Qalin yozuv	Negrita
 Yozuv konturi	Contorno
 Mini grafik	Minigráfico
-Rang mavzusi	Colores
-Tanla...	Elegir...
+Ranglar	Colores
+Mavzu	Tema
+Alohida ranglar	Colores por separado
+Yozuv	Texto
+Nomlar	Nombres
+Fon	Fondo
+Grafik	Gráfico
+O'z rangim	Colores propios
+Kahrabo	Ámbar
+Oq yoki qora	Blanco o negro
+Yozuv ranglari ekrandan olinadi	Los colores del texto salen de la pantalla
+Pastdagi ranglar ishlatiladi	Se usan los colores de abajo
+ekrandan	de la pantalla
+shaffof	transparente
+Namuna: {0}/{1} qator, {2}	Vista previa: {0}/{1} filas, {2}
+Rang kodi (HEX)	Código de color (HEX)
+Eski va yangi rang	Color anterior y nuevo
+Tayyor ranglar	Colores predefinidos
+Oxirgi ranglar	Colores recientes
+Bekor qilish	Cancelar
+To'yinganlik va yorqinlik	Saturación y brillo
+Rang tusi	Tono
+Panel sichqoncha bilan qo'yilgan.	El panel se colocó con el ratón.
+Fayl	Archivo
+Tugmalardan biri boshqa dasturda band, boshqasini tanla.	Otro programa usa una de las teclas, elige otra.
+Maydonni bosib, yangi tugmalarni bos. Backspace o'chiradi.	Haz clic en un campo y pulsa las teclas nuevas. Retroceso lo borra.
 Qora	Oscuro
 Oq	Claro
 Yuqori kontrast	Alto contraste
@@ -143,7 +167,6 @@ Fon rangi	Color del fondo
 Grafik rangi	Color del gráfico
 Ekranga moslashish	Adaptarse a la pantalla
 O'chiq	Desactivado
-Oq yoki qora (eng aniq)	Blanco o negro (lo más claro)
 Rasm rangiga mos	Del tono de la imagen
 Panelni sichqoncha bilan istalgan joyga sudra yoki pastdan joy tanla.	Arrastra el panel con el ratón o elige un lugar abajo.
 Tepa chap	Arriba izquierda
@@ -220,8 +243,6 @@ Versiya {0}, yuklab olish sahifasi	Versión {0}, página de descarga
 Yangi versiya {0} chiqdi, yuklab olish	Ya está la versión {0}, descargar
 ko'rinish	aspecto
 Bu fayl PC Monitor ko'rinishi emas.	Este archivo no es un aspecto de PC Monitor.
-Tugmalardan biri boshqa dasturda band, "Qurilma" sahifasida o'zgartir	Otro programa usa una de las teclas, cámbiala en «Dispositivos»
-{0}: yashirish, {1}: kichraytirish, {2}: sozlamalar	{0}: ocultar, {1}: reducir, {2}: ajustes
 yo'q	ninguna
 Til	Idioma
 Windows tiliga qarab	Como Windows

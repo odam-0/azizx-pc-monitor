@@ -15,8 +15,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Azizx PC Monitor Setup")]
 [assembly: AssemblyProduct("Azizx PC Monitor")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 // One file that installs, updates and removes PC Monitor. The program itself is inside as payload.zip.
 //   PCMonitor-Setup.exe                 window
